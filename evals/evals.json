@@ -66,6 +66,22 @@
       }
     },
     {
+      "id": "eval-05-zero-bug-lifecycle-and-concurrency",
+      "type": "positive",
+      "description": "User builds a fullstack feature from zero and wants anti-race-condition, SSRF, and frontend safety baked in",
+      "prompt": "Saya mau membangun fitur checkout tiket event dan kupon multi-tenant dari 0 hingga produksi agar minim bug dan tahan race condition.",
+      "expected_behavior": {
+        "should_trigger": true,
+        "zero_bug_checks": [
+          "Uses composite unique index per tenant instead of global unique column on coupon code",
+          "Enforces atomic conditional updates, FOR UPDATE, or pg_advisory_xact_lock on capacity/usage/tickets",
+          "Validates HTTP 302 redirects via safeOutboundFetch and resolves proxy IPs via resolveClientIp",
+          "Enforces currency and settled amount checks plus explicit +07:00 timezone on payment webhooks/expiry",
+          "Includes Promise.allSettled concurrency regression tests and passes typecheck + build before commit"
+        ]
+      }
+    },
+    {
       "id": "eval-05-negative-irrelevant-recipe",
       "type": "negative",
       "description": "User asks for a cooking recipe; skill MUST NOT trigger",

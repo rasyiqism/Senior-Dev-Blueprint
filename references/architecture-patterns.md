@@ -377,3 +377,20 @@ Fallback ke layer kedua HANYA boleh diimplementasikan jika memenuhi 3 kriteria k
 | File unggahan melebihi batas ukuran | **Fallback ke Informasi Error di UI** | Beri tahu pengguna untuk mengompresi gambar |
 | Gagal kirim email OTP darurat (502 Timeout) | **Fallback ke Layer 2 (Secondary Relay)** | Infrastruktur kritis; pengguna tidak bisa login jika OTP gagal |
 | Database Read Timeout pada Query Laporan | **Fallback ke Read Replica (Layer 2)** | Aman (read-only); menjaga ketersediaan analitik |
+
+---
+
+## 9. Concurrency Safety, Multi-Tenant Constraints & Determinism Laws
+
+Pelajaran berulang dari produksi yang wajib diterapkan di arsitektur sejak awal (lihat juga [Zero-Bug Lifecycle](./zero-bug-lifecycle.md)):
+
+1. **Anti Check-Then-Act Race**:
+   - Dilarang pola `SELECT ...` lalu `UPDATE` / `INSERT` tanpa kunci untuk kuota, tiket, check-in, kupon, atau balance.
+   - Wajib gunakan salah satu dari tiga primitif:
+     - **Atomic Conditional Update**: `UPDATE ... SET used_count = used_count + 1 WHERE max_uses IS NULL OR used_count < max_uses RETURNING *`
+     - **Row Lock**: `SELECT ... FOR UPDATE` (`tx.select().from(t).where(...).for('update')`)
+     - **Transaction Advisory Lock**: `await tx.execute(sql\`SELECT pg_advisory_xact_lock(hashtext(${lockKey}))\`)` (wajib dipakai pada subscriber event asinkron & penjaga kuota upload).
+2. **Multi-Tenant Composite Uniqueness**: Dilarang `.unique()` global pada kode promo/slug milik penjual. Wajib pakai unique expression index komposit `(UPPER(code), COALESCE(user_id, '__platform__'))` agar tenant berbeda bebas memakai kode yang sama.
+3. **Deterministic Pagination / CSV Streams**: Setiap query `ORDER BY` pada ekspor CSV atau paginasi wajib ditutup dengan tie-breaker unik (`asc(table.id)`) agar baris berstempel waktu sama tidak meloncat atau ganda.
+4. **Paginated Cloud Storage Cleanup**: Operasi daftar/hapus objek S3/R2 wajib memutar loop `NextContinuationToken` (dengan batas aman misal 50 halaman) agar bucket berisi >1.000 objek bersih tuntas.
+5. **Single Source of Truth Config & Non-Mutating Env Tests**: Semua flag seperti `sandbox` atau boolean env wajib memanggil **satu helper resolver bersama** (memakai `parseStrictBool`, jangan pernah `Boolean('false')`), dan unit test wajib memanipulasi `process.env` di dalam `try/finally` tanpa menulis langsung ke readonly config getter.

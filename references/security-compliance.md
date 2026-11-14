@@ -72,15 +72,33 @@ See [verifyWebhookHmac.ts](../assets/verifyWebhookHmac.ts) for the reference imp
 
 ## 5. Input Sanitization & Anti-XSS
 
-1. **Rich Text / HTML Inputs**: Never render raw HTML without sanitizing via **DOMPurify**:
+1. **Rich Text / HTML Inputs**: Never render raw HTML without sanitizing via DOMPurify or the universal fallback sanitizer [`sanitize.ts`](../assets/sanitize.ts) (which also protects headless/Bun SSR environments lacking `DOMParser`):
    ```typescript
-   import DOMPurify from 'dompurify';
+   import { sanitizeHtml, sanitizeCss } from '@/client/utils/sanitize.js';
 
-   export function sanitizeContent(dirtyHtml: string): string {
-     return DOMPurify.sanitize(dirtyHtml, {
-       ALLOWED_TAGS: ['b', 'i', 'em', 'strong', 'a', 'p', 'ul', 'ol', 'li', 'h1', 'h2', 'h3', 'pre', 'code', 'blockquote'],
-       ALLOWED_ATTR: ['href', 'target', 'rel', 'class']
-     });
-   }
+   const cleanHtml = sanitizeHtml(dirtyHtml);
+   const cleanCss = sanitizeCss(dirtyCss); // Decodes hex escapes like \6a\61\76\61 first!
    ```
-2. **URL Schemes**: Strip any attribute starting with `javascript:`, `data:text/html`, or `vbscript:`.
+2. **CSS Unicode Escape Normalization**: Attackers bypass naive `url(javascript:)` regexes using CSS hex escapes (`url(\6a\61\76\61\73\63\72\69\70\74:alert(1))`) or inline comments (`ja/*x*/vascript:`). Always call `normalizeCssEscapes()` BEFORE inspecting CSS URLs/expressions.
+3. **Safe Iframes & Delegated Events**: Embedded `<iframe>` sources MUST enforce `https:` (never `javascript:` or `data:`), include a restrictive `sandbox` attribute, and dynamic CTA triggers must use `data-*` attributes with delegated event listeners rather than inline `onclick="fn('...')"`.
+
+---
+
+## 6. HTTP Redirect SSRF & Reverse-Proxy IP Spoofing Defense
+
+1. **Always Use `safeOutboundFetch` (Redirect-Safe)**:
+   - Checking `isSafeOutboundUrl(url)` and then calling raw `fetch(url)` is STILL vulnerable to open-redirect SSRF (`302 Location: http://169.254.169.254/`).
+   - Always call [`safeOutboundFetch`](../assets/safeOutboundUrl.ts), which enforces `redirect: 'manual'` and validates every redirect hop and every DNS `lookup(..., { all: true })` record.
+2. **Never Blindly Trust `X-Forwarded-For` (`resolveClientIp`)**:
+   - Reading `headers['cf-connecting-ip'] || headers['x-forwarded-for']` unconditionally allows attackers connected directly via public socket to forge arbitrary IPs, bypassing per-IP rate limits and click deduplication.
+   - Always use [`resolveClientIp`](../assets/safeOutboundUrl.ts): only inspect forwarding headers when `server.requestIP(request)` belongs to loopback or RFC1918 private proxy ranges.
+
+---
+
+## 7. Payment Gateway, Credential Equality & Notification Hygiene
+
+1. **UTF-8 Byte-Length `timingSafeEqual` & Exact Secret Match**:
+   - Always check `Buffer.from(a, 'utf-8').length === Buffer.from(b, 'utf-8').length` via `safeCompareStrings` (never compare raw `.length` on multi-byte strings) and NEVER use `.includes()` to check API keys, webhook client IDs, or tokens.
+2. **Currency + Amount Verification**: Before settling any order `PAID`, verify BOTH `currency` (`IDR`) and paid amount via [`verifySettledAmountAndCurrency`](../assets/verifyWebhookHmac.ts).
+3. **No Reflected User Bodies in Public Emails**: Confirmation/auto-receipt emails sent to arbitrary customer-supplied addresses MUST NOT echo raw message/ticket bodies (prevents phishing/spam relay via your domain). Escape failover email HTML, cap external bot payloads (Telegram caption `<= 1024`, message `<= 4096`), and always use function replacers `.replace(tag, () => value)` so `$&` / `$$` inside values never corrupt HTML/templates.
+4. **Dynamic Entitlement Re-Checks & Ownership on Utility Routes**: Re-verify active subscriptions (`status = 'ACTIVE' AND endAt > NOW()`) and drip release schedules inside every **write/progress** endpoint too, and enforce `role` + domain ownership checks on quota-consuming triggers (like IndexNow push or SEO crawlers).

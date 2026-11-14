@@ -10,7 +10,7 @@ license: MIT
 compatibility: Universal. Compatible with all AI agents supporting the agentskills.io standard (Antigravity, Claude Code, Cursor, OpenAI Codex, GitHub Copilot, Roo Code, Cline, Windsurf).
 metadata:
   author: rasyiqi
-  version: "1.0.0"
+  version: "1.1.0"
   specification: "https://agentskills.io"
   repository: "https://github.com/rasyiqi-code/My-Skill"
 ---
@@ -35,6 +35,7 @@ This skill is designed with progressive disclosure. For deep-dive specifications
 6. [Modular i18n Localization](./references/modular-i18n.md): Domain-partitioned JSON localization, initial bundle chunking, automated build compiler, and terminal CLI helpers.
 7. [Performance, Lighthouse 100 & SEO](./references/performance-lighthouse-seo.md): The Perfectionist's mandate for Core Web Vitals (LCP < 1.2s, INP < 100ms, CLS = 0), SEO 100, zero memory leaks, and lightweight CPU/RAM resource hygiene.
 8. [Android UI/UX & Resource Craft](./references/android-ui-ux-craft.md): Standar antarmuka Android (ergonomi thumb-zone 60%, edge-to-edge full-bleed, haptic feedback, spring physics) dan anggaran RAM <80MB anti-LMK.
+9. [Zero-Bug Engineering Lifecycle (0 to Done)](./references/zero-bug-lifecycle.md): **WAJIB BACA SAAT MEMULAI PROYEK BARU ATAU MERANCANG FITUR.** Panduan 5 tahap dari 0 sampai selesai yang mencegah 7 kelas bug berulang (race condition, redirect SSRF, proxy IP spoofing, XSS CSS escape, global-unique trap, timezone/HMAC gateway, dan config drift).
 
 ---
 
@@ -101,10 +102,11 @@ This skill is designed with progressive disclosure. For deep-dive specifications
   - Detail lengkap dapat dilihat di [UI/UX & Design Craft Specification](./references/ui-ux-craft.md).
 
 ### Pillar III: Security by Default (Zero Trust)
-- **Anti-SSRF (`safeOutboundUrl`)**: Any user-supplied URL (webhooks, logos, feeds) MUST be validated against DNS rebinding and blocked from hitting private/loopback/cloud metadata IPs (`127.0.0.1`, `10.0.0.0/8`, `169.254.169.254`, etc.).
-- **Anti-IDOR Multi-Tenancy**: Every database query accessing tenant data must explicitly join or filter by `store_id` or `user_id` authenticated from the session, never trusting request parameters.
-- **Role Isolation**: Guest and buyer access tokens (e.g., Customer Hub) must never be able to execute store-owner or superadmin mutations, even if shared DB tables exist.
-- **Cryptographic Webhooks**: Webhooks must be verified using raw request body HMAC signatures paired with idempotency and timestamp replay defense (see [`verifyWebhookHmac.ts`](./assets/verifyWebhookHmac.ts)).
+- **Anti-SSRF Redirect-Safe (`safeOutboundFetch`)**: Dilarang memanggil `fetch()` mentah setelah cek URL; wajib pakai [`safeOutboundFetch`](./assets/safeOutboundUrl.ts) dengan `redirect: 'manual'` + validasi tiap redirect hop & semua record DNS (`all: true`).
+- **Anti-Spoof Client IP (`resolveClientIp`)**: Dilarang langsung memercayai `X-Forwarded-For` / `CF-Connecting-IP`; hanya baca header proxy jika socket peer adalah loopback/jaringan privat reverse proxy.
+- **Anti-IDOR & Dynamic Re-Verification**: Setiap query & mutasi tenant wajib filter `store_id`/`user_id` sesi, mengecek ulang masa berlaku langganan/VIP & jadwal drip di endpoint mutasi (`POST`/`PATCH`), serta menegakkan kepemilikan domain pada utilitas pemicu eksternal (IndexNow/webhook).
+- **Cryptographic Webhooks & Payment Invariants**: Verifikasi HMAC atas raw body dengan UTF-8 byte-length `safeCompareStrings` (dilarang `.includes()`), validasi mata uang (`currency`) dan nominal di webhook `PAID`, serta sertakan offset zona waktu eksplisit (`+07:00` WIB) pada expiry gateway Indonesia (lihat [`verifyWebhookHmac.ts`](./assets/verifyWebhookHmac.ts)).
+- **Frontend Safety (`apiClient.ts` & `sanitize.ts`)**: Batasi retry API hanya untuk `GET`/`HEAD`/`OPTIONS`, gunakan mutex tunggal `tryRefresh()`, normalisasi CSS Unicode escapes (`normalizeCssEscapes`) sebelum validasi CSS, sandbox `<iframe>`, dan dilarang pantul raw pesan user ke email auto-receipt.
 
 ### Pillar IV: Perfectionist Performance, Lighthouse 100 & Lightweight Resource Hygiene
 - **Lighthouse 100 Target**: Wajib menargetkan skor sempurna di seluruh audit (Performance $\ge 98$, Accessibility 100, Best Practices 100, SEO 100).
@@ -120,21 +122,22 @@ This skill is designed with progressive disclosure. For deep-dive specifications
 
 ---
 
-## 3. How to Apply this Skill in a New Project
+## 3. How to Apply this Skill from Zero to Production (Low-Bug Mandate)
 
-When starting a new repository or feature:
-1. **Automated Scaffolding (Recommended)**:
-   Run the project scaffolder to set up directories and copy standard primitives:
+Follow the full 5-stage engineering workflow in [Zero-Bug Lifecycle](./references/zero-bug-lifecycle.md) on every project built from 0 to done:
+
+1. **Automated Scaffolding (Stage 0)**:
+   Run the project scaffolder to set up directories, standard primitives, and composite-unique schemas (never global `.unique()` on tenant codes):
    ```bash
    ./scripts/init-project.sh /path/to/new-project
    ```
-2. **Manual Installation of Common Primitives**:
-   - Copy [`AppIcon.vue`](./assets/AppIcon.vue), [`BottomSheet.vue`](./assets/BottomSheet.vue), and [`AppToast.vue`](./assets/AppToast.vue) to `src/client/components/common/`.
-   - Copy [`useToast.ts`](./assets/useToast.ts) to `src/client/composables/useToast.ts`.
-   - Copy [`inMemoryCache.ts`](./assets/inMemoryCache.ts) to `src/server/core/cache/inMemoryCache.ts`.
-   - Copy [`safeOutboundUrl.ts`](./assets/safeOutboundUrl.ts) and [`verifyWebhookHmac.ts`](./assets/verifyWebhookHmac.ts) to `src/server/core/utils/`.
-   - Setup modular locales using [`split-locales.ts`](./assets/split-locales.ts) and [`i18n-add.ts`](./assets/i18n-add.ts).
-3. **Execute Pre-Commit Verification**: Chain typecheck, locale compile, and build into `package.json` scripts:
+2. **Copy Required Guardrails into Core & Client Utils**:
+   - **Frontend**: Copy [`AppIcon.vue`](./assets/AppIcon.vue), [`BottomSheet.vue`](./assets/BottomSheet.vue), [`AppToast.vue`](./assets/AppToast.vue), [`useToast.ts`](./assets/useToast.ts), [`sanitize.ts`](./assets/sanitize.ts) (to `src/client/utils/sanitize.ts`), and [`apiClient.ts`](./assets/apiClient.ts) (to `src/client/utils/api.ts`).
+   - **Backend**: Copy [`inMemoryCache.ts`](./assets/inMemoryCache.ts), [`safeOutboundUrl.ts`](./assets/safeOutboundUrl.ts) (`safeOutboundFetch` + `resolveClientIp`), and [`verifyWebhookHmac.ts`](./assets/verifyWebhookHmac.ts) (`safeCompareStrings` + `verifySettledAmountAndCurrency`).
+   - **i18n**: Setup modular locales using [`split-locales.ts`](./assets/split-locales.ts) and [`i18n-add.ts`](./assets/i18n-add.ts).
+3. **Concurrency, Verification & Pre-Flight Audit (Stages 1–4)**:
+   - Wrap multi-step limits/counters/check-ins/subscriber inserts in `db.transaction` + `FOR UPDATE` / atomic conditional `UPDATE ... RETURNING` / `pg_advisory_xact_lock`.
+   - Before declaring any feature complete, pass the differential audit checklist (race conditions via `Promise.allSettled`, HTTP 302 SSRF redirect test, spoofed proxy IP test, CSS unicode escape XSS test, expired entitlement write test, and non-mutating `process.env` test) followed by:
    ```json
    "build": "bun run locales:build && vite build",
    "typecheck": "bun run locales:build && tsc --noEmit"

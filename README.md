@@ -56,6 +56,7 @@ my-skill/
 │   ├── architecture-patterns.md     # Domain-driven modularity, cache SWR, no-FK, transaksi ACID
 │   ├── stack-tooling.md             # Golden tier stack (Bun, Vue 3, Tailwind v4, Drizzle)
 │   ├── security-compliance.md       # Safe outbound fetcher (anti-SSRF), anti-IDOR, HMAC
+│   ├── zero-bug-lifecycle.md        # Playbook 5 tahap (0 sampai rilis) & audit pencegah bug berulang
 │   ├── modular-i18n.md              # Partisi kamus per domain, FCP-first bundle chunking
 │   └── performance-lighthouse-seo.md# Core Web Vitals (LCP < 1.2s, CLS 0), skor Lighthouse 100
 │
@@ -64,10 +65,12 @@ my-skill/
 │   ├── BottomSheet.vue              # Modal Bottom Sheet mobile dengan drag handle & swipe-to-dismiss
 │   ├── AppToast.vue                 # Toast notifikasi taktil dengan dukungan aksi Undo instan
 │   ├── useToast.ts                  # Composable manajemen state toast (antarmuka Undo > konfirmasi)
+│   ├── sanitize.ts                  # Sanitasi HTML & CSS unicode escape guard (DOM + SSR fallback)
+│   ├── apiClient.ts                 # API client retry idempoten & SingleFlight refresh mutex
 │   ├── design-system.css            # Token semantic theme Tailwind CSS v4
 │   ├── inMemoryCache.ts             # Cache SingleFlight SWR anti-cache-stampede
-│   ├── safeOutboundUrl.ts           # Validator URL & DNS outbound anti-SSRF
-│   ├── verifyWebhookHmac.ts         # Verifikasi HMAC raw-body & pertahanan timestamp replay
+│   ├── safeOutboundUrl.ts           # Validator URL, redirect-safe fetch & proxy-safe resolveClientIp
+│   ├── verifyWebhookHmac.ts         # Verifikasi HMAC UTF-8 safe, currency/amount check & replay guard
 │   ├── db-schema-starter.ts         # Pola skema & transaksi Drizzle ORM tanpa foreign key
 │   ├── split-locales.ts             # Skrip generator partisi kamus i18n
 │   └── i18n-add.ts                  # CLI helper penambah kunci terjemahan
