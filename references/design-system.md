@@ -197,16 +197,21 @@ Setiap aplikasi yang dibangun harus menggunakan komponen primitif seragam ini:
 
 ## 3. Responsive Layout & Bento Grid Architecture
 
-1. **Bento Grid Asimetris (Anti-Card Monoton)**:
+1. **Public Container (`max-w-[1080px]`) vs App Workspace (`w-full`)**:
+   - **Halaman Publik / Direktori**: Di desktop gunakan kontainer terpusat global `max-w-[1080px] mx-auto` dengan kartu *flat hairline* (hindari kotak bertumpuk).
+   - **Dashboard & Admin Workspace**: Wajib **full viewport (`w-full`)** dengan sidebar kiri + sticky top header (`h-14`), dipisahkan ke sub-URL terpisah per domain fungsional.
+2. **Form 2 Kolom Asimetris (Anti-Dead-Whitespace)**:
+   - Jangan membiarkan form desktop terpotong rata kiri menyisakan ruang mati di kanan; isi dengan sidebar **Live Preview + Tips Input** (untuk form publik) atau **Panel Konteks + Upload/Publish** (untuk workspace admin).
+3. **Bento Grid Asimetris (Anti-Card Monoton)**:
    Gunakan grid dengan variasi bobot informasi (`grid grid-cols-1 @md:grid-cols-3 gap-5`):
    - Kolom 1 (Span 2): Grafik penjualan utama dengan metrik interaktif.
    - Kolom 2 (Span 1): Daftar transaksi terbaru atau quick actions.
-2. **Mobile Bottom Sheet Clearance**:
+4. **Mobile Bottom Sheet Clearance**:
    Pada aplikasi mobile dengan bottom bar navigasi:
    ```css
    .has-bottom-nav {
      padding-bottom: calc(56px + env(safe-area-inset-bottom, 16px));
    }
    ```
-3. **Container Queries (`@container`)**:
+5. **Container Queries (`@container`)**:
    Setiap kartu yang dirancang mandiri wajib menggunakan prefix `@sm:`, `@md:`, `@lg:` agar beradaptasi terhadap lebar wadahnya, bukan lebar layar window browser.

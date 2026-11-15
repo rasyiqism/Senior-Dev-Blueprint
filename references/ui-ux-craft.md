@@ -79,12 +79,12 @@ AI coding agents sering kali menghasilkan antarmuka yang technically rapi tetapi
 
 ### ❌ 9. Teks Bertele-tele & Tombol Boros Kata ("Kalau Mau Nulis Artikel Bukan Disini")
 - **Yang Tidak Disukai**:
-  - **Paragraf Dongeng di Header Halaman**: Di bawah judul halaman diberi penjelasan panjang lebar. **Ini aplikasi antarmuka kerja, bukan blog artikel!**
+  - **Paragraf Dongeng & Gaya "Website Jurnal"**: Di bawah judul halaman, di kartu direktori/agenda, atau di detail acara diberi penjelasan panjang lebar penuh teks. **Ini antarmuka produk/direktori kerja, bukan blog artikel atau jurnal ilmiah!**
   - **Tombol Boros Kata**: Tombol yang bisa 1 kata dibuat 2 atau 3 kata: *"Simpan Perubahan"*, *"Tambahkan Produk Baru"*, *"Lakukan Pembayaran"*.
-  - **Aksi Tabel Dipenuhi Tombol Teks Panjang**: Baris tabel dipenuhi tombol teks panjang yang membuat tabel melebar dan berantakan.
-  - **Tombol Dobel Redundan**: Menyediakan 2 tombol untuk hal yang sebenarnya bisa 1 aksi jelas.
+  - **Aksi Tabel Dipenuhi Tombol Teks Panjang**: Baris tabel dipenuhi tombol teks panjang atau 3+ baris metadata yang membuat baris terlihat "gemuk".
+  - **Tombol & Menu Dobel Redundan**: Menyediakan tombol pintas "Lihat Halaman Publik" padahal link sama sudah ada di sidebar, menampilkan tombol "+ Entri" saat pengguna sudah berada di halaman `#entry`, atau membuat menu "Profil Toko" terpisah padahal header sidebar identitas toko bisa langsung diklik.
 - **Standar yang Disukai**:
-  - **Header Super Ringkas**: Judul cukup 1–2 kata. Deskripsi maksimal 1 kalimat pendek (<60 karakter) atau hilangkan sama sekali jika sudah jelas.
+  - **Header Super Ringkas ("Cukup Judul")**: Judul cukup 1–2 kata di header. Hilangkan duplikasi judul/deskripsi pengulang di dalam badan halaman. Di mobile app bar, **cukup tampilkan tombol menu + judul** tanpa breadcrumb bertumpuk.
   - **The One-Word Button Rule**: Jika cukup 1 kata, WAJIB 1 kata! ("Simpan", "Tambah", "Hapus", "Salin", "Ekspor", "Filter", "Batal", "Bayar").
   - **Icon-Only Action**: Aksi berulang di tabel/card wajib berupa tombol ikon bersih (`<AppIcon>`) dengan tooltip & `aria-label`.
 
@@ -125,35 +125,55 @@ AI coding agents sering kali menghasilkan antarmuka yang technically rapi tetapi
 
 ---
 
-## 3. Layout Law: Full-Edge Mobile & Hairline Grid Desktop ("Dipisah Garis-Garis")
+## 3. Layout Law: Public Editorial vs App Workspace, Full-Edge Mobile & Hairline Grid Desktop
 
-Ini adalah hukum tata letak fundamental Rasyiqi yang membedakannya dari template AI mengambang:
+Ini adalah hukum tata letak fundamental Rasyiqi yang memisahkan portal publik dari aplikasi kerja, sekaligus membedakannya dari template AI mengambang:
 
-### A. Mobile: Full-Edge (Edge-to-Edge Full-Bleed), Minimal Round, & Compact Density
-Layar smartphone (375px–414px) sangat berharga. Dilarang keras membuang ruang layar dengan kartu mengambang yang memiliki margin samping tebal (`mx-4`) dan sudut membulat balon (`rounded-2xl`).
+### 0. Pemisahan Kontainer: Halaman Publik (`max-w-[1080px]`) vs App Workspace (`w-full`)
+- **Halaman Publik / Katalog / Direktori**: Di desktop, seluruh halaman publik wajib terkunci pada lebar global **`max-w-[1080px]`** yang terpusat rapi. Kartu produk/toko/agenda menggunakan desain **flat hairline** atau grid tanpa box container bertumpuk ("kartu di dalam kartu"), berfokus pada keterbacaan cepat (*scannable*), bukan blok teks panjang ala jurnal.
+- **Dashboard & Admin Workspace (`/dashboard`, `/admin`)**: Halaman operasional **TIDAK BOLEH** memakai container front sempit (`max-w-[1080px]` / `max-w-5xl`). Wajib menggunakan **Full-Width Viewport App Shell (`w-full`)** dengan sidebar kiri docked + sticky top header (`h-14`), sehingga antarmuka benar-benar terasa seperti aplikasi kerja profesional, bukan halaman depan biasa.
+- **Sub-URL Terpisah vs Halaman Panjang**: Setiap seksi operasional utama memiliki URL bersihnya sendiri (misal `/dashboard` untuk ringkasan, `/dashboard/produk` untuk produk), bukan ditumpuk menjadi satu halaman scroll raksasa.
+- **Form 2 Kolom Asimetris (Anti-Dead-Whitespace)**: Di desktop, jangan membiarkan form rata kiri (`max-w-3xl`) menyisakan ruang kosong mati (*empty void*) di kanan:
+  - **Form Publik / Pengajuan** (misal pasang iklan, kirim entri publik): Beri sidebar kanan berisi **Live Preview + Tips Input**.
+  - **Form Operasional Workspace** (misal entri lapangan / admin editor): Rombak menjadi layout **2 kolom penuh** yang produktif (kolom kiri: field utama; kolom kanan: ringkasan konteks aktif, upload media/foto, dan tombol simpan/terbitkan).
 
-- **Full-Edge Container**: Kontainer kartu di mobile menempel penuh dari ujung kiri ke ujung kanan layar (`w-full border-x-0 border-y border-neutral-200 dark:border-neutral-800` atau `-mx-4 px-4`).
-- **Minimal / No Round**: Sudut kartu di mobile tidak perlu membulat besar. Gunakan `rounded-none` (0px) untuk panel docked, atau maksimal `rounded-xs` / `rounded-sm` (2px–4px) jika kartu terpisah.
-- **Kompak & Padat**: Padding vertikal dan horizontal dibuat efisien (`py-3 px-4`). Informasi disajikan rapat, padat, dan mudah dipindai jempol tanpa perlu scroll bermil-mil.
+### A. Mobile: True App-First (Full-Edge, Cukup Judul, Horizontal KPI Rail & Progressive Hiding)
+Layar smartphone (375px–414px) **BUKAN sekadar versi kecil dari desktop**. Mobile wajib terasa seperti native app dengan strategi *progressive hiding* (menyembunyikan elemen non-esensial agar fokus ke tugas utama):
+
+- **Semua Harus Full-Edge**: Seluruh panel, bar, tabel, form strip, dan kontainer di mobile wajib menempel penuh dari ujung kiri ke ujung kanan layar (`w-full border-x-0 border-y border-neutral-200 dark:border-neutral-800 rounded-none`), tanpa margin samping `mx-4` atau kartu membulat `rounded-2xl` yang menyia-nyiakan lebar layar. Lakukan audit ketat untuk memastikan tidak ada elemen tersisa yang masih ber-card mengambang di mobile.
+- **App Bar Mobile: Cukup Judul (No Breadcrumb)**: Header sticky di mobile cukup menampilkan tombol menu drawer + judul halaman singkat (**"Cukup Judul"**). **Dilarang menaruh breadcrumb** atau subjudul pengulang di mobile yang bikin header sesak.
+- **Sembunyikan Elemen Sekunder di Mobile**: Elemen pembantu desktop seperti tips sidebar, kolom tabel minor, metadata sekunder, dan paragraf deskripsi pengantar disembunyikan secara sengaja di mobile agar layar tetap lega.
+- **KPI Stats Mobile: Horizontal Scroll Rail (Anti-2x2 Tumpuk)**: Barisan kartu angka/KPI di mobile **DILARANG** disusun menjadi grid 2x2 atau bertumpuk vertikal memakan setengah layar! Wajib jadikan 1 baris **horizontal scroll** (`flex overflow-x-auto snap-x snap-mandatory gap-0 divide-x md:grid md:grid-cols-4`), agar ringkasan angka tetap ringkas dan langsung masuk ke area kerja utama.
+- **Tabel Tetap `<table>` dengan Horizontal Scroll**: Di mobile, data tabular operasional **tetap dirender sebagai `<table>`** di dalam wrapper `overflow-x-auto` (bukan diubah paksa menjadi daftar kartu bertumpuk tinggi).
+- **Minimal / No Round & Compact Density**: Sudut panel di mobile `rounded-none` (0px) atau maksimal `rounded-sm`, dengan padding padat (`py-3 px-4`).
 
 ```html
-<!-- Contoh Standar Kartu Mobile: Full-Edge & Minimal Round -->
-<div class="w-full @sm:max-w-xl @sm:mx-auto border-y @sm:border @sm:rounded-lg border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-4 @sm:p-6">
-  <!-- Di mobile: Menempel penuh ke tepi layar, tanpa margin samping yang membuang ruang -->
-  <!-- Di tablet/desktop: Menjadi kartu terpusat dengan border rapi -->
+<!-- Contoh Standar Mobile: Full-Edge App Bar (Cukup Judul), Horizontal KPI Rail & Scrollable Table -->
+<header class="sticky top-0 z-20 h-14 flex items-center justify-between px-4 border-b border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900">
+  <div class="flex items-center gap-3 min-w-0">
+    <button type="button" class="md:hidden p-1.5 -ml-1.5" aria-label="Menu">...</button>
+    <h1 class="font-bold text-base tracking-tight truncate">Agenda</h1>
+  </div>
+  <a href="#baru" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-neutral-900 text-white">Tambah</a>
+</header>
+
+<!-- KPI Rail: 1 baris horizontal scroll di mobile, 4 kolom hairline di desktop -->
+<div class="flex overflow-x-auto snap-x snap-mandatory divide-x divide-neutral-200 border-b border-neutral-200 md:grid md:grid-cols-4 md:overflow-visible">
+  <div class="shrink-0 min-w-[46%] snap-start md:min-w-0 p-4">...</div>
 </div>
 ```
 
 ---
 
-### B. Desktop: The Hairline Divider & Architectural Grid Aesthetic ("Dipisah Garis-Garis")
-Di desktop, antarmuka **TIDAK BOLEH** terlihat seperti sekumpulan kartu pulau yang mengambang terpisah di atas background abu-abu dengan drop-shadow tebal.
+### B. Desktop: Header-First Chrome & Hairline Grid Architecture ("Dipisah Garis-Garis")
+Di desktop, antarmuka **TIDAK BOLEH** terlihat seperti sekumpulan kartu pulau yang mengambang terpisah di atas background abu-abu dengan drop-shadow tebal. Antarmuka desktop Rasyiqi mengadopsi **Estetika Arsitektural Garis Hairline (Swiss Grid / Linear / Bloomberg Precision)** dengan tata kelola header yang disiplin:
 
-Antarmuka desktop Rasyiqi mengadopsi **Estetika Arsitektural Garis Hairline (Swiss Grid / Linear / Bloomberg Precision)**:
-- **Pemisah Garis Hairline 1px**: Panel, kolom navigasi, dan seksi konten disatukan dan dipisahkan oleh garis rambut 1px yang tajam (`border-r border-neutral-200 dark:border-neutral-800` atau kelas `divide-x divide-neutral-200 dark:divide-neutral-800`).
-- **Garis Horizontal Bersih**: Baris data, tabel, dan item list dipisah dengan garis horizontal 1px tipis (`divide-y divide-neutral-200 dark:divide-neutral-800` atau `border-b`).
-- **Unified Docked Panels**: Header, sidebar, panel filter, dan kanvas utama menempel rapat satu sama lain (*docked*), hanya dipisahkan oleh garis vertikal dan horizontal 1px.
-- **Sudut Tegas (Bukan Balon)**: Sudut kontainer desktop maksimal `rounded-lg` (8px) atau `rounded-none` saat panel menempel ke tepi viewport. Hindari sudut membulat berlebihan (`rounded-3xl` / 24px) yang membuat software pro terlihat seperti mainan.
+- **Header-First Single Source of Truth**:
+  - **Judul & Aksi Utama Pindah ke Sticky Header (`h-14`)**: Judul halaman/tab aktif tampil di sisi kiri top header. **Hapus judul duplikat & deskripsi pengulang di dalam badan halaman/panel**.
+  - **Aksi Kontekstual per Tab/Halaman**: Tombol primer panel (misal `+ Tambah Agenda`, `Direktori`, `+ Daftarkan Akun`, `Simpan`) dipindahkan ke sisi kanan top header desktop dan tampil kontekstual sesuai tab yang sedang aktif. Sembunyikan tombol duplikatnya di toolbar dalam panel pada `md+` (cukup tampil di mobile dengan `md:hidden` bila diperlukan).
+  - **Tanpa Navigasi Ganda**: Jika sidebar header sudah menampilkan identitas toko/user, jadikan elemen identitas tersebut dapat diklik langsung menuju profil/pengaturan daripada membuat menu "Profil Toko" terpisah. Hilangkan pula tombol pintas publik jika link identik sudah ada di sidebar, dan sembunyikan CTA pintas menuju halaman/tab yang sedang aktif dibuka.
+- **Pemisah Garis Hairline 1px**: Panel, kolom navigasi, dan seksi konten disatukan dan dipisahkan oleh garis rambut 1px yang tajam (`border-r`, `border-b`, `divide-x`, `divide-y` `border-neutral-200 dark:border-neutral-800`).
+- **Unified Docked Panels & Sudut Tegas**: Header, sidebar, filter, dan kanvas utama menempel rapat satu sama lain (*docked*). Sudut kontainer desktop maksimal `rounded-lg` (8px) atau `rounded-none` saat menempel ke tepi viewport.
 
 ```html
 <!-- Contoh: Dashboard Desktop dengan Garis-Garis Hairline (Docked Architecture) -->
@@ -264,7 +284,27 @@ Gunakan spasi yang konsisten berdasarkan grid 4px/8px: `gap-2` (8px), `gap-3` (1
 
 ---
 
-## 8. Pola Komponen & Tombol Ideal (Contoh Implementasi)
+## 8. Pola Alur Kerja, Tabel Padat & Identitas Visual
+
+### A. Search-First Select-or-Create (Anti Toggle Button + Form Langsung Muncul)
+- **Larangan**: Jangan membuat sepasang tombol segmen mode (`+ Baru` | `Pilih`) yang langsung membuka formulir pembuatan entitas raksasa secara default sebelum user memilih atau mencari data yang sudah ada.
+- **Standar**: Sediakan **form pencarian/pilih terlebih dahulu** (*search-first picker*). Tampilkan daftar hasil terfilter saat user mengetik; hanya munculkan CTA **"+ Buat baru..."** dan ekspansi formulir pembuatan *on-demand* ketika entri tidak ditemukan (dengan nilai awal terisi otomatis dari kata kunci pencarian).
+
+### B. Form Sekunder / Pengaturan Jarang Pakai Jadikan Modal (`<dialog>`)
+- Form administrasi atau penetapan insidental (seperti *"Daftarkan / Tetapkan Akun Peran"*, tambah kategori, dsb.) **tidak boleh memakan ruang vertikal permanen** di atas tabel kerja utama.
+- Pindahkan ke native `<dialog>` modal (atau Bottom Sheet di mobile) yang dipicu dari tombol aksi kontekstual di header.
+
+### C. High-Density Table Rows (Maksimal 2 Baris Vertikal + `align-middle`)
+- Baris tabel (`<tr>`) tidak boleh menumpuk 3 baris teks atau lebih sehingga baris terlihat "gemuk" dan lambat dipindai.
+- **Batas Keras**: Maksimal **2 baris ringkas** per sel identitas (Baris 1: Nama + badge kunci; Baris 2: Gabungan metadata sekunder dalam 1 baris dengan pemisah tengah `·`, misal `email · Toko: Nama`), dengan perataan vertikal **`align-middle`** dan `truncate`.
+
+### D. Identitas Brand & Logo Geometris
+- **Logo Simpel, Abstrak & Mudah Diingat**: Hindari ilustrasi rumit/literal berlebihan. Prioritaskan *abstract geometric vector mark* yang kuat dan terbaca di ukuran favicon 16px maupun header.
+- Pada platform multi-tenant/toko, sediakan form unggah logo identitas toko secara terstruktur agar setiap lapak punya identitas visual rapi.
+
+---
+
+## 9. Pola Komponen & Tombol Ideal (Contoh Implementasi)
 
 ```html
 <!-- Contoh: Tombol Utama Rasyiqi Standar -->
