@@ -17,7 +17,7 @@ metadata:
   author: rasyiqi
   version: "1.15.0"
   specification: "https://agentskills.io"
-  repository: "https://github.com/rasyiqi-code/My-Skill"
+  repository: "https://github.com/rasyiqism/Senior-Dev-Blueprint"
 ---
 
 # Senior Dev Blueprint: The Signature Developer Blueprint

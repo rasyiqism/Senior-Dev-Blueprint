@@ -5,7 +5,7 @@
 [![Runtime](https://img.shields.io/badge/Runtime-Bun-f472b6.svg)](https://bun.sh)
 [![Frontend](https://img.shields.io/badge/Frontend-Vue%203%20%7C%20Tailwind%20v4-42b883.svg)](https://vuejs.org)
 [![Database](https://img.shields.io/badge/ORM-Drizzle-c084fc.svg)](https://orm.drizzle.team)
-[![Multi-Agent](https://img.shields.io/badge/Compatibility-Universal%20Agents-emerald.svg)](https://github.com/rasyiqi-code/My-Skill)
+[![Multi-Agent](https://img.shields.io/badge/Compatibility-Universal%20Agents-emerald.svg)](https://github.com/rasyiqism/Senior-Dev-Blueprint)
 [![License](https://img.shields.io/badge/License-MIT-gray.svg)](LICENSE)
 
 Repositori ini merangkum seluruh keahlian, filosofi rekayasa perangkat lunak, dan cetak biru arsitektur (*engineering blueprint*) standar **Rasyiqi**. 
@@ -150,7 +150,7 @@ Detail lengkap masing-masing pilar tersimpan pada dokumen di folder [`references
 
 ### 1. Kloning Repositori
 ```bash
-git clone https://github.com/rasyiqi-code/My-Skill.git senior-dev-blueprint
+git clone https://github.com/rasyiqism/Senior-Dev-Blueprint.git senior-dev-blueprint
 cd senior-dev-blueprint
 chmod +x ./scripts/*.sh
 ```
@@ -200,4 +200,4 @@ Setelah terpasang, cukup panggil skill dalam percakapan dengan AI pilihan Anda:
 
 ## 📄 Lisensi
 
-Dilisensikan di bawah [MIT License](LICENSE). Dibuat dengan dedikasi oleh [Rasyiqi](https://github.com/rasyiqi-code).
+Dilisensikan di bawah [MIT License](LICENSE). Dibuat dengan dedikasi oleh [Rasyiqi](https://github.com/rasyiqism).
