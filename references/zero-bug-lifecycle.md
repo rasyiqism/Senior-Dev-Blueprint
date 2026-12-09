@@ -23,6 +23,7 @@ Secara historis, mayoritas bug produksi bukan disebabkan salah ketik kecil, mela
 Sebelum menulis route atau komponen UI:
 1. **Jalankan Scaffolder**: Mulai dari `./scripts/init-project.sh` agar primitif `safeOutboundUrl.ts`, `verifyWebhookHmac.ts`, `sanitize.ts`, `apiClient.ts`, dan `inMemoryCache.ts` langsung tersedia sejak jam ke-0.
 2. **Satu Resolver Env per Integrasi**: Jika ada dua tempat membaca mode sandbox/kredensial (`payment.sandbox` dan `payment.provider.sandbox`), panggil satu fungsi resolver tunggal (`resolveProviderSandbox()`). Dokumentasikan preseden env secara jelas dan pakai helper `parseStrictBool()` (jangan pernah pakai `Boolean('false')`).
+2b. **Env dari Manifest, Bukan dari Example**: `config/env.manifest.json` adalah kontrak; `.env.example` dibangkitkan dari sana. Setiap key baru: ubah manifest → `bun run env:fix` → isi nilai di semua environment → `bun run env:check`. Dilarang hanya memperbarui `.env.example` atau membiarkan key mati (lihat [Env Single-Source & Sync Law](./env-config-sync.md)).
 3. **Skema Multi-Tenant Tanpa Global Lock Trap**:
    - Kolom kode milik pengguna/tenant wajib memakai **composite unique index** `(UPPER(code), COALESCE(user_id, '__platform__'))`, bukan `.unique()` global.
    - Setiap query paginasi/ekspor/streaming (`LIMIT/OFFSET` atau cursor) wajib menyertakan tie-breaker deterministik terakhir seperti `asc(table.id)`.
@@ -54,6 +55,8 @@ Setiap kali menambah fitur/modul backend baru:
    - HTML-escape seluruh body saat failover ke email, batasi panjang pesan bot eksternal (caption Telegram `<= 1024`, teks `<= 4096`), dan selalu gunakan callback function `() => replacement` saat memakai `String.prototype.replace` agar urutan karakter `$&` atau `$$` di input tidak rusak.
    - Cabut OAuth token (`refresh_token || access_token`) saat pengguna memutuskan integrasi kalender/akun pihak ketiga.
 
+5. **Identitas & Sesi Tidak Boleh Dari Klien**: `tenantId`/`role` wajib berasal dari sesi tervalidasi + membership, bukan body/header. Sesi opaque ber-hash, cookie `__Host-`, permission default-deny, dan step-up auth untuk aksi sensitif (lihat [Auth, RBAC & Session](./auth-rbac-session.md)).
+
 ### Stage 3: Frontend Slice (API Client, Sanitizer & Reaktivitas)
 1. **Satu Pintu API ([`apiClient.ts`](../assets/apiClient.ts))**:
    - Batasi retry 5xx hanya untuk `GET`, `HEAD`, dan `OPTIONS` (metode non-idempoten seperti `POST` hanya jalan 1 kali).
@@ -65,6 +68,7 @@ Setiap kali menambah fitur/modul backend baru:
    - Untuk `<iframe>` eksternal: wajib validasi protokol `https:` dan pasang atribut `sandbox` ketat.
    - Hindari `onclick="fn('...')"` inline string di HTML dinamis; pasang atribut `data-action` + event delegation listener.
 3. **Reaktivitas Vue & i18n**: Jangan men-destructure properti reaktif (`useI18n` / computed getter) secara statis di luar konteks reaktif, dan selalu bersihkan listener/timer/observer di `onBeforeUnmount()`.
+4. **Memori UI Sebelum & Sesudah**: Baca `docs/ui-manifest.json` sebelum menulis komponen; pakai atau tambah varian yang ada. Setelah selesai, daftarkan komponen/halaman baru (file, props, varian, state) di manifest yang sama dan jalankan `bun run ui:check` (lihat [UI Consistency & Memory Law](./ui-consistency-memory.md)).
 
 ### Stage 4: Pre-Flight Differential Audit & Suite Uji Anti-Regresi
 Sebelum menganggap tugas/fitur selesai, wajib jalankan checklist + tes untuk 6 skenario wajib ini (bukan sekadar happy path!):
@@ -73,4 +77,23 @@ Sebelum menganggap tugas/fitur selesai, wajib jalankan checklist + tes untuk 6 s
 - [ ] **Tes Bypass Sanitasi & XSS**: Uji `sanitizeCss` dengan CSS hex escape (`\6a\61\76\61\73\63\72\69\70\74:`) dan `sanitizeHtml` di runtime tanpa `window`/`DOMParser`.
 - [ ] **Tes Kadaluarsa & Otorisasi Mutasi**: Uji endpoint mutasi saat VIP sudah expired atau drip content belum waktunya terbuka.
 - [ ] **Tes Env Tanpa Mutasi Getter**: Simpan dan pulihkan `process.env` di `try/finally` tanpa menulis langsung ke objek getter readonly.
+- [ ] **Gerbang Memori UI**: `bun run ui:check` lulus; komponen/halaman baru tercatat di `docs/ui-manifest.json`; tidak ada hex/arbitrary value baru.
+- [ ] **Gerbang Env Sync**: `bun run env:check` lulus; tidak ada key yatim, duplikat, secret di template, atau referensi kode tanpa definisi.
 - [ ] **Gerbang Mutu Penuh**: `bun run typecheck && bun test && bun run build` hijau **0 error** setelah editan terakhir.
+
+---
+
+## Referensi Pendukung
+
+Playbook ini tidak berdiri sendiri. Saat menyentuh area berikut, baca dokumen pasangannya:
+
+| Area | Dokumen |
+| :--- | :--- |
+| Login, role, sesi, tenant | [Auth, RBAC & Session](./auth-rbac-session.md) |
+| Komponen/halaman baru, konsistensi UI | [UI Consistency & Memory Law](./ui-consistency-memory.md) |
+| Env drift, key mati, secret bocor | [Env Single-Source & Sync Law](./env-config-sync.md) |
+| Unit/integration/E2E, flaky test | [Testing Strategy](./testing-strategy.md) |
+| Build, migrasi, rilis, rollback | [Deployment & CI/CD](./deployment-cicd.md) |
+| Log, metrik, health, alert | [Observability & Incident Response](./observability.md) |
+| Job async, cron, retry, idempoten | [Background Jobs & Queue](./background-jobs-queue.md) |
+| Email verifikasi/struk/OTP | [Transactional Email](./transactional-email.md) |

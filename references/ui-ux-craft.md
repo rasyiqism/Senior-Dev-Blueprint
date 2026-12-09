@@ -29,7 +29,7 @@ AI coding agents sering kali menghasilkan antarmuka yang technically rapi tetapi
   - **Hero Section Klise**: Hampir selalu formula seragam yang membosankan: Badge kecil di atas $\to$ H1 teks besar di kiri $\to$ Tombol CTA ungu $\to$ Mockup 3D atau ilustrasi melayang di sebelah kanan.
   - **Card-in-Card Monoton**: Menumpuk informasi ke dalam 3 kotak simetris identik yang diulang-ulang tanpa dinamika visual.
 - **Standar Rasyiqi**:
-  - **Bento Grid Asimetris & Variasi Bobot**: Atur tata letak berdasarkan hierarki kepentingan informasi. Fitur utama mendapat kartu lebar ($2\times2$ atau $2\times1$), sedangkan fitur pendukung mendapat kartu ringkas.
+  - **Grid Asimetris Berbasis Hairline, Bukan Pulau Kartu**: Atur tata letak berdasarkan hierarki kepentingan informasi. Fitur utama mendapat area lebar, fitur pendukung area ringkas—tetapi pemisahnya `divide-x`/`divide-y` dan border section, bukan tumpukan kartu ber-shadow. Section terbuka (ruang + tipografi) lebih disukai daripada panel berbingkai.
   - **Hero Section Kontekstual**: Gunakan komposisi editorial yang berani—bisa berupa split panel fungsional, live interactive preview langsung di hero, atau minimalis tipografis yang percaya diri tanpa ilustrasi 3D hampa.
 
 ### ❌ 4. Antarmuka Dingin & Kurang Karakter (Soul-less / Hampa)
@@ -45,11 +45,19 @@ AI coding agents sering kali menghasilkan antarmuka yang technically rapi tetapi
   - Error state tidak memberikan pesan solutif, hanya mengatakan "Gagal".
   - Koneksi lambat/terputus membuat layar beku tanpa indikator loading parsial.
 - **Standar Rasyiqi**:
-  - **Zero Failure on Edge Cases**: Setiap komponen wajib memiliki perlakuan untuk:
-    1. *Data Kosong (0 item)*: Empty state bermartabat dengan tombol buat baru.
-    2. *Data Melimpah / Teks Panjang*: Terapkan `truncate` / `line-clamp-2` dan penanganan wrapping yang aman.
-    3. *State Loading*: Skeleton loader dengan aspek rasio persis seperti konten asli (mencegah Layout Shift / CLS).
-    4. *State Error & Offline*: Pesan kesalahan teknis yang jujur, kode HTTP yang jelas, dan tombol coba lagi (*Retry*).
+  - **Zero Failure on Edge Cases**: Setiap komponen data wajib memiliki **5 state** (bukan hanya happy path):
+    1. *Loading*: Skeleton loader dengan aspek rasio persis seperti konten asli (mencegah Layout Shift / CLS), bukan spinner kosong di tengah layar.
+    2. *Empty (0 item)*: Empty state bermartabat: jelaskan apa yang kosong, mengapa, dan beri CTA pemulihan.
+    3. *Error & Offline*: Pesan aman yang solutif, kode/status jelas, dan tombol coba lagi (*Retry*). Jangan bocorkan stack trace.
+    4. *Overflow / Teks Panjang*: `truncate` / `line-clamp-2`, wrapping aman, dan angka panjang tidak merusak grid.
+    5. *Submitting / Disabled*: Saat aksi berjalan, tombol disabled dengan label progres; cegah double-submit dan pertahankan input saat gagal.
+  - **Konsistensi visual**: jarak, radius, warna, dan tipografi hanya dari token ([Design System](./design-system.md)); kontras teks memenuhi WCAG 2.2 AA; layout diuji dari 390px ke atas, bukan desktop yang diperkecil.
+  - **Data asli, bukan dummy**: uji dengan bentuk data produksi, bukan fixture yang selalu rapi.
+    - Gambar gagal dimuat: fallback yang menempati ruang sama + `alt` bermakna; jangan biarkan ikon rusak.
+    - Angka `0`, `null`, dan `undefined` dibedakan secara sadar; `0` bukan "tidak ada data".
+    - Daftar ribuan baris: pagination server + virtualisasi; jangan render semua baris lalu berharap lancar.
+    - Teks dari user (nama, alamat, catatan) dianggap panjang dan berbahaya; escape + truncate/wrap.
+  - **Jaringan & sesi nyata**: latensi tinggi tetap memberi umpan balik (skeleton/progress), aksi masuk disabled dengan guard double-submit, kegagalan API memunculkan toast jujur + retry, dan token kedaluwarsa di tengah form tidak menghapus draft—arahkan re-auth lalu kembalikan ke konteks semula.
 
 ---
 
@@ -129,8 +137,8 @@ AI coding agents sering kali menghasilkan antarmuka yang technically rapi tetapi
 
 Ini adalah hukum tata letak fundamental Rasyiqi yang memisahkan portal publik dari aplikasi kerja, sekaligus membedakannya dari template AI mengambang:
 
-### 0. Pemisahan Kontainer: Halaman Publik (`max-w-[1080px]`) vs App Workspace (`w-full`)
-- **Halaman Publik / Katalog / Direktori**: Di desktop, seluruh halaman publik wajib terkunci pada lebar global **`max-w-[1080px]`** yang terpusat rapi. Kartu produk/toko/agenda menggunakan desain **flat hairline** atau grid tanpa box container bertumpuk ("kartu di dalam kartu"), berfokus pada keterbacaan cepat (*scannable*), bukan blok teks panjang ala jurnal.
+### 0. Pemisahan Kontainer: Halaman Publik (maks `1240px`) vs App Workspace (`w-full`)
+- **Halaman Publik / Katalog / Direktori**: Di desktop, seluruh halaman publik wajib punya **batas atas lebar**, bukan melar mengikuti viewport. Default container `1240px`; untuk halaman berbasis teks/editorial gunakan rail `max-w-6xl` (`1152px`) dengan `md:border-x`, dan halaman netral yang padat teks boleh turun ke `1080px`. Kartu produk/toko/agenda menggunakan desain **flat hairline** atau grid tanpa box container bertumpuk ("kartu di dalam kartu"), berfokus pada keterbacaan cepat (*scannable*), bukan blok teks panjang ala jurnal. Di 1440px+ konten **tidak boleh stretch** ke tepi layar.
 - **Dashboard & Admin Workspace (`/dashboard`, `/admin`)**: Halaman operasional **TIDAK BOLEH** memakai container front sempit (`max-w-[1080px]` / `max-w-5xl`). Wajib menggunakan **Full-Width Viewport App Shell (`w-full`)** dengan sidebar kiri docked + sticky top header (`h-14`), sehingga antarmuka benar-benar terasa seperti aplikasi kerja profesional, bukan halaman depan biasa.
 - **Sub-URL Terpisah vs Halaman Panjang**: Setiap seksi operasional utama memiliki URL bersihnya sendiri (misal `/dashboard` untuk ringkasan, `/dashboard/produk` untuk produk), bukan ditumpuk menjadi satu halaman scroll raksasa.
 - **Form 2 Kolom Asimetris (Anti-Dead-Whitespace)**: Di desktop, jangan membiarkan form rata kiri (`max-w-3xl`) menyisakan ruang kosong mati (*empty void*) di kanan:
@@ -240,20 +248,37 @@ Dilarang memaksakan pola interaksi desktop (hover tooltip, dropdown klik kecil, 
 
 ---
 
-## 4. Aturan Box Container, Spacing & Padding Presisi
+## 4. Open Layout Law: Kotak Harus Membayar Tempatnya (Anti-Box Default)
 
-### A. The "Rule of 2 Levels" (Batas Maksimal Kedalaman Kontainer)
-Jangan pernah membuat lebih dari 2 lapisan wadah visual:
-- **Level 0 (Canvas)**: Background seluruh halaman (`bg-neutral-50 dark:bg-neutral-950`).
-- **Level 1 (Card / Panel Utama)**: Kontainer pengelompokan fitur (`bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 p-5 @sm:p-6 shadow-2xs`).
-- **Level 2 (Well / Konten Tertanam)**: Form input, blok kode, atau item list interaktif (`bg-neutral-100 dark:bg-neutral-800/60 rounded-md p-3`).
-- **Level 3+ (STRICTLY FORBIDDEN)**: Jangan pernah membungkus Level 2 ke dalam box lain lagi! Gunakan garis pemisah tipis (`divide-y divide-neutral-200`) atau spasi (`space-y-3`), bukan kotak ber-border baru.
+Rasyiqi tidak menyukai layar yang diotak-ngotakkan. **Default-nya adalah ruang, tipografi, dan garis hairline — bukan panel ber-border.** Detail lengkap + contoh salah/benar: [Open Layout & Mobile-First App Law](./open-layout-mobile-first.md).
 
-### B. Formula Radius Konsentris
+### A. Tangga Prioritas Pemisah (wajib dipakai berurutan)
+
+| Prioritas | Alat | Kapan |
+| :--- | :--- | :--- |
+| 1 | **Ruang kosong** (`space-y`, padding) | Default hampir semua pengelompokan. |
+| 2 | **Hairline** (`border-b`, `divide-y`, `divide-x`) | Memisahkan baris/kolom dalam satu kelompok. |
+| 3 | **Full-bleed band** (tint, dark, foto) | Memisahkan section besar tanpa kotak. |
+| 4 | **Well** (input, code, media) | Hanya saat konten butuh permukaan inset. |
+| 5 | **Card** | Hanya objek diskret yang bisa diklik/dipindah, atau modal. |
+| 6 | **Nested box** | Nyaris tidak pernah. Maksimal satu well dalam satu card. |
+
+### B. Larangan Keras
+- **Section bukan card**: dilarang membungkus seluruh section/form/panel dalam kotak ber-border + rounded + shadow.
+- **Satu kelompok konten = maksimal satu kotak terlihat.** Bisa hapus border tanpa kehilangan makna? Hapus.
+- **Dilarang border + shadow + tint sekaligus** untuk konten statis (hanya boleh untuk modal/overlay yang benar-benar mengambang).
+- **Data baris bukan kartu**: pakai `divide-y` list.
+- **Statistik bukan kartu**: pakai hairline grid `divide-x`, bukan empat kartu ber-shadow.
+- **Dilarang card-in-card-in-card.** Kalau butuh tiga lapis, hierarki tipografi/spacing belum jelas — perbaiki itu, bukan menambah kotak.
+
+### C. Kapan Kotak Masih Boleh
+Hanya jika membawa **batas interaksi atau media**: kartu produk/artikel yang seluruhnya klikable, modal/bottom sheet/popover, blok kode/input/media, satu callout penting per section, atau frame foto/video.
+
+### D. Formula Radius Konsentris
 Jika elemen anak diberi sudut melengkung di dalam kontainer yang ber-padding:
 $$R_{\text{inner}} = \max(0, R_{\text{outer}} - \text{padding})$$
 
-### C. Sistem Spacing Kelipatan 4px / 8px (No Arbitrary Gaps)
+### E. Sistem Spacing Kelipatan 4px / 8px (No Arbitrary Gaps)
 Gunakan spasi yang konsisten berdasarkan grid 4px/8px: `gap-2` (8px), `gap-3` (12px), `gap-4` (16px), `gap-6` (24px). Dilarang margin arbitrer acak (`gap-7`, `gap-11`, `mb-[13px]`, `mt-9`).
 
 ---
@@ -306,6 +331,8 @@ Gunakan spasi yang konsisten berdasarkan grid 4px/8px: `gap-2` (8px), `gap-3` (1
 
 ## 9. Pola Komponen & Tombol Ideal (Contoh Implementasi)
 
+> Sebelum membuat komponen ini, cek `docs/ui-manifest.json`. Jika `AppButton` sudah ada, pakai atau tambah varian—jangan menyalin markup di bawah menjadi komponen baru. Aturan lengkap: [UI Consistency & Memory Law](./ui-consistency-memory.md).
+
 ```html
 <!-- Contoh: Tombol Utama Rasyiqi Standar -->
 <button
@@ -323,3 +350,24 @@ Gunakan spasi yang konsisten berdasarkan grid 4px/8px: `gap-2` (8px), `gap-3` (1
   <span>{{ $t('common.create') }}</span>
 </button>
 ```
+
+---
+
+## 10. Signature Style Library (SIG-01 Warm Amber Editorial)
+
+Skill ini bukan satu gaya. Fondasi netral di atas berlaku untuk semua proyek; di atasnya ada **gaya bernama** yang dipilih per brief. Gaya pertama adalah **SIG-01 Warm Amber Editorial**—karakter visual hangat, jujur, editorial, dan terasa dibuat untuk pasar Indonesia (platform commerce, SaaS kreator, storefront builder, dashboard fintech-adjacent). Ini bukan variasi bebas; ini satu sistem dengan hukum tetap:
+
+1. **Slate untuk struktur, amber untuk nyawa.** Brand hanya `#d97706`/`#f59e0b`; canvas `#f8f9fb`/`#f8fafc`; ink `#0f172a`; body `slate-600`. Violet/lavender dilarang sebagai brand atau warna dominan.
+2. **Hairline rail, bukan pulau kartu.** Section publik dibungkus `max-w-6xl` dengan `md:border-x`, dipisah `border-b border-slate-200/80`; konten di dalam `max-w-4xl/5xl`. Mobile full-edge. Jangan menumpuk panel mengambang dengan shadow tebal.
+3. **Radius 8px.** Tombol, input, kartu, modal berhenti di 8px; `rounded-full` hanya untuk status pill. Satu-satunya pengecualian besar adalah sticky note kertas (16px) karena ia objek fisik, bukan panel UI.
+4. **Hero type-led.** Headline `font-extrabold tracking-tight` (bukan mockup 3D), satu frasa amber, highlighter `amber-200/70` miring, satu garis SVG yang menggambar saat load, dot-grid + satu glow + analytics wave sebagai ground. Subtitle satu baris, maksimal dua aksi.
+5. **Satu ide satu layar.** Satu komposisi, satu aksi utama, satu heading. Jangan mengulang struktur section yang sama dua kali.
+6. **Tipografi editorial.** Plus Jakarta Sans variable 200–800; heading 800; body 14–16px `slate-600`; micro label 10–12px uppercase `tracking-wider`; semua angka, indeks `01`, harga, persen, tanggal, dan username memakai mono.
+7. **Komponen taktil.** Primary dark slate, accent amber gradient (hanya satu per view), secondary putih ber-border; `hover:-translate-y-0.5`, `active:scale-95`, focus ring amber. Kartu putih ber-hairline `slate-200`, hover lift 2px. Input fokus amber dengan ring 3px `rgba(217,119,6,0.15)`.
+8. **Motion disiplin.** Micro 150–200ms `cubic-bezier(0.16,1,0.3,1)`; hero entrance 650ms stagger 0/120/240ms; loop ambient 8–12s; marquee 24–28s. Hanya `transform`/`opacity`, hormati `prefers-reduced-motion`, bersihkan timer/observer.
+9. **Satu momen gelap.** Public page tetap terang; CTA penutup boleh `slate-950` dengan satu halo amber. Dark adalah penutup, bukan default.
+10. **Jangan menyalin.** Ambil polanya, bukan copy, logo, ilustrasi, atau foto SitusBisnis.
+
+Resep lengkap (hero, numbered rail, sticky notes, marquee, dark CTA, FAQ, nav, mobile bar), daftar do/don't, dan checklist adopsi ada di [SIG-01 Warm Amber Editorial](./signature-taste-warm-amber.md). Token siap impor: [`assets/design-system-warm-amber.css`](../assets/design-system-warm-amber.css). Gaya berikutnya masuk ke [Style Library](./style-library.md) sebagai `SIG-02`, `SIG-03`, dst. lewat [template](./style-template.md). **Jangan mencampur dua signature style dalam satu halaman.**
+
+> **Hukum di atas style:** [Open Layout Law](./open-layout-mobile-first.md) tetap berlaku. Signature style boleh mendefinisikan kartu, tapi tidak boleh dipakai sebagai alasan untuk mengotak-ngotakkan section, menumpuk card-in-card, atau memasang kartu mengambang `mx-4 rounded-2xl` di mobile.

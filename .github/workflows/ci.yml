@@ -27,3 +27,15 @@ jobs:
             echo "Checking $script..."
             bash -n "$script"
           done
+
+      - name: Scaffold Smoke Test
+        run: |
+          ./scripts/init-project.sh "$RUNNER_TEMP/scaffold"
+          cd "$RUNNER_TEMP/scaffold"
+          bun install
+          bun run typecheck
+          bun run build
+          bun run test
+          bun run env:check
+          bun run structure:check
+          bun run db:check

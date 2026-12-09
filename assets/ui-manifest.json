@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "updatedAt": "2026-01-01",
+  "design": {
+    "style": "neutral",
+    "styleDoc": "references/style-library.md",
+    "tokensFile": "src/client/styles/design-system.css",
+    "radiusCeiling": 16,
+    "container": "1240px",
+    "notes": "Ganti style ke SIG-01 bila brief commerce/SaaS yang butuh karakter hangat. Baca styleDoc sebelum membangun UI."
+  },
+  "tokens": {
+    "colors": {
+      "canvas": "#f8fafc",
+      "surface": "#ffffff",
+      "surfaceRaised": "#f1f5f9",
+      "border": "#e2e8f0",
+      "ink": "#0f172a",
+      "textSecondary": "#475569",
+      "brand": "#0f172a",
+      "accent": "#d97706",
+      "success": "#10b981",
+      "warning": "#f59e0b",
+      "danger": "#ef4444",
+      "info": "#0284c7"
+    },
+    "radius": ["2px", "4px", "6px", "8px", "12px", "16px", "9999px"],
+    "spacing": ["4px", "8px", "12px", "16px", "20px", "24px", "32px", "40px", "48px"]
+  },
+  "components": [
+    {
+      "name": "AppIcon",
+      "file": "src/client/components/common/AppIcon.vue",
+      "kind": "primitive",
+      "status": "stable",
+      "props": ["name", "size", "duotone"],
+      "variants": ["outline", "duotone"],
+      "sizes": ["xs", "sm", "md", "lg"],
+      "states": ["default"]
+    },
+    {
+      "name": "BottomSheet",
+      "file": "src/client/components/common/BottomSheet.vue",
+      "kind": "overlay",
+      "status": "stable",
+      "props": ["open", "title"],
+      "variants": ["default"],
+      "states": ["closed", "open", "dragging"]
+    },
+    {
+      "name": "AppToast",
+      "file": "src/client/components/common/AppToast.vue",
+      "kind": "feedback",
+      "status": "stable",
+      "props": ["type", "message", "action"],
+      "variants": ["success", "error", "info"],
+      "states": ["visible", "dismissed"]
+    }
+  ],
+  "patterns": [
+    {
+      "name": "hairline-list",
+      "description": "Baris data dipisah divide-y dan border section, bukan kartu bertumpuk.",
+      "doc": "references/open-layout-mobile-first.md"
+    },
+    {
+      "name": "kpi-rail",
+      "description": "KPI sebagai rail/grid hairline (divide-x), bukan empat kartu ber-shadow.",
+      "doc": "references/open-layout-mobile-first.md"
+    },
+    {
+      "name": "empty-state",
+      "description": "State kosong bermartabat dengan aksi jelas; dilarang fallback data demo.",
+      "doc": "references/seed-first-law.md"
+    }
+  ],
+  "pages": [],
+  "decisions": [
+    {
+      "date": "2026-01-01",
+      "decision": "Manifest UI dipakai sebagai memori lintas sesi agen.",
+      "reason": "Mencegah komponen duplikat, drift token, dan UI yang tidak konsisten."
+    }
+  ],
+  "deprecated": []
+}

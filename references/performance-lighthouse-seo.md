@@ -2,7 +2,7 @@
 
 > **"Saya itu perfeksionis: Aplikasi tidak hanya harus indah dan aman, tetapi wajib super ringan, hemat CPU & RAM, meraih skor Lighthouse 100, dan mematuhi standar SEO & browser modern."**
 
-Dokumen ini mendefinisikan standar rekayasa tingkat tinggi untuk memastikan setiap proyek web yang dibangun di bawah **My Skill** mencapai efisiensi sumber daya maksimal dan performa tanpa kompromi.
+Dokumen ini mendefinisikan standar rekayasa tingkat tinggi untuk memastikan setiap proyek web yang dibangun di bawah **Rasyiqi Engineering** mencapai efisiensi sumber daya maksimal dan performa tanpa kompromi.
 
 ---
 
@@ -104,7 +104,7 @@ Sertakan rich schema untuk membantu Googlebot mengindeks data:
 ## 4. Stack Ringan & Efisiensi Resource (Hemat CPU & RAM)
 
 ### A. Runtime Bun & Zero Dependency Bloat
-- Gunakan **Bun** karena footprint RAM-nya yang kecil dan startup instan (<10ms).
+- Gunakan **Bun** karena footprint RAM-nya kecil dan startup cepat: terukur 9–17 ms untuk endpoint JSON, 29–82 ms bila sudah menyentuh Postgres (lihat [Tech Stack & Tooling](./stack-tooling.md) §8.B.2–B.3). Jangan menjanjikan angka di bawah itu tanpa mengukur.
 - **Haram Mengimpor Pustaka Raksasa**:
   - ❌ Dilarang `moment.js` (65KB) $\to$ ✅ Gunakan native `Intl.DateTimeFormat` atau Day.js ringan jika butuh helper.
   - ❌ Dilarang `lodash` (70KB) $\to$ ✅ Gunakan JavaScript ES2024 native (`structuredClone`, `Array.prototype.findLast`, `Object.groupBy`).
@@ -154,3 +154,24 @@ onBeforeUnmount(() => {
   - ✅ `transform: translate3d(x, y, z)` / `scale()`
   - ✅ `opacity`
 - ❌ **DILARANG MENGANIMASIKAN**: `width`, `height`, `top`, `left`, `margin`, `padding`. Mengubah properti ini memaksa browser menghitung ulang reflow/layout pada setiap frame (60fps), menyebabkan CPU melonjak 100% dan baterai perangkat pengguna cepat terkuras.
+
+---
+
+## 5. Client Data Flow: Waterfall, Lazy Loading & Re-render
+
+Anggaran Lighthouse tidak akan tercapai kalau urutan request dan render boros. Aturan implementasi ada di [Frontend Architecture](./frontend-architecture.md) §8; target terukurnya di sini.
+
+1. **No request waterfall**: data independen dimuat paralel, bukan `await` berantai. Satu request pengguna idealnya 0–2 round-trip data sebelum konten utama tampil.
+2. **Lazy by route/interaction**: modul berat (chart, editor, PDF, admin) tidak masuk initial bundle; initial JS publik ≤ 100 KB gzip.
+3. **Prefetch saat intent**: hover/focus/viewport untuk navigasi berikutnya; batalkan request yang tidak lagi relevan (abort) agar tidak berebut bandwidth.
+4. **Render budget**: daftar panjang memakai pagination/virtualisasi; `key` stabil; hindari objek/array baru di template dan `watch(..., { deep: true })` yang tidak perlu.
+5. **Ukur, jangan klaim**: Lighthouse/Performance panel untuk LCP, INP, dan long task; jumlah request dan ukuran chunk dari network tab—bukan perasaan "sudah cepat".
+6. **Jangan mengorbankan LCP**: jangan lazy-load hero, font kritis, atau data di atas lipatan; skeleton harus menempati dimensi final.
+
+Checklist cepat:
+
+- [ ] Tidak ada rantai `await` untuk data yang tidak saling bergantung.
+- [ ] Rute berat dipecah chunk; fallback anti-CLS.
+- [ ] Request lama dibatalkan saat filter/pencarian berubah.
+- [ ] Initial JS publik ≤ 100 KB gzip dan LCP < 1.2s pada perangkat mid-range.
+- [ ] Tidak ada re-render seluruh list saat satu baris berubah.

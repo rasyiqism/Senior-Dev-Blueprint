@@ -26,6 +26,8 @@ See [safeOutboundUrl.ts](../assets/safeOutboundUrl.ts) for the reference impleme
 
 Insecure Direct Object Reference (IDOR) happens when an attacker modifies a parameter (e.g., `id=ord_123` or `store_id=xyz`) to view or mutate another tenant's data.
 
+> Untuk implementasi sesi, cookie, password, RBAC permission, dan audit auth, lihat [Auth, RBAC & Session](./auth-rbac-session.md).
+
 ### Rule: Never Trust Client Tenant IDs
 1. Derive the active `tenantId` / `userId` / `storeId` **strictly from the verified server-side session or JWT**.
 2. Never allow queries to omit the tenant check:
@@ -102,3 +104,41 @@ See [verifyWebhookHmac.ts](../assets/verifyWebhookHmac.ts) for the reference imp
 2. **Currency + Amount Verification**: Before settling any order `PAID`, verify BOTH `currency` (`IDR`) and paid amount via [`verifySettledAmountAndCurrency`](../assets/verifyWebhookHmac.ts).
 3. **No Reflected User Bodies in Public Emails**: Confirmation/auto-receipt emails sent to arbitrary customer-supplied addresses MUST NOT echo raw message/ticket bodies (prevents phishing/spam relay via your domain). Escape failover email HTML, cap external bot payloads (Telegram caption `<= 1024`, message `<= 4096`), and always use function replacers `.replace(tag, () => value)` so `$&` / `$$` inside values never corrupt HTML/templates.
 4. **Dynamic Entitlement Re-Checks & Ownership on Utility Routes**: Re-verify active subscriptions (`status = 'ACTIVE' AND endAt > NOW()`) and drip release schedules inside every **write/progress** endpoint too, and enforce `role` + domain ownership checks on quota-consuming triggers (like IndexNow push or SEO crawlers).
+
+---
+
+## 8. Zero-Trust Fields, Log Hygiene & Abuse Control
+
+### A. Jangan pernah percaya field otoritatif dari klien
+
+- `user_id`, `tenant_id`, `role`, `is_admin`, `price`, `discount`, `total`, `status`, dan `owner_id` **tidak boleh** dibaca dari body/query/header sebagai kebenaran.
+- Ambil identitas dari sesi server; hitung harga/diskon/total dari DB + aturan bisnis; tentukan status dari state machine server.
+- Gunakan DTO allowlist per endpoint. Contoh larangan:
+
+```ts
+// ❌ mass assignment: klien bisa mengirim role/price
+await db.update(users).set({ ...body }).where(eq(users.id, id))
+
+// ✅ field yang diizinkan saja, sisanya dari server
+const input = updateProfileSchema.parse(body) // { name, avatarUrl }
+await db.update(users).set(input).where(eq(users.id, session.userId))
+```
+
+- Setiap akses resource milik tenant/user lain diverifikasi di query (`WHERE tenant_id = ... AND id = ...`), bukan setelah data diambil.
+- IDOR bukan hanya `id`: periksa juga relasi (order → invoice → file), signed URL, dan endpoint ekspor.
+
+### B. Log, error, dan secret hygiene
+
+- Dilarang log password, token, cookie, API key, authorization header, isi kartu, atau PII mentah (email/telepon/alamat/NIK). Redaksi terpusat sebelum output ([Observability](./observability.md) §2).
+- Error yang dikembalikan ke publik: kode stabil + pesan aman + `requestId`. Stack trace, SQL, path server, dan respons provider hanya di log internal.
+- Jangan mengirim body request mentah ke error tracker/analytics; sanitasi field sensitif dan batasi ukuran payload.
+- Secret hanya dari env/secret manager, tidak pernah di bundle client (`VITE_*`), URL query, atau response API.
+- `.env`, dump database, dan file backup tidak masuk git/image; rotasi secret yang pernah bocor.
+
+### C. Rate limiting & abuse control
+
+- Rate limit wajib di endpoint autentikasi (login, register, reset password, OTP), endpoint publik mahal (search/export/upload), dan webhook.
+- Batasi per IP **dan** per akun/tenant; gunakan `resolveClientIp` yang aman ([§6](#6-http-redirect-ssrf--reverse-proxy-ip-spoofing-defense)), bukan `X-Forwarded-For` mentah.
+- Simpan counter di store bersama (Redis/DB) untuk multi-instance; in-memory hanya untuk single instance.
+- Respons `429` + `Retry-After`; jangan bocorkan apakah email terdaftar. Untuk auth, gagal berulang memicu backoff/lockout sementara + audit log.
+- Batasi ukuran body, jumlah item per request, dan kedalaman JSON; tolak payload di atas ambang sebelum parsing mahal.

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useToast } from './useToast';
+import { useToast } from '../../composables/useToast';
 import AppIcon from './AppIcon.vue';
 
 const { toasts, dismiss, triggerUndo } = useToast();

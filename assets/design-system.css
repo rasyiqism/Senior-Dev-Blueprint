@@ -1,14 +1,14 @@
 @import "tailwindcss";
 
 @theme {
-  /* Radius Tokens - Maximum 16px for cards, 8px for buttons/inputs */
+  /* Radius Tokens - 16px ceiling for large objects, 8px for buttons/inputs/panels */
   --radius-xs: 2px;
   --radius-sm: 4px;
   --radius-md: 6px;
   --radius-lg: 8px;
   --radius-xl: 12px;
   --radius-2xl: 16px;
-  --radius-3xl: 24px;
+  --radius-3xl: 16px;
   --radius-full: 9999px;
 
   /* Font Families */
@@ -16,40 +16,84 @@
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
 }
 
+/*
+ * Semantic utilities (Tailwind v4).
+ * `inline` makes the generated utilities read the raw `--ds-*` variable at the
+ * point of use, so `.dark` overrides keep working instead of freezing the
+ * light-mode hex value into the class.
+ *
+ * These keys are the public API documented in references/design-system.md:
+ *   bg-canvas, bg-surface, bg-surface-raised, text-primary, text-secondary,
+ *   text-muted, border-subtle, border-strong, text-brand, ...
+ */
+@theme inline {
+  --color-canvas: var(--ds-canvas);
+  --color-surface: var(--ds-surface);
+  --color-surface-raised: var(--ds-surface-raised);
+
+  --color-subtle: var(--ds-border-subtle);
+  --color-strong: var(--ds-border-strong);
+
+  --color-primary: var(--ds-text-primary);
+  --color-secondary: var(--ds-text-secondary);
+  --color-muted: var(--ds-text-muted);
+
+  --color-brand: var(--ds-brand);
+  --color-brand-contrast: var(--ds-brand-contrast);
+
+  --color-success: var(--ds-success);
+  --color-success-bg: var(--ds-success-bg);
+  --color-success-border: var(--ds-success-border);
+  --color-warning: var(--ds-warning);
+  --color-warning-bg: var(--ds-warning-bg);
+  --color-warning-border: var(--ds-warning-border);
+  --color-danger: var(--ds-danger);
+  --color-danger-bg: var(--ds-danger-bg);
+  --color-danger-border: var(--ds-danger-border);
+  --color-studio: var(--ds-studio);
+  --color-studio-bg: var(--ds-studio-bg);
+  --color-studio-border: var(--ds-studio-border);
+
+  --shadow-2xs: var(--ds-shadow-2xs);
+  --shadow-xs: var(--ds-shadow-xs);
+  --shadow-sm: var(--ds-shadow-sm);
+  --shadow-md: var(--ds-shadow-md);
+}
+
 :root {
   /* Surfaces & Canvas */
-  --color-canvas: #f8fafc;
-  --color-surface: #ffffff;
-  --color-surface-raised: #f1f5f9;
+  --ds-canvas: #f8fafc;
+  --ds-surface: #ffffff;
+  --ds-surface-raised: #f1f5f9;
 
   /* Borders */
-  --color-border-subtle: #e2e8f0;
-  --color-border-strong: #cbd5e1;
+  --ds-border-subtle: #e2e8f0;
+  --ds-border-strong: #cbd5e1;
 
   /* Typography Colors */
-  --color-text-primary: #0f172a;
-  --color-text-secondary: #475569;
-  --color-text-muted: #94a3b8;
+  --ds-text-primary: #0f172a;
+  --ds-text-secondary: #475569;
+  --ds-text-muted: #94a3b8;
 
   /* Semantic Accents */
-  --color-brand: #0f172a;
-  --color-brand-contrast: #ffffff;
-  
-  --color-success: #10b981;
-  --color-success-bg: #ecfdf5;
-  --color-success-border: #a7f3d0;
+  --ds-brand: #0f172a;
+  --ds-brand-contrast: #ffffff;
 
-  --color-warning: #f59e0b;
-  --color-warning-bg: #fffbeb;
-  --color-warning-border: #fde68a;
+  --ds-success: #10b981;
+  --ds-success-bg: #ecfdf5;
+  --ds-success-border: #a7f3d0;
 
-  --color-danger: #ef4444;
-  --color-danger-bg: #fef2f2;
-  --color-danger-border: #fecaca;
+  --ds-warning: #f59e0b;
+  --ds-warning-bg: #fffbeb;
+  --ds-warning-border: #fde68a;
 
-  --color-studio: #6366f1;
-  --color-studio-bg: #eef2ff;
-  --color-studio-border: #c7d2fe;
+  --ds-danger: #ef4444;
+  --ds-danger-bg: #fef2f2;
+  --ds-danger-border: #fecaca;
+
+  --ds-studio: #6366f1;
+  --ds-studio-bg: #eef2ff;
+  --ds-studio-border: #c7d2fe;
 
   /* Spacing Scale (4px / 8px Grid) */
   --space-1: 4px;
@@ -62,53 +106,80 @@
   --space-12: 48px;
 
   /* Elevation Shadows */
-  --shadow-2xs: 0 1px 2px rgba(15, 23, 42, 0.04);
-  --shadow-xs: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
-  --shadow-sm: 0 4px 6px -1px rgba(15, 23, 42, 0.07), 0 2px 4px -2px rgba(15, 23, 42, 0.04);
-  --shadow-md: 0 10px 15px -3px rgba(15, 23, 42, 0.08), 0 4px 6px -4px rgba(15, 23, 42, 0.03);
+  --ds-shadow-2xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --ds-shadow-xs: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --ds-shadow-sm: 0 4px 6px -1px rgba(15, 23, 42, 0.07), 0 2px 4px -2px rgba(15, 23, 42, 0.04);
+  --ds-shadow-md: 0 10px 15px -3px rgba(15, 23, 42, 0.08), 0 4px 6px -4px rgba(15, 23, 42, 0.03);
 
   /* Layout Variables */
   --header-height: 60px;
   --mobile-nav-height: 56px;
   --container-max-width: 1240px;
+
+  /*
+   * Backwards-compatible aliases for code and docs that read the raw variables.
+   * New code should prefer the Tailwind utilities above.
+   */
+  --color-canvas: var(--ds-canvas);
+  --color-surface: var(--ds-surface);
+  --color-surface-raised: var(--ds-surface-raised);
+  --color-border-subtle: var(--ds-border-subtle);
+  --color-border-strong: var(--ds-border-strong);
+  --color-text-primary: var(--ds-text-primary);
+  --color-text-secondary: var(--ds-text-secondary);
+  --color-text-muted: var(--ds-text-muted);
+  --color-brand: var(--ds-brand);
+  --color-brand-contrast: var(--ds-brand-contrast);
+  --color-success: var(--ds-success);
+  --color-success-bg: var(--ds-success-bg);
+  --color-success-border: var(--ds-success-border);
+  --color-warning: var(--ds-warning);
+  --color-warning-bg: var(--ds-warning-bg);
+  --color-warning-border: var(--ds-warning-border);
+  --color-danger: var(--ds-danger);
+  --color-danger-bg: var(--ds-danger-bg);
+  --color-danger-border: var(--ds-danger-border);
+  --color-studio: var(--ds-studio);
+  --color-studio-bg: var(--ds-studio-bg);
+  --color-studio-border: var(--ds-studio-border);
 }
 
 /* Dark Mode Tokens */
 .dark, [data-theme="dark"] {
-  --color-canvas: #09090b;
-  --color-surface: #18181b;
-  --color-surface-raised: #27272a;
+  --ds-canvas: #09090b;
+  --ds-surface: #18181b;
+  --ds-surface-raised: #27272a;
 
-  --color-border-subtle: #27272a;
-  --color-border-strong: #3f3f46;
+  --ds-border-subtle: #27272a;
+  --ds-border-strong: #3f3f46;
 
-  --color-text-primary: #f4f4f5;
-  --color-text-secondary: #a1a1aa;
-  --color-text-muted: #71717a;
+  --ds-text-primary: #f4f4f5;
+  --ds-text-secondary: #a1a1aa;
+  --ds-text-muted: #71717a;
 
-  --color-brand: #ffffff;
-  --color-brand-contrast: #09090b;
+  --ds-brand: #ffffff;
+  --ds-brand-contrast: #09090b;
 
-  --color-success: #34d399;
-  --color-success-bg: rgba(6, 78, 59, 0.3);
-  --color-success-border: rgba(5, 150, 105, 0.4);
+  --ds-success: #34d399;
+  --ds-success-bg: rgba(6, 78, 59, 0.3);
+  --ds-success-border: rgba(5, 150, 105, 0.4);
 
-  --color-warning: #fbbf24;
-  --color-warning-bg: rgba(120, 53, 15, 0.3);
-  --color-warning-border: rgba(217, 119, 6, 0.4);
+  --ds-warning: #fbbf24;
+  --ds-warning-bg: rgba(120, 53, 15, 0.3);
+  --ds-warning-border: rgba(217, 119, 6, 0.4);
 
-  --color-danger: #f87171;
-  --color-danger-bg: rgba(127, 29, 29, 0.3);
-  --color-danger-border: rgba(220, 38, 38, 0.4);
+  --ds-danger: #f87171;
+  --ds-danger-bg: rgba(127, 29, 29, 0.3);
+  --ds-danger-border: rgba(220, 38, 38, 0.4);
 
-  --color-studio: #818cf8;
-  --color-studio-bg: rgba(49, 46, 129, 0.3);
-  --color-studio-border: rgba(79, 70, 229, 0.4);
+  --ds-studio: #818cf8;
+  --ds-studio-bg: rgba(49, 46, 129, 0.3);
+  --ds-studio-border: rgba(79, 70, 229, 0.4);
 }
 
 body {
-  background-color: var(--color-canvas);
-  color: var(--color-text-primary);
+  background-color: var(--ds-canvas);
+  color: var(--ds-text-primary);
   font-family: var(--font-sans);
   min-height: 100vh;
   margin: 0;
@@ -124,5 +195,5 @@ body {
 /* Custom Slim Scrollbars */
 * {
   scrollbar-width: thin;
-  scrollbar-color: var(--color-border-subtle) transparent;
+  scrollbar-color: var(--ds-border-subtle) transparent;
 }

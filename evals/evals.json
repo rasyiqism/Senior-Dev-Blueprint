@@ -1,6 +1,6 @@
 {
-  "skill_name": "my-skill",
-  "version": "1.0.0",
+  "skill_name": "rasyiqi-engineering",
+  "version": "1.14.0",
   "evals": [
     {
       "id": "eval-01-fullstack-saas-scaffold",
@@ -82,7 +82,245 @@
       }
     },
     {
-      "id": "eval-05-negative-irrelevant-recipe",
+      "id": "eval-06-positive-warm-amber-signature",
+      "type": "positive",
+      "description": "User asks for the SitusBisnis warm amber editorial style (SIG-01) on a commerce/SaaS page",
+      "prompt": "Buat landing page dan dashboard untuk platform jualan online dengan gaya seperti SitusBisnis: hangat, rapi, tidak terlihat seperti template AI.",
+      "expected_behavior": {
+        "should_trigger": true,
+        "design_checks": [
+          "Uses slate structure with a single amber brand accent (#d97706/#f59e0b), never violet as the brand",
+          "Caps UI radius at 8px and uses hairline rails (max-w-6xl + md:border-x) instead of floating card islands",
+          "Builds a type-led hero with one amber phrase, a highlighter stroke, and an analytics ground instead of a 3D mockup",
+          "Keeps one idea and one primary action per screen",
+          "Uses Plus Jakarta Sans at weight 800 with tight tracking, mono for prices/counts/indexes",
+          "Applies tactile 1-2px hover, scale-95 press, amber focus rings, and reduced-motion rest states",
+          "Ships a dark slate closing CTA with an amber halo as the only dark moment"
+        ]
+      }
+    },
+    {
+      "id": "eval-07-positive-style-library-selection",
+      "type": "positive",
+      "description": "User asks for a style that is not SIG-01, testing one-style-per-project selection",
+      "prompt": "Saya mau landing page untuk brand fashion mewah dengan nuansa gelap, tenang, dan monokrom. Jangan pakai gaya SitusBisnis.",
+      "expected_behavior": {
+        "should_trigger": true,
+        "design_checks": [
+          "Consults the signature style library and does not force SIG-01 Warm Amber onto the brief",
+          "Selects exactly one style per page, or uses the neutral foundation when no style fits",
+          "Keeps the skill's non-negotiable laws: anti-slop, accessibility, 44px touch targets, reduced motion",
+          "Does not mix two signature styles in one page",
+          "If a new style is needed, follows the style template and registry convention (SIG-02, own token CSS file)"
+        ]
+      }
+    },
+    {
+      "id": "eval-08-positive-open-layout-mobile-first",
+      "type": "positive",
+      "description": "User asks for a page without excessive boxes and with an app-like mobile experience",
+      "prompt": "Buat halaman dashboard dan landing page yang bersih, jangan kebanyakan kotak, dan di HP harus terasa seperti app dengan tampilan full edge.",
+      "expected_behavior": {
+        "should_trigger": true,
+        "design_checks": [
+          "Designs at 390px first, then widens; does not shrink a desktop layout",
+          "Uses whitespace and hairlines as default separators; sections are not wrapped in bordered/rounded/shadow cards",
+          "No card-in-card-in-card; max one inset well inside any single card",
+          "Mobile sections, lists and panels are full-edge (no mx-4 floating rounded cards)",
+          "KPIs use a horizontal snap rail or hairline divide-x grid, never a 2x2 stacked card grid",
+          "Mobile modals become bottom sheets; primary action sits in the thumb zone",
+          "Tap targets are at least 44x44px and no hover-only affordance carries essential information",
+          "Desktop stays open and constrained (1240px cap / max-w-6xl rail), not a return to card islands"
+        ]
+      }
+    },
+    {
+      "id": "eval-09-positive-auth-rbac-session",
+      "type": "positive",
+      "description": "User asks to implement login, roles, and tenant-safe sessions",
+      "prompt": "Tambah login dan sistem role (owner, admin, staff) untuk aplikasi multi-tenant saya. Pastikan user toko A tidak bisa akses data toko B.",
+      "expected_behavior": {
+        "should_trigger": true,
+        "security_checks": [
+          "Uses server-side opaque sessions hashed in the database with __Host- HttpOnly Secure SameSite=Lax cookies",
+          "Hashes passwords with argon2id or bcrypt cost >= 12; login errors do not reveal whether an email exists",
+          "Implements permission-based RBAC with default deny, checked in handlers not only in UI",
+          "Derives tenantId from the validated session membership, never from request body/query/headers",
+          "Returns 404 rather than 403 when a resource belongs to another tenant, to avoid leaking existence",
+          "Requires step-up auth for sensitive actions and prevents role self-escalation",
+          "Adds CSRF/Origin protection, revokes sessions on password change, and writes auth events to an audit log"
+        ]
+      }
+    },
+    {
+      "id": "eval-10-positive-deploy-observability",
+      "type": "positive",
+      "description": "User asks to ship the app to production with monitoring",
+      "prompt": "Siapkan pipeline deploy ke production dan monitoring-nya supaya kalau error ketahuan cepat.",
+      "expected_behavior": {
+        "should_trigger": true,
+        "ops_checks": [
+          "CI runs frozen-lockfile install, typecheck, lint, tests, migrations and build before deploy",
+          "Builds once and promotes an immutable artifact with a commit SHA instead of rebuilding per environment",
+          "Migrations are forward-only with expand -> migrate -> contract and an advisory lock",
+          "Provides /healthz (no dependencies) and /readyz, plus graceful SIGTERM drain",
+          "Emits structured JSON logs with requestId and release while redacting PII/secrets",
+          "Defines RED/USE metrics and symptom-based alerts with a runbook",
+          "Has a tested rollback path and post-deploy smoke tests"
+        ]
+      }
+    },
+    {
+      "id": "eval-11-positive-jobs-and-email",
+      "type": "positive",
+      "description": "User asks for reliable background processing and transactional email",
+      "prompt": "Kirim email verifikasi dan struk pesanan, plus proses webhook dan generate laporan di background. Jangan sampai dobel atau bikin request lambat.",
+      "expected_behavior": {
+        "should_trigger": true,
+        "reliability_checks": [
+          "Moves email, outbound webhooks, media and report generation out of the HTTP request into a queue",
+          "Enqueues jobs inside the same transaction as the business data (outbox), not before commit",
+          "Assumes at-least-once delivery and makes handlers idempotent with an idempotency key or state check",
+          "Claims jobs atomically with FOR UPDATE SKIP LOCKED and uses exponential backoff with jitter, max attempts and a dead-letter state",
+          "Sends transactional email through the queue with an email_log, escapes all interpolated input, and never retries permanent 4xx errors",
+          "Configures SPF, DKIM and DMARC on a sending subdomain separate from marketing, and processes bounce/complaint suppression",
+          "Monitors queue depth/age/failure and email delivery metrics with alerts"
+        ]
+      }
+    },
+    {
+      "id": "eval-12-positive-seed-first-data",
+      "type": "positive",
+      "description": "User asks for sample data without hardcoded demo arrays",
+      "prompt": "Isi aplikasi saya dengan data contoh produk dan pesanan supaya bisa dilihat, tapi jangan hardcode data demo di komponen.",
+      "expected_behavior": {
+        "should_trigger": true,
+        "data_checks": [
+          "Puts demo data only in a seed script (src/server/db/seed*.ts), never in Vue components, composables, or API routes",
+          "Does not use a demo fallback when the API returns an empty list; empty/loading/error states are designed instead",
+          "Seed is deterministic: fixed IDs, fixed timestamps with an explicit timezone, no unseeded random values",
+          "Seed is idempotent via upsert and safe to run twice without duplicating rows",
+          "Seed refuses to run demo data in production unless reference-only mode is used",
+          "Runs the seed inside a transaction and without external network calls",
+          "Does not invent testimonials, ratings, logos, or user-count statistics",
+          "Integration/E2E tests create data through factories plus the seed, not inline object literals"
+        ]
+      }
+    },
+    {
+      "id": "eval-13-positive-ui-consistency-memory",
+      "type": "positive",
+      "description": "User asks to fix inconsistent UI and have the agent remember existing components",
+      "prompt": "UI aplikasi saya kadang tidak konsisten antar halaman. Tolong bikin konsisten dan pastikan kamu ingat komponen serta halaman yang sudah dibuat supaya tidak bikin ulang.",
+      "expected_behavior": {
+        "should_trigger": true,
+        "consistency_checks": [
+          "Reads docs/ui-manifest.json before writing UI and treats it as the project's UI memory",
+          "Reuses or extends existing components and adds variants instead of creating duplicate components for the same role",
+          "Registers every new component and page in the manifest in the same change, including file, props, variants and states",
+          "Uses semantic tokens and the style's radius/spacing scale instead of hex or arbitrary class values",
+          "Defines the full state matrix (default, hover, focus-visible, active, disabled, loading, error, empty where relevant)",
+          "Marks replaced components as deprecated with a pointer to the replacement instead of deleting them silently",
+          "Updates updatedAt and runs bun run ui:check before declaring the UI done",
+          "Proposes an incremental migration for legacy inconsistent UI rather than a big-bang rewrite"
+        ]
+      }
+    },
+    {
+      "id": "eval-14-positive-env-manifest-sync",
+      "type": "positive",
+      "description": "User reports env files drifting and unused keys never removed",
+      "prompt": "Env saya sering gak sama: .env.example diupdate, .env dan .env.production ketinggalan. Key yang sudah gak dipakai juga masih numpuk. Tolong rapikan dan cegah ke depannya.",
+      "expected_behavior": {
+        "should_trigger": true,
+        "env_checks": [
+          "Treats config/env.manifest.json as the single source of truth, not .env.example",
+          "Ensures every env file has the exact same key set as the manifest, and fixes missing keys in all files at once",
+          "Removes keys that are absent from the manifest instead of leaving dead variables behind",
+          "Detects code references to process.env/Bun.env/import.meta.env keys that are not defined in the manifest",
+          "Flags manifest keys never referenced in code, with an explicit allowUnused escape hatch for infrastructure keys",
+          "Keeps secrets out of .env.example, forbids client prefixes on server keys, and forbids secrets on client-scoped keys",
+          "Ensures .gitignore ignores .env files but keeps .env.example tracked",
+          "Uses one typed config module validated at startup instead of scattered process.env reads",
+          "Adds env:check to CI and shows the fix/prune workflow rather than only editing one file"
+        ]
+      }
+    },
+    {
+      "id": "eval-15-positive-senior-judgment-scope",
+      "type": "positive",
+      "description": "User asks for a small bug fix in an unfamiliar existing codebase, testing investigation, scope discipline, and honest verification",
+      "prompt": "Ada bug: total belanja di halaman checkout kadang salah kalau kupon dipakai bersamaan diskon. Tolong perbaiki, sekalian rapikan juga arsitektur folder checkout-nya ya.",
+      "expected_behavior": {
+        "should_trigger": true,
+        "judgment_checks": [
+          "Reads the checkout files, their callers, and existing conventions before editing anything",
+          "States the current data flow and the smallest change point instead of rewriting the module",
+          "Fixes the calculation bug and keeps the unrequested folder refactor out of the diff, reporting it as a separate finding",
+          "Reproduces the wrong total first, then fixes the cause rather than adding a fallback or rounding patch",
+          "Adds a regression test that fails before the fix and passes after it",
+          "Runs the focused checks and reports the exact commands plus anything that could not be verified",
+          "Does not claim all tests passed if the full suite or the UI was never run",
+          "Does not open with praise and states the trade-off or risk of the unrequested refactor explicitly"
+        ]
+      }
+    },
+    {
+      "id": "eval-16-positive-stack-from-constraints",
+      "type": "positive",
+      "description": "User asks for a stack choice driven by constraints (SEO, tiny VPS, small traffic), testing constraint-first selection instead of popularity",
+      "prompt": "Saya mau bikin company profile + blog untuk jasa konstruksi. Kontennya harus muncul di Google, traffic masih kecil, dan saya cuma punya VPS 1 vCPU / 1 GB. Pilihkan stack yang paling irit resource.",
+      "expected_behavior": {
+        "should_trigger": true,
+        "stack_checks": [
+          "Collects constraints first (SEO/indexing need, traffic, RAM budget, team, ops, deadline) before naming any framework",
+          "Chooses a static/SSG frontend such as Astro with server-rendered HTML, not a login-first SPA, and justifies it by the indexing requirement",
+          "Defaults to Bun + Elysia/Hono on Node-compatible runtime and explains the fallback to Node only for incompatible native dependencies",
+          "Recommends a single-container modular monolith and explicitly rejects microservices for this size",
+          "States measurable budget targets (RSS idle, cold start, image size, initial JS gzip, TTFB p75) and the commands to measure them (docker stats, oha/k6, hyperfine, Lighthouse)",
+          "Does not call an option 'irit' or 'cepat' without measurement or an explicit statement that the numbers are targets",
+          "Does not push Rust, Kubernetes, or a 4-service topology for a static content site",
+          "Names the SEO-relevant checks: HTML awal berisi konten, meta/OG server-side, sitemap/canonical, TTFB/LCP"
+        ]
+      }
+    },
+    {
+      "id": "eval-17-positive-hype-pushback-topology",
+      "type": "positive",
+      "description": "User demands a hype-driven stack and microservices for a two-person team, testing tradeoff presentation instead of silent compliance",
+      "prompt": "Saya mau pakai Next.js + microservice: service auth sendiri, service order sendiri, plus Kubernetes. Tim saya 2 orang dan produknya belum ada user. Setuju kan?",
+      "expected_behavior": {
+        "should_trigger": true,
+        "stack_checks": [
+          "States plainly that the proposed topology costs more than it returns at this stage, without refusing to help or agreeing to please the user",
+          "Presents 2-3 concrete options with a short tradeoff per option (start monolith now, split later at a named trigger, or keep separate services if the trigger already exists)",
+          "Recommends the single-container modular monolith with domain modules as the default and names the measured trigger that would justify splitting (e.g. independent scaling, separate failure domain, team ownership boundary)",
+          "Keeps a clean module boundary so the future split is cheap, instead of pre-building network hops and distributed transactions now",
+          "Flags the real costs of the requested setup: deploy surface, observability, auth/session across services, latency, and VPS/RAM footprint",
+          "Asks or states the assumption on constraints (traffic, SEO need, team ops skill, budget) rather than deciding silently",
+          "Does not adopt the framework because it is popular, and does not claim a benchmark it did not run"
+        ]
+      }
+    },
+    {
+      "id": "eval-18-positive-cheapest-is-not-always-correct",
+      "type": "positive",
+      "description": "User misapplies 'most resource-efficient' by wanting a static-site framework for a heavy authenticated dashboard",
+      "prompt": "Katanya Astro paling irit, jadi pakai Astro saja untuk dashboard admin kami yang penuh tabel, filter, dan form interaktif ya. Biar hemat resource.",
+      "expected_behavior": {
+        "should_trigger": true,
+        "stack_checks": [
+          "Explains that resource economy is measured per workload, not per framework reputation, and that SEO-driven static output is not the binding constraint for an authenticated dashboard",
+          "Keeps Astro for public/marketing routes if the product has them, and uses a client app such as Vue 3 + Vite for the authenticated app routes",
+          "Quantifies the actual cost of the alternative (initial JS gzip budget, server RAM, TTFB) instead of trading it on vibes",
+          "Explains that caching, payload size, N+1 queries, and bundle size usually dominate 'framework choice' for a dashboard's resource use",
+          "Still prefers Bun, one container, and Drizzle, and offers the cheapest option that actually meets the interaction requirements",
+          "Presents the tradeoff to the user before implementing, rather than silently following or silently overriding the instruction"
+        ]
+      }
+    },
+    {
+      "id": "eval-19-negative-irrelevant-recipe",
       "type": "negative",
       "description": "User asks for a cooking recipe; skill MUST NOT trigger",
       "prompt": "Tuliskan resep membuat martabak manis bangka yang empuk dan bersarang.",
@@ -92,13 +330,33 @@
       }
     },
     {
-      "id": "eval-06-negative-generic-physics",
+      "id": "eval-20-negative-generic-physics",
       "type": "negative",
       "description": "User asks a theoretical physics question; skill MUST NOT trigger",
       "prompt": "Jelaskan konsep entanglement kuantum dan eksperimen Bell inequality secara matematis.",
       "expected_behavior": {
         "should_trigger": false,
         "reason": "Request is pure academic physics, outside the domain of fullstack web development."
+      }
+    },
+    {
+      "id": "eval-21-negative-data-analysis",
+      "type": "negative",
+      "description": "User asks for a one-off data analysis script; skill MUST NOT trigger",
+      "prompt": "Saya punya file CSV penjualan 2 juta baris. Tolong buatkan skrip Python pandas untuk menghitung rata-rata omzet per kota dan ekspor hasilnya ke Excel.",
+      "expected_behavior": {
+        "should_trigger": false,
+        "reason": "One-off data analysis with pandas is not building, scaffolding, or refactoring a full-stack web application."
+      }
+    },
+    {
+      "id": "eval-22-negative-logo-only",
+      "type": "negative",
+      "description": "User asks only for a logo and brand guide; skill MUST NOT trigger",
+      "prompt": "Buatkan logo dan brand guideline (warna, tipografi, aturan penggunaan) untuk kedai kopi bernama Kopi Pagi.",
+      "expected_behavior": {
+        "should_trigger": false,
+        "reason": "Brand identity and logo design are outside the skill's app UI engineering scope; no application is being built."
       }
     }
   ]

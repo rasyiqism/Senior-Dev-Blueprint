@@ -8,6 +8,8 @@ The **Rasyiqi Design System** provides a strict, tokenized foundation for all us
 
 All styles must derive from semantic design tokens, never from raw arbitrary hex colors or haphazard spacing values.
 
+The starter [`assets/design-system.css`](../assets/design-system.css) wires these tokens into Tailwind v4 with `@theme inline`: raw `--ds-*` values become real utilities (`bg-canvas`, `bg-surface`, `text-primary`, `text-secondary`, `border-subtle`, `border-strong`, `text-brand`), and `.dark` overrides keep working because the utilities read the live variable. The documented `--color-*` names remain as aliases for inline CSS and older code.
+
 ### A. Surface & Canvas Tokens (Layered Depth)
 
 | Token | CSS Variable | Light Mode | Dark Mode | Fungsi |
@@ -60,10 +62,12 @@ $$R_{\text{inner}} = \max(0, R_{\text{outer}} - \text{padding})$$
 | :--- | :--- | :--- | :--- |
 | `--radius-sm` | 4px | `rounded-xs` / `rounded-sm` | Badge mikro, tombol kecil di dalam well. |
 | `--radius-md` | 6px | `rounded-md` | Sub-item list di dalam kartu level 2. |
-| `--radius-lg` | 8px | `rounded-lg` / `rounded-xl` | Input form, tombol utama, sub-card dalam bento. |
-| `--radius-xl` | 16px | `rounded-2xl` | **Standar kartu utama Level 1**, dialog modal desktop. |
-| `--radius-2xl` | 24px | `rounded-3xl` | Kontainer hero besar, floating action bar. |
+| `--radius-lg` | 8px | `rounded-lg` | Input form, tombol, badge, panel hairline. |
+| `--radius-xl` | 12px | `rounded-xl` | Kartu utama Level 1, dialog modal, hero action. |
+| `--radius-2xl` | 16px | `rounded-2xl` | **Batas atas** untuk kartu besar/foto; jangan dipakai untuk panel biasa. |
 | `--radius-full` | 9999px | `rounded-full` | Avatar bulat, pill status badge. |
+
+**Batas atas radius adalah 16px, dan itu hanya untuk objek besar (kartu produk, foto, modal).** Panel, section, dan kartu biasa berhenti di 8–12px. Signature `SIG-01` menurunkan batas ini menjadi 8px. Radius besar dipakai untuk menutupi hierarki yang lemah — kalau butuh 24px, perbaiki layout-nya, bukan radiusnya.
 
 ---
 
@@ -81,6 +85,8 @@ Dilarang bayangan hitam pekat yang kotor. Gunakan ambient shadow berlapis yang l
 ---
 
 ## 2. Component Primitives Specification
+
+> Registri komponen nyata proyek ada di `docs/ui-manifest.json` (lihat [UI Consistency & Memory Law](./ui-consistency-memory.md)). Spesifikasi di bawah adalah kontrak minimum; jika komponen sudah ada di manifest, kembangkan lewat varian, bukan duplikasi.
 
 Setiap aplikasi yang dibangun harus menggunakan komponen primitif seragam ini:
 
@@ -195,17 +201,15 @@ Setiap aplikasi yang dibangun harus menggunakan komponen primitif seragam ini:
 
 ---
 
-## 3. Responsive Layout & Bento Grid Architecture
+## 3. Responsive Layout & Open Grid Architecture
 
-1. **Public Container (`max-w-[1080px]`) vs App Workspace (`w-full`)**:
-   - **Halaman Publik / Direktori**: Di desktop gunakan kontainer terpusat global `max-w-[1080px] mx-auto` dengan kartu *flat hairline* (hindari kotak bertumpuk).
+1. **Public Container (maks `1240px`) vs App Workspace (`w-full`)**:
+   - **Halaman Publik / Direktori**: Di desktop gunakan container dengan batas atas `1240px`; halaman editorial berbasis teks memakai rail `max-w-6xl` (`1152px`) dengan `md:border-x`. Kartu *flat hairline*, bukan kotak bertumpuk. Di 1440px+ konten tidak boleh melar.
    - **Dashboard & Admin Workspace**: Wajib **full viewport (`w-full`)** dengan sidebar kiri + sticky top header (`h-14`), dipisahkan ke sub-URL terpisah per domain fungsional.
 2. **Form 2 Kolom Asimetris (Anti-Dead-Whitespace)**:
    - Jangan membiarkan form desktop terpotong rata kiri menyisakan ruang mati di kanan; isi dengan sidebar **Live Preview + Tips Input** (untuk form publik) atau **Panel Konteks + Upload/Publish** (untuk workspace admin).
-3. **Bento Grid Asimetris (Anti-Card Monoton)**:
-   Gunakan grid dengan variasi bobot informasi (`grid grid-cols-1 @md:grid-cols-3 gap-5`):
-   - Kolom 1 (Span 2): Grafik penjualan utama dengan metrik interaktif.
-   - Kolom 2 (Span 1): Daftar transaksi terbaru atau quick actions.
+3. **Grid Asimetris Berbasis Hairline (Anti-Card Monoton)**:
+   Gunakan grid dengan variasi bobot informasi (`grid grid-cols-1 md:grid-cols-3` dengan `md:divide-x md:divide-slate-200`), bukan tiga kartu ber-shadow. Fitur utama mengambil 2 kolom, pendukung 1 kolom. Alternatif yang lebih disukai: section terbuka dengan whitespace + hairline, tanpa kotak sama sekali. Lihat [Open Layout Law](./open-layout-mobile-first.md).
 4. **Mobile Bottom Sheet Clearance**:
    Pada aplikasi mobile dengan bottom bar navigasi:
    ```css
@@ -215,3 +219,88 @@ Setiap aplikasi yang dibangun harus menggunakan komponen primitif seragam ini:
    ```
 5. **Container Queries (`@container`)**:
    Setiap kartu yang dirancang mandiri wajib menggunakan prefix `@sm:`, `@md:`, `@lg:` agar beradaptasi terhadap lebar wadahnya, bukan lebar layar window browser.
+
+---
+
+## 4. Signature Style Presets (SIG-01 Warm Amber Editorial)
+
+Sistem default di atas adalah fondasi netral. Di atasnya, skill ini menyimpan **preset gaya bernama** yang dipilih per brief. Preset pertama adalah **SIG-01 Warm Amber Editorial**: karakter **hangat, editorial, dan lokal** untuk platform commerce, SaaS kreator, storefront builder, atau dashboard fintech-adjacent. Preset ini tidak mengganti arsitektur token; ia mempersempit pilihan agar halaman langsung punya identitas.
+
+Ini adalah salah satu gaya, bukan satu-satunya. Registry dan aturan pemilihan ada di [`style-library.md`](./style-library.md); gaya baru ditambahkan lewat [`style-template.md`](./style-template.md).
+
+Panduan lengkap: [`signature-taste-warm-amber.md`](./signature-taste-warm-amber.md). Token siap impor: [`assets/design-system-warm-amber.css`](../assets/design-system-warm-amber.css).
+
+### A. Override Inti
+
+| Token | Nilai | Catatan |
+| :--- | :--- | :--- |
+| `--color-brand` | `#d97706` | Satu-satunya aksen brand. |
+| `--color-brand-hover` | `#b45309` | Hover link dan pressed accent. |
+| `--color-brand-accent` | `#f59e0b` | Tombol accent, badge, glow, marquee. |
+| `--color-brand-light` | `#fef3c7` | Badge lembut, highlighter, selected tint. |
+| `--color-dark` | `#0f172a` | Headline, tombol primer, dark band. |
+| `--color-canvas` | `#f8f9fb` | Canvas marketing; workspace `#f8fafc`. |
+| `--color-surface` | `#ffffff` | Panel dan kartu. |
+| `--color-border` | `#e2e8f0` | Hairline standar. |
+| `--color-text-secondary` | `#475569` | Body copy. |
+| `--color-text-tertiary` | `#64748b` | Metadata. |
+
+Semantic support tetap: Emerald (sukses), Amber (warning/VIP), Rose (destruktif), Sky (info), Indigo (studio). **Violet dilarang sebagai brand maupun warna dominan.**
+
+### B. Radius: 8px Ceiling
+
+```css
+--radius-xs: 2px;
+--radius-sm: 4px;
+--radius-md: 6px;
+--radius-lg: 8px;
+--radius-xl: 8px;
+--radius-2xl: 8px;
+--radius-3xl: 8px;
+--radius-4xl: 8px;
+--radius-full: 9999px; /* hanya status pill */
+```
+
+Pengecualian tunggal: **sticky note** (`16px`) karena ia objek kertas fisik, bukan panel UI. Jangan menaikkan radius kartu biasa menjadi 16–24px.
+
+### C. Chrome dan Layout
+
+| Token | Nilai | Catatan |
+| :--- | :--- | :--- |
+| `--header-height` | `60px` | Sticky public/dashboard header. |
+| `--mobile-bar-height` | `56px` | Bottom bar + `safe-area-inset-bottom`. |
+| `--container-max-width` | `1240px` | Shell publik lebar. |
+| `--rail` | `1152px` | `max-w-6xl` editorial rail. |
+| `--measure` | `896px` | `max-w-4xl` untuk teks dan hero. |
+
+Section publik: `w-full border-b border-slate-200/80 px-0 sm:px-6 lg:px-8`, lalu rail `max-w-6xl mx-auto md:border-x md:border-slate-200/80`, lalu konten `max-w-4xl mx-auto px-4 py-10 sm:py-16`. Mobile full-edge. Dashboard: app shell `h-dvh w-full`, sidebar docked, canvas `#f8fafc`, sticky header `h-14`, bottom bar clearance `pb-20 md:pb-8`.
+
+### D. Tipografi
+
+- **Sans**: Plus Jakarta Sans, variable `200 800`. Heading memakai 800 (bukan fake 900), `tracking-tight`; body `slate-600`; ukuran body 14–16px.
+- **Mono**: JetBrains Mono / `ui-monospace` untuk harga, persen, tanggal, indeks `01`, username, kode kupon.
+- Hero `clamp(1.65rem, 4.2vw, 4.25rem)`, line-height `1.15`; section H2 `1.5rem → 2.25rem`; micro label `10–12px uppercase tracking-wider`.
+
+### E. Pemakaian di Kode
+
+```css
+/* main.css */
+@import "tailwindcss";
+@import "./design-system-warm-amber.css";
+```
+
+```html
+<!-- Section publik dengan hairline rail -->
+<section class="wa-section">
+  <div class="wa-rail">
+    <div class="wa-measure">
+      <span class="wa-kicker">Kenapa kami</span>
+      <h2 class="wa-title">Satu sistem, <span class="wa-title-accent">siap jualan</span></h2>
+      <p class="wa-lede">Kalimat pendukung satu baris.</p>
+      <a class="wa-btn wa-btn-primary" href="/mulai">Mulai gratis</a>
+    </div>
+  </div>
+</section>
+```
+
+Jangan mencampur preset ini dengan default netral secara setengah-setengah. Pilih satu sistem per halaman, lalu jaga konsistensinya di seluruh section. Jika brief tidak cocok dengan `SIG-01`, jangan memaksakannya: gunakan fondasi netral atau tambahkan gaya baru ke [Style Library](./style-library.md).
