@@ -2,6 +2,7 @@
 
 > **The Signature Developer Blueprint & Universal AI Agent Skill by Rasyiqi**
 
+[![npm](https://img.shields.io/npm/v/@rasyiqism/senior-dev-blueprint.svg)](https://www.npmjs.com/package/@rasyiqism/senior-dev-blueprint)
 [![Runtime](https://img.shields.io/badge/Runtime-Bun-f472b6.svg)](https://bun.sh)
 [![Frontend](https://img.shields.io/badge/Frontend-Vue%203%20%7C%20Tailwind%20v4-42b883.svg)](https://vuejs.org)
 [![Database](https://img.shields.io/badge/ORM-Drizzle-c084fc.svg)](https://orm.drizzle.team)
@@ -148,34 +149,47 @@ Detail lengkap masing-masing pilar tersimpan pada dokumen di folder [`references
 
 ## 🚀 Cara Penggunaan & Instalasi
 
-### 1. Kloning Repositori
+### 1. Instal via npm (Paling Cepat)
+```bash
+# Pasang ke workspace saat ini (.agents, .claude, .cursor, .gemini, .codex)
+npx @rasyiqism/senior-dev-blueprint
+
+# Pasang ke proyek tertentu
+npx @rasyiqism/senior-dev-blueprint install /path/ke/proyek
+
+# Pasang untuk semua agent di komputer ini
+npx @rasyiqism/senior-dev-blueprint install --global
+```
+*Installer menyalin seluruh isi skill (`SKILL.md`, `references/`, `assets/`, `scripts/`, `evals/`) ke folder skill tiap agent—bukan symlink ke `node_modules`—sehingga skill tetap terbaca walau dependency dihapus. Jalankan ulang perintah ini setiap kali package diperbarui.*
+
+### 2. Kloning Repositori
 ```bash
 git clone https://github.com/rasyiqism/Senior-Dev-Blueprint.git senior-dev-blueprint
 cd senior-dev-blueprint
 chmod +x ./scripts/*.sh
 ```
 
-### 2. Scaffold Proyek Baru Secara Instan
+### 3. Scaffold Proyek Baru Secara Instan
 Untuk langsung membuat kerangka proyek baru dengan seluruh struktur folder dan modul standar:
 ```bash
 ./scripts/init-project.sh /path/ke/proyek-baru
 ```
 *Perintah ini otomatis membuat struktur folder `src/client`, `src/server`, menyalin komponen dari `assets/`, menyiapkan shell Vite + Vue + TypeScript + Drizzle (`index.html`, `vite.config.ts`, `tsconfig.json`, `drizzle.config.ts`, `main.ts`, `App.vue`) sehingga `bun run dev` langsung jalan, membuat `package.json` starter berbasis Bun + Tailwind v4 + Drizzle, dan langsung menautkan skill ke workspace tersebut.*
 
-### 3. Pasang Secara Global (Untuk Semua Agent di Komputer)
+### 4. Pasang Secara Global (Untuk Semua Agent di Komputer)
 Jalankan skrip ini untuk menautkan skill ke **semua coding agent** di komputer Anda:
 ```bash
 ./scripts/install-globally.sh
 ```
 *Skill akan langsung terdaftar di `~/.gemini/config/skills/senior-dev-blueprint`, `~/.claude/skills/senior-dev-blueprint`, `~/.cursor/skills/senior-dev-blueprint`, `~/.codex/skills/senior-dev-blueprint`, dan `~/.agents/skills/senior-dev-blueprint`.*
 
-### 4. Pasang ke Proyek Workspace Tertentu
+### 5. Pasang ke Proyek Workspace Tertentu
 Untuk menautkan skill khusus ke dalam suatu folder proyek:
 ```bash
 ./scripts/install-to-workspace.sh /path/ke/proyek-anda
 ```
 
-### 5. Validasi Integritas Skill
+### 6. Validasi Integritas Skill
 Jalankan pengujian integritas untuk memastikan tidak ada tautan yang rusak dan seluruh format terpenuhi:
 ```bash
 bun scripts/validate-skill.ts

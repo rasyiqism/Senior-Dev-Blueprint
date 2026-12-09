@@ -1,0 +1,57 @@
+{
+  "name": "@rasyiqism/senior-dev-blueprint",
+  "version": "1.16.0",
+  "description": "Full-stack engineering blueprint skill for AI coding agents: anti-slop UI/UX, Bun + Vue 3 + Tailwind v4 + Drizzle standards, auth/RBAC, testing, CI/CD, observability, and production guardrails.",
+  "keywords": [
+    "ai-agent",
+    "skill",
+    "agentskills",
+    "claude-code",
+    "cursor",
+    "codex",
+    "gemini-cli",
+    "blueprint",
+    "fullstack",
+    "saas",
+    "vue",
+    "bun",
+    "drizzle",
+    "anti-slop"
+  ],
+  "license": "MIT",
+  "author": {
+    "name": "Rasyiqi",
+    "url": "https://github.com/rasyiqism"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rasyiqism/Senior-Dev-Blueprint.git"
+  },
+  "homepage": "https://github.com/rasyiqism/Senior-Dev-Blueprint#readme",
+  "bugs": {
+    "url": "https://github.com/rasyiqism/Senior-Dev-Blueprint/issues"
+  },
+  "bin": {
+    "senior-dev-blueprint": "bin/cli.mjs"
+  },
+  "scripts": {
+    "validate": "bun scripts/validate-skill.ts",
+    "prepublishOnly": "bun scripts/validate-skill.ts"
+  },
+  "files": [
+    "SKILL.md",
+    "README.md",
+    "LICENSE",
+    "bin/",
+    "references/",
+    "assets/",
+    "scripts/",
+    "evals/"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

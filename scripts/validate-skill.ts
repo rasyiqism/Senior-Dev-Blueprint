@@ -41,6 +41,7 @@ function markdownHeadings(filePath: string): Set<string> {
 
 // 1. Verify SKILL.md and YAML Frontmatter
 let skillVersion: string | null = null;
+let skillName: string | null = null;
 
 if (!fs.existsSync(SKILL_MD_PATH)) {
   report.errors.push('SKILL.md file is missing in root directory.');
@@ -60,6 +61,7 @@ if (!fs.existsSync(SKILL_MD_PATH)) {
       report.errors.push('Missing "name" field in frontmatter.');
     } else {
       const name = nameMatch[1].trim();
+      skillName = name;
       if (name.length > 64) {
         report.errors.push(`Name "${name}" exceeds 64 characters limit (actual: ${name.length}).`);
       } else if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(name)) {
@@ -283,6 +285,46 @@ if (!fs.existsSync(EVALS_PATH)) {
     }
   } catch (err: any) {
     report.errors.push(`Failed to parse evals/evals.json: ${err.message}`);
+  }
+}
+
+// 7. Validate npm package manifest & installer CLI
+const PACKAGE_JSON_PATH = path.join(ROOT_DIR, 'package.json');
+const CLI_PATH = path.join(ROOT_DIR, 'bin', 'cli.mjs');
+if (!fs.existsSync(PACKAGE_JSON_PATH)) {
+  report.errors.push('package.json is missing; the skill cannot be published to npm.');
+} else {
+  try {
+    const pkg = JSON.parse(fs.readFileSync(PACKAGE_JSON_PATH, 'utf-8'));
+    if (!pkg.name) {
+      report.errors.push('package.json is missing "name".');
+    } else if (skillName && pkg.name.replace(/^@[^/]+\//, '') !== skillName) {
+      report.errors.push(`Package name "${pkg.name}" does not match skill name "${skillName}".`);
+    } else {
+      report.passed.push(`npm package name matches skill name ("${pkg.name}").`);
+    }
+
+    if (skillVersion && pkg.version !== skillVersion) {
+      report.errors.push(`Version drift: SKILL.md is ${skillVersion} but package.json is ${pkg.version ?? '<missing>'}.`);
+    } else if (skillVersion) {
+      report.passed.push(`SKILL.md, evals and package.json versions are in sync (${skillVersion}).`);
+    }
+
+    if (!pkg.bin || typeof pkg.bin !== 'object' || !pkg.bin[skillName ?? '']) {
+      report.errors.push(`package.json must expose a "${skillName ?? '<skill>'}" bin entry.`);
+    } else if (!fs.existsSync(CLI_PATH)) {
+      report.errors.push('package.json declares a bin entry but bin/cli.mjs is missing.');
+    } else {
+      report.passed.push('npm installer CLI is present.');
+    }
+
+    if (!Array.isArray(pkg.files) || !pkg.files.includes('SKILL.md') || !pkg.files.includes('references/')) {
+      report.errors.push('package.json "files" must include SKILL.md and references/ so the published skill ships complete.');
+    } else {
+      report.passed.push('npm publish payload includes SKILL.md and references/.');
+    }
+  } catch (err: any) {
+    report.errors.push(`Failed to parse package.json: ${err.message}`);
   }
 }
 
