@@ -16,7 +16,7 @@
 
     <main id="mulai" class="mx-auto max-w-6xl px-4 py-16 md:border-x md:border-subtle md:px-6 md:py-24">
       <p class="font-mono text-xs font-bold uppercase tracking-widest text-secondary">
-        rasyiqi-engineering starter
+        senior-dev-blueprint starter
       </p>
       <h1 class="mt-4 max-w-2xl text-4xl font-extrabold leading-tight tracking-tight md:text-6xl">
         Mulai dari struktur yang benar, bukan dari template yang ramai.

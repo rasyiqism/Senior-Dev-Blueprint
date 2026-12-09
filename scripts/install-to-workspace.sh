@@ -3,7 +3,7 @@ set -e
 
 SOURCE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TARGET_DIR="${1:-.}"
-SKILL_NAME="rasyiqi-engineering"
+SKILL_NAME="senior-dev-blueprint"
 
 if [ ! -d "$TARGET_DIR" ]; then
   echo "Error: Target directory '$TARGET_DIR' does not exist."
@@ -14,7 +14,7 @@ fi
 RESOLVED_TARGET="$(cd "$TARGET_DIR" && pwd)"
 
 echo "=========================================================="
-echo "⚡ Installing Rasyiqi Engineering ($SKILL_NAME) into Project Workspace"
+echo "⚡ Installing Senior Dev Blueprint ($SKILL_NAME) into Project Workspace"
 echo "Blueprint: Rasyiqi Signature Developer Standards"
 echo "Project: $RESOLVED_TARGET"
 echo "=========================================================="
@@ -50,6 +50,6 @@ for AGENT_LINK in "${AGENT_DIRS[@]}"; do
 done
 
 echo "=========================================================="
-echo "🎉 Successfully installed Rasyiqi Engineering into project workspace!"
+echo "🎉 Successfully installed Senior Dev Blueprint into project workspace!"
 echo "Any AI agent (Antigravity, Claude Code, Cursor, Codex, Copilot) opening this workspace will auto-detect the skill."
 echo "=========================================================="

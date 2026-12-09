@@ -1,4 +1,4 @@
-# ⚡ Rasyiqi Engineering (`rasyiqi-engineering`)
+# ⚡ Senior Dev Blueprint (`senior-dev-blueprint`)
 
 > **The Signature Developer Blueprint & Universal AI Agent Skill by Rasyiqi**
 
@@ -22,7 +22,7 @@ Saat membangun aplikasi baru dari nol atau bekerja bersama asisten AI:
 - ❌ **Resource Bloat**: Konsumsi RAM server meledak di VPS hemat resource ($4/bulan, 1 vCPU, 1 GB RAM).
 - ❌ **Celah Keamanan Tipikal**: Kerentanan SSRF pada outbound fetcher, celah IDOR pada endpoint multi-tenant, dan replay attack pada webhook.
 
-**Rasyiqi Engineering** memastikan agen AI dan pengembang langsung menerapkan hukum rekayasa terbaik sejak baris kode pertama.
+**Senior Dev Blueprint** memastikan agen AI dan pengembang langsung menerapkan hukum rekayasa terbaik sejak baris kode pertama.
 
 ---
 
@@ -32,19 +32,19 @@ Skill ini dirancang fleksibel dan dapat langsung digunakan di berbagai coding ag
 
 | Coding Agent / Platform | Jalur Konfigurasi Global | Jalur Proyek Workspace |
 |---|---|---|
-| **Universal Agent Standard** | `~/.agents/skills/rasyiqi-engineering` | `.agents/skills/rasyiqi-engineering` |
-| **Google Antigravity & Gemini CLI** | `~/.gemini/config/skills/rasyiqi-engineering` | `.agents/skills/rasyiqi-engineering` atau `.gemini/skills/` |
-| **Claude Code (Anthropic)** | `~/.claude/skills/rasyiqi-engineering` | `.claude/skills/rasyiqi-engineering` atau `.agents/skills/` |
-| **Cursor AI** | `~/.cursor/skills/rasyiqi-engineering` | `.cursor/skills/rasyiqi-engineering` atau `.agents/skills/` |
-| **OpenAI Codex CLI** | `~/.codex/skills/rasyiqi-engineering` | `.codex/skills/rasyiqi-engineering` atau `.agents/skills/` |
-| **GitHub Copilot, Roo Code, Cline** | Lingkungan standar | `.agents/skills/rasyiqi-engineering` |
+| **Universal Agent Standard** | `~/.agents/skills/senior-dev-blueprint` | `.agents/skills/senior-dev-blueprint` |
+| **Google Antigravity & Gemini CLI** | `~/.gemini/config/skills/senior-dev-blueprint` | `.agents/skills/senior-dev-blueprint` atau `.gemini/skills/` |
+| **Claude Code (Anthropic)** | `~/.claude/skills/senior-dev-blueprint` | `.claude/skills/senior-dev-blueprint` atau `.agents/skills/` |
+| **Cursor AI** | `~/.cursor/skills/senior-dev-blueprint` | `.cursor/skills/senior-dev-blueprint` atau `.agents/skills/` |
+| **OpenAI Codex CLI** | `~/.codex/skills/senior-dev-blueprint` | `.codex/skills/senior-dev-blueprint` atau `.agents/skills/` |
+| **GitHub Copilot, Roo Code, Cline** | Lingkungan standar | `.agents/skills/senior-dev-blueprint` |
 
 ---
 
 ## 📁 Struktur Repositori
 
 ```text
-rasyiqi-engineering/
+senior-dev-blueprint/
 ├── SKILL.md                         # Manifest utama instruksi skill yang dibaca agen AI
 ├── README.md                        # Dokumentasi repositori dan panduan penggunaan
 ├── LICENSE                          # Lisensi resmi (MIT)
@@ -150,8 +150,8 @@ Detail lengkap masing-masing pilar tersimpan pada dokumen di folder [`references
 
 ### 1. Kloning Repositori
 ```bash
-git clone https://github.com/rasyiqi-code/My-Skill.git rasyiqi-engineering
-cd rasyiqi-engineering
+git clone https://github.com/rasyiqi-code/My-Skill.git senior-dev-blueprint
+cd senior-dev-blueprint
 chmod +x ./scripts/*.sh
 ```
 
@@ -167,7 +167,7 @@ Jalankan skrip ini untuk menautkan skill ke **semua coding agent** di komputer A
 ```bash
 ./scripts/install-globally.sh
 ```
-*Skill akan langsung terdaftar di `~/.gemini/config/skills/rasyiqi-engineering`, `~/.claude/skills/rasyiqi-engineering`, `~/.cursor/skills/rasyiqi-engineering`, `~/.codex/skills/rasyiqi-engineering`, dan `~/.agents/skills/rasyiqi-engineering`.*
+*Skill akan langsung terdaftar di `~/.gemini/config/skills/senior-dev-blueprint`, `~/.claude/skills/senior-dev-blueprint`, `~/.cursor/skills/senior-dev-blueprint`, `~/.codex/skills/senior-dev-blueprint`, dan `~/.agents/skills/senior-dev-blueprint`.*
 
 ### 4. Pasang ke Proyek Workspace Tertentu
 Untuk menautkan skill khusus ke dalam suatu folder proyek:
@@ -188,13 +188,13 @@ bun scripts/validate-skill.ts
 Setelah terpasang, cukup panggil skill dalam percakapan dengan AI pilihan Anda:
 
 - **Google Antigravity & Gemini CLI**:
-  > *"Gunakan standar rasyiqi-engineering untuk merancang arsitektur modul autentikasi dan billing ini."*
+  > *"Gunakan standar senior-dev-blueprint untuk merancang arsitektur modul autentikasi dan billing ini."*
 - **Claude Code (Anthropic)**:
-  > *"Follow the rasyiqi-engineering blueprint to implement the product catalog and apply anti-slop UI tokens."*
+  > *"Follow the senior-dev-blueprint blueprint to implement the product catalog and apply anti-slop UI tokens."*
 - **Cursor AI**:
-  > *"Gunakan panduan rasyiqi-engineering untuk refactor schema database dan tambahkan SingleFlight SWR cache."*
+  > *"Gunakan panduan senior-dev-blueprint untuk refactor schema database dan tambahkan SingleFlight SWR cache."*
 - **OpenAI Codex / Copilot / Cline / Roo Code**:
-  > *"Apply the rules in .agents/skills/rasyiqi-engineering to build this feature."*
+  > *"Apply the rules in .agents/skills/senior-dev-blueprint to build this feature."*
 
 ---
 

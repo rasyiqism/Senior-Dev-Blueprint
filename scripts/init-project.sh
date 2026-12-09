@@ -178,8 +178,8 @@ else
   echo "  ! Bun tidak ditemukan; jalankan manual: bun run env:init"
 fi
 
-# 5. Link Rasyiqi Engineering into the Project
-echo "Linking Rasyiqi Engineering into project agent workspace..."
+# 5. Link Senior Dev Blueprint into the Project
+echo "Linking Senior Dev Blueprint into project agent workspace..."
 "$SOURCE_DIR/scripts/install-to-workspace.sh" "$RESOLVED_TARGET"
 
 echo "=========================================================="

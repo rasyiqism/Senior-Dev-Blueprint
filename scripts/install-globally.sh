@@ -2,10 +2,10 @@
 set -e
 
 SOURCE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-SKILL_NAME="rasyiqi-engineering"
+SKILL_NAME="senior-dev-blueprint"
 
 echo "=========================================================="
-echo "⚡ Installing Rasyiqi Engineering ($SKILL_NAME) Globally"
+echo "⚡ Installing Senior Dev Blueprint ($SKILL_NAME) Globally"
 echo "Blueprint: Rasyiqi Signature Developer Standards"
 echo "Source: $SOURCE_DIR"
 echo "=========================================================="
@@ -42,6 +42,6 @@ if [ ! -e "$ANTIGRAVITY_LEGACY" ]; then
 fi
 
 echo "=========================================================="
-echo "🎉 Successfully installed Rasyiqi Engineering globally to $INSTALLED_COUNT agent environments!"
+echo "🎉 Successfully installed Senior Dev Blueprint globally to $INSTALLED_COUNT agent environments!"
 echo "Supported agents: Antigravity, Claude Code, Cursor, Codex, and Universal (.agents/)."
 echo "=========================================================="

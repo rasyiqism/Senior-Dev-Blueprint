@@ -1,6 +1,6 @@
 {
-  "skill_name": "rasyiqi-engineering",
-  "version": "1.14.0",
+  "skill_name": "senior-dev-blueprint",
+  "version": "1.15.0",
   "evals": [
     {
       "id": "eval-01-fullstack-saas-scaffold",

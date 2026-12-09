@@ -1,5 +1,5 @@
 ---
-name: rasyiqi-engineering
+name: senior-dev-blueprint
 description: >-
   Full-stack engineering blueprint for web apps and SaaS.
   Use when designing, building, scaffolding, or refactoring full-stack applications requiring anti-slop UI/UX,
@@ -15,12 +15,12 @@ license: MIT
 compatibility: Universal. Compatible with all AI agents supporting the agentskills.io standard (Antigravity, Claude Code, Cursor, OpenAI Codex, GitHub Copilot, Roo Code, Cline, Windsurf).
 metadata:
   author: rasyiqi
-  version: "1.14.0"
+  version: "1.15.0"
   specification: "https://agentskills.io"
   repository: "https://github.com/rasyiqi-code/My-Skill"
 ---
 
-# Rasyiqi Engineering: The Signature Developer Blueprint
+# Senior Dev Blueprint: The Signature Developer Blueprint
 
 This skill encapsulates the battle-tested engineering standards, architectural patterns, UI/UX philosophy, and developer workflows developed and refined for high-performance modern web applications and SaaS systems.
 
