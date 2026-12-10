@@ -36,6 +36,7 @@ Aturan:
 - Build **sekali** di CI, simpan artifact (image/tarball) dengan digest, promosikan artifact yang sama ke staging → production.
 - Jangan menambahkan langkah build berbeda di production.
 - Catat versi commit (`GIT_SHA`), waktu build, dan versi dependency di artifact.
+- **Commit per checkpoint (alur kerja Git)**: selesaikan satu tahap/masalah → jalankan gate yang relevan → review `git diff --stat` → commit kecil yang terisolasi. Jangan menumpuk beberapa tahap/bugfix tidak terkait dalam satu commit; setiap commit harus bisa dipahami dan di-revert sendiri. Jika gate gagal karena environment/blocker, catat blocker dan jangan klaim checkpoint selesai.
 
 ---
 

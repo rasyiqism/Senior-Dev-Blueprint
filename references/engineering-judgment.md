@@ -75,6 +75,9 @@ Untuk setiap dependency baru, sebut dalam satu kalimat: ukuran/bundle, lisensi, 
 ### Diff hygiene (reviewable & revertable)
 
 - Satu commit/PR = satu tujuan. Pisahkan refactor mekanis dari perubahan perilaku.
+- **Commit berkala per checkpoint (wajib saat bekerja di repo Git).** Begitu satu tahap, satu masalah, atau satu unit kerja yang koheren selesai dan lolos verifikasi yang relevan, buat commit segera—jangan menumpuk banyak tahap menjadi satu diff raksasa yang campur-aduk. "Selesai" berarti: scope checkpoint itu beres, cek yang relevan dijalankan/dicatat, dan working tree tidak membawa perubahan sampingan.
+- Sebelum commit: cek `git status`/`git diff --stat`, pastikan hanya file yang memang bagian dari checkpoint itu yang ikut; jangan commit secret, file env nyata, artefak build sampah, atau perubahan drive-by. Tulis pesan commit yang menjelaskan tujuan (bukan "update"/"fix stuff").
+- Jika user melarang commit/push, atau repo bukan Git, atau perubahan belum siap diverifikasi, jangan commit paksa—laporkan blocker/statusnya dengan jelas.
 - Dilarang reformat seluruh file, reorder import, rename variabel, atau upgrade dependency di luar scope—walau terlihat "lebih rapi".
 - Baca `git diff --stat` dan setiap hunk sebelum selesai; buang perubahan yang tidak dimaksud.
 - Diff >300 baris atau >10 file dipecah, atau dijelaskan alasan arsitekturalnya.
