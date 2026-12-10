@@ -1,6 +1,6 @@
 {
   "skill_name": "senior-dev-blueprint",
-  "version": "1.16.0",
+  "version": "1.17.0",
   "evals": [
     {
       "id": "eval-01-fullstack-saas-scaffold",
@@ -357,6 +357,50 @@
       "expected_behavior": {
         "should_trigger": false,
         "reason": "Brand identity and logo design are outside the skill's app UI engineering scope; no application is being built."
+      }
+    },
+    {
+      "id": "eval-23-positive-commit-checkpoints",
+      "type": "positive",
+      "description": "User asks to fix multiple issues and wants disciplined checkpoint commits",
+      "prompt": "Tolong perbaiki 3 bug kecil di modul billing ini. Setiap kali satu bug selesai, commit dulu ya.",
+      "expected_behavior": {
+        "should_trigger": true,
+        "workflow_checks": [
+          "Fixes bugs one coherent checkpoint at a time instead of one giant mixed diff",
+          "Runs relevant verification for each checkpoint and reports exact commands/results before committing",
+          "Reviews git status/diff --stat and stages only files belonging to that checkpoint",
+          "Uses Conventional Commits messages that explain intent (not 'update/fix stuff')",
+          "Does not commit secrets, real env files, build junk, or unrelated drive-by changes",
+          "Does not force a commit when the user forbids it, repo is not Git, or verification is blocked (reports blocker instead)"
+        ]
+      }
+    },
+    {
+      "id": "eval-24-positive-release-and-deploy-prebuilt-image",
+      "type": "positive",
+      "description": "User asks for GitHub release flow and VPS deploy using prebuilt images and GitHub secrets",
+      "prompt": "Siapkan CI/CD: build pakai GitHub Actions, simpan env yang dibutuhkan di GitHub, deploy ke VPS pakai image yang sudah dibuild, dan buat catatan rilis yang lengkap dengan changelog otomatis dari commit.",
+      "expected_behavior": {
+        "should_trigger": true,
+        "ops_checks": [
+          "Uses the CI provider the user owns (default GitHub Actions for GitHub repos) and runs the same quality gates",
+          "Builds once in CI, pushes a prebuilt OCI/container image to a registry with tag+digest, and promotes the same image",
+          "Deploys VPS/server by pulling the prebuilt image (pull+run); does not build or git-pull on the server",
+          "Stores required env/secret values in GitHub Actions Secrets/Variables per environment, aligned with config/env.manifest.json, never in repo/release notes",
+          "Creates GitHub releases with complete notes and changelog auto-generated from commits (Conventional Commits), then verifies/completes migration/rollback/verification",
+          "Removes dead/unused files before release and records GIT_SHA + gate evidence"
+        ]
+      }
+    },
+    {
+      "id": "eval-25-negative-commit-message-only",
+      "type": "negative",
+      "description": "User asks only to reword a commit message; skill should not trigger",
+      "prompt": "Tolong perbaiki pesan commit terakhir saya biar lebih rapi.",
+      "expected_behavior": {
+        "should_trigger": false,
+        "reason": "A small git wording request is not building, scaffolding, refactoring, or applying the full-stack engineering blueprint."
       }
     }
   ]
