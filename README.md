@@ -70,7 +70,7 @@ senior-dev-blueprint/
 │   ├── security-compliance.md       # Safe outbound fetcher (anti-SSRF), anti-IDOR, HMAC, log/PII hygiene, rate limit
 │   ├── auth-rbac-session.md         # Sesi opaque, argon2id, RBAC default-deny, CSRF, API token, OAuth, multi-actor, deletion
 │   ├── testing-strategy.md          # Piramida unit/integration/E2E, test DB, determinisme, coverage gate
-│   ├── deployment-cicd.md           # Build reproducible, CI, migrasi expand→contract, rollback, feature flag, living docs
+│   ├── deployment-cicd.md           # CI (GH Actions/provider user), prebuilt image→VPS, secrets, rollback, release notes
 │   ├── observability.md             # Log terstruktur + trace ID, metrics RED/USE, health, audit, alert, manual recovery
 │   ├── background-jobs-queue.md     # Queue Postgres, SKIP LOCKED, idempoten, backoff, dead letter, retry manual
 │   ├── transactional-email.md       # SPF/DKIM/DMARC, queue email, escaping, suppression
@@ -125,7 +125,7 @@ Detail lengkap masing-masing pilar tersimpan pada dokumen di folder [`references
 
 | Pilar | Fokus Rekayasa | Dokumen Rujukan |
 |---|---|---|
-| **🧠 Cara Kerja Senior (Pillar 0)** | Baca sebelum tulis, ikuti pola repo, dependency restraint, diff terkecil & higienis, two-way vs one-way door, pushback + solusi non-kode, debugging metodis, verifikasi jujur | [engineering-judgment.md](references/engineering-judgment.md) |
+| **🧠 Cara Kerja Senior (Pillar 0)** | Baca sebelum tulis, ikuti pola repo, dependency restraint, diff terkecil, commit per checkpoint, two-way vs one-way door, pushback + solusi non-kode, debugging metodis, verifikasi jujur | [engineering-judgment.md](references/engineering-judgment.md) |
 | **🎨 UI/UX & Design System** | Anti-slop, open layout anti-box, mobile full-edge, hairline grid, bottom-sheet, ketahanan data asli | [ui-ux-craft.md](references/ui-ux-craft.md), [design-system.md](references/design-system.md), [open-layout-mobile-first.md](references/open-layout-mobile-first.md) |
 | **🧩 UI Consistency & Memory** | `docs/ui-manifest.json` sebagai memori: reuse before create, varian bukan klon, token, state matrix, `ui:check` | [ui-consistency-memory.md](references/ui-consistency-memory.md) |
 | **🧭 UX Interaction Design** | Alur tugas & IA, umpan balik async, skeleton vs spinner, undo vs konfirmasi, keyboard/fokus/live region, onboarding first-run | [ux-interaction-design.md](references/ux-interaction-design.md) |
@@ -134,12 +134,12 @@ Detail lengkap masing-masing pilar tersimpan pada dokumen di folder [`references
 | **🏗️ Arsitektur Sistem** | Domain-driven modularity, batas file <400 baris, no-FK di database, transaksi ACID atomik, kontrak API & backward compatibility, disiplin query/index, backfill/soft delete/orphan cleanup, UTC & uang integer, event out-of-order | [architecture-patterns.md](references/architecture-patterns.md) |
 | **🧠 Frontend Architecture** | Satu pemilik per state, server state ≠ UI state, kontrak composable, error boundary, form satu schema, anti waterfall & re-render boros | [frontend-architecture.md](references/frontend-architecture.md) |
 | **🌱 Seed-First Data** | Data demo hanya di seed; deterministik, idempoten, guard produksi, empty state nyata | [seed-first-law.md](references/seed-first-law.md) |
-| **🔐 Env Single-Source** | Manifest sebagai kontrak: anti-drift, hapus key mati, secret tak bocor, scope client aman | [env-config-sync.md](references/env-config-sync.md) |
+| **🔐 Env Single-Source** | Manifest sebagai kontrak: anti-drift, hapus key mati, secret tak bocor, scope client aman; value env/secret CI/CD di GitHub Secrets/Variables | [env-config-sync.md](references/env-config-sync.md) |
 | **⚡ Stack & Resource** | Bun-first, ranking irit RAM/CPU, Astro/Nuxt/Vue per kebutuhan render, satu container vs microservice, anggaran resource & biaya API terukur, tradeoff ke user | [stack-tooling.md](references/stack-tooling.md) |
 | **🛡️ Zero-Trust Security** | Anti-SSRF safe outbound fetcher, anti-IDOR tenant guard, raw-body HMAC webhook signature, zero-trust field otoritatif, log/PII hygiene, rate limit | [security-compliance.md](references/security-compliance.md) |
 | **🔐 Auth & Sesi** | Sesi opaque `__Host-`, argon2id, RBAC default-deny, tenant dari membership, CSRF, API token, simetri multi-actor, hapus akun/data | [auth-rbac-session.md](references/auth-rbac-session.md) |
 | **🧪 Testing Strategy** | Piramida unit/integration/E2E, test DB nyata, determinisme, coverage gate, flaky policy | [testing-strategy.md](references/testing-strategy.md) |
-| **🚢 Deploy & CI/CD** | Build reproducible, migrasi expand→contract, zero-downtime, rollback, feature flag server-side, living documentation single-PR, smoke test | [deployment-cicd.md](references/deployment-cicd.md) |
+| **🚢 Deploy & CI/CD** | Build di CI (GitHub Actions/provider user) → prebuilt image (tag+digest) dipull ke server/VPS; migrasi expand→contract, rollback, secrets di GitHub, release notes lengkap + changelog auto dari commit | [deployment-cicd.md](references/deployment-cicd.md) |
 | **📡 Observability** | Log JSON + `requestId`/`traceId` lintas service, RED/USE metrics, health/readiness, audit log, alert + runbook, manual recovery | [observability.md](references/observability.md) |
 | **⚙️ Background Jobs** | Queue Postgres `SKIP LOCKED`, idempoten, backoff+jitter, dead letter, outbox, cron, retry manual teraudit | [background-jobs-queue.md](references/background-jobs-queue.md) |
 | **✉️ Transactional Email** | SPF/DKIM/DMARC, queue + `email_log`, escaping, suppression bounce/complaint | [transactional-email.md](references/transactional-email.md) |
