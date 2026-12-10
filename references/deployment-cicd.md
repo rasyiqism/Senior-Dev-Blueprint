@@ -33,9 +33,10 @@ bun run build
 
 Aturan:
 - `--frozen-lockfile` wajib di CI; lockfile di-commit.
-- Build **sekali** di CI, simpan artifact (image/tarball) dengan digest, promosikan artifact yang sama ke staging → production.
+- **CI/build provider mengikuti yang dimiliki user**: default **GitHub Actions** bila repo di GitHub; kalau user memakai GitLab CI / Buildkite / layanan CI lain, gunakan itu (jangan memaksa provider yang tidak dimiliki). Pastikan pipeline menjalankan gate yang sama.
+- Build **sekali** di CI, hasilkan **image container/OCI yang sudah dibangun** (atau artifact immutable setara) lalu push ke registry dengan tag versi + digest. Promosikan artifact/image yang sama ke staging → production.
 - Jangan menambahkan langkah build berbeda di production.
-- Catat versi commit (`GIT_SHA`), waktu build, dan versi dependency di artifact.
+- Catat versi commit (`GIT_SHA`), waktu build, dan versi dependency di artifact/image label.
 - **Commit per checkpoint (alur kerja Git)**: selesaikan satu tahap/masalah → jalankan gate yang relevan → review `git diff --stat` → commit kecil yang terisolasi. Jangan menumpuk beberapa tahap/bugfix tidak terkait dalam satu commit; setiap commit harus bisa dipahami dan di-revert sendiri. Jika gate gagal karena environment/blocker, catat blocker dan jangan klaim checkpoint selesai.
 
 ---
@@ -115,6 +116,7 @@ Aturan:
 - Deploy bergilir (rolling) atau blue/green; jangan mematikan semua instance sekaligus.
 - Pastikan kode **kompatibel dengan dua versi skema** selama window rilis.
 - Worker/queue juga harus drain dan berhenti mengambil job baru saat shutdown.
+- **Deploy ke server/VPS: utamakan image yang sudah dibangun (prebuilt image).** Server/VPS hanya `pull` image by digest/tag dari registry lalu menjalankannya (Compose/systemd/k8s sesuai setup). **Jangan** build di server production, jangan `git pull` + build di VPS, dan jangan edit kode langsung di server—itu bikin rilis tak reproducible dan rawan drift. Build terjadi di CI; server hanya runtime + config/env + volume data.
 
 ### Feature flag untuk perubahan berisiko
 
@@ -128,7 +130,8 @@ Aturan:
 
 ## 6. Rollback
 
-- Rollback kode = deploy artifact sebelumnya (immutable tag/digest). Wajib diuji, bukan diasumsikan.
+- Rollback kode = deploy artifact/image sebelumnya (immutable tag/digest). Wajib diuji, bukan diasumsikan.
+- **Rollback di VPS = pindah ke image digest/tag sebelumnya** (pull + restart), bukan rebuild kode lama.
 - Rollback database **tidak otomatis**: migrasi destruktif tidak bisa dibatalkan dengan aman. Siapkan migrasi balik (down) atau restore dari snapshot dengan prosedur jelas.
 - Siapkan runbook: siapa memutuskan rollback, perintahnya, dan cara verifikasi setelahnya.
 - Jika ragu, rollback kode dulu; perbaiki data dengan job terpisah.
@@ -195,6 +198,8 @@ Saat merilis ke GitHub (tag/release), catatan rilis wajib lengkap dan bisa diaud
 ## 11. Checklist
 
 - [ ] Build reproducible dengan `--frozen-lockfile`, artifact immutable ber-digest.
+- [ ] CI/build pakai provider yang dimiliki user (default GitHub Actions); gate sama.
+- [ ] Image/OCI container dibangun sekali di CI dan dipush ke registry (tag + digest); bukan build per environment.
 - [ ] Env tervalidasi saat boot; gagal cepat jika wajib hilang.
 - [ ] CI: typecheck, lint, unit, migrasi, build, e2e — semua hijau sebelum merge.
 - [ ] `bun run env:check` lulus dan semua key manifest tersedia di environment target.
@@ -202,7 +207,8 @@ Saat merilis ke GitHub (tag/release), catatan rilis wajib lengkap dan bisa diaud
 - [ ] Migrasi forward-only, expand→migrate→contract, advisory lock, backup teruji.
 - [ ] Fitur berisiko di balik feature flag server-side dengan default aman, pemilik, dan tanggal penghapusan.
 - [ ] Health/readiness endpoint ada; graceful shutdown + drain.
-- [ ] Rollback kode teruji; rencana rollback DB/restore jelas.
+- [ ] Deploy server/VPS pakai prebuilt image (pull+run), bukan build/git-pull di server.
+- [ ] Rollback kode teruji via image digest/tag sebelumnya; rencana rollback DB/restore jelas.
 - [ ] Secret di secret manager/GitHub Actions Secrets, least privilege, tidak masuk client bundle/log.
 - [ ] Smoke test + pemantauan pasca-deploy aktif.
 - [ ] Runbook insiden & rollback tersedia dan diketahui tim.
