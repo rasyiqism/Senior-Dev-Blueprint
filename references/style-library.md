@@ -11,12 +11,15 @@ Skill ini punya dua lapis visual:
 
 **SitusBisnis adalah `SIG-01`.** Gaya ini bukan default untuk semua proyek. Proyek lain boleh memakai gaya yang berbeda, atau tetap di fondasi netral bila brief tidak membutuhkan karakter khusus.
 
+**Katalog gaya (reference-only):** [`style-catalog.md`](./style-catalog.md) berisi 100 gaya kombinatif anti-slop (card grammar + section rhythm + micro-UI) untuk eksplorasi/seleksi cepat. Katalog ini sengaja tidak sedetail `SIG-01`.
+
 ---
 
 ## 1. Aturan Pemilihan
 
 - **Satu halaman, satu style.** Jangan mencampur dua signature style dalam satu produk. Campuran menghasilkan halaman yang tidak punya identitas.
 - **Pilih berdasarkan brief, bukan selera.** Baca "When to use" dan "Not for" di dokumen style sebelum memilih.
+- **Butuh variasi cepat?** Buka [Style Catalog](./style-catalog.md), pilih 1 gaya yang paling dekat dengan brief, lalu kombinasikan modulnya (card/section/micro-UI) secara konsisten. Katalog = referensi; jangan treat sebagai lisensi bikin "moodboard campur-campur".
 - **Tidak ada yang cocok?** Pakai fondasi netral. Jangan memaksakan `SIG-01` ke semua brief.
 - **Brand klien menang atas warna.** Jika klien punya logo atau warna sendiri, warna brand boleh di-override; hukum layout, tipografi, radius, dan motion milik style tetap berlaku.
 - **Style bukan sekadar tema warna.** Ia mengatur komposisi, ritme section, bentuk hero, dan cara elemen bergerak.
@@ -28,9 +31,11 @@ Skill ini punya dua lapis visual:
 
 | ID | Style | Rasa | Cocok untuk | Token | Dokumen | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **SIG-01** | **Warm Amber Editorial** | Hangat, editorial, jujur, lokal, terpercaya | Platform commerce/SaaS, creator economy, storefront builder, dashboard fintech-adjacent | [`design-system-warm-amber.css`](../assets/design-system-warm-amber.css) | [`signature-taste-warm-amber.md`](./signature-taste-warm-amber.md) | **Active** |
+| **SIG-01** | **Warm Amber Editorial** | Hangat, editorial, jujur, lokal, terpercaya | Platform commerce/SaaS, creator economy, storefront builder, dashboard fintech-adjacent | [`design-system-warm-amber.css`](../assets/design-system-warm-amber.css) | [`signature-taste-warm-amber.md`](./signature-taste-warm-amber.md) | **Active (personal/detailed)** |
 | SIG-02 | *Reserved* | — | — | — | Tambah lewat [template](./style-template.md) | Empty |
 | SIG-03 | *Reserved* | — | — | — | Tambah lewat [template](./style-template.md) | Empty |
+
+> **Butuh pilihan cepat tanpa membuat spec penuh?** Pakai [Style Catalog (100 kombinatif, reference-only)](./style-catalog.md). Katalog itu menu arah visual; bukan gaya personal sedetail `SIG-01`. Kalau satu opsi katalog dipakai serius/berulang, promosikan menjadi `SIG-xx` dengan template + token sendiri.
 
 Aturan ID:
 - Format `SIG-XX`, dua digit, naik dan tidak pernah dipakai ulang.

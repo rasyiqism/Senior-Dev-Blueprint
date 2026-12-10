@@ -58,6 +58,7 @@ senior-dev-blueprint/
 │   ├── ux-interaction-design.md     # Alur tugas, siklus state, aksesibilitas keyboard/fokus, onboarding first-run
 │   ├── open-layout-mobile-first.md  # Hukum anti-box, mobile full-edge & mobile-first app
 │   ├── style-library.md             # Registry gaya bernama (SIG-01, SIG-02, ...) & aturan pemilihan
+│   ├── style-catalog.md             # 100 gaya kombinatif anti-slop (reference-only, tidak sedetail SIG-01)
 │   ├── style-template.md            # Template penambahan gaya baru
 │   ├── signature-taste-warm-amber.md# Gaya khas SitusBisnis: slate + amber, hairline rail, hero type-led
 │   ├── android-ui-ux-craft.md       # Ergonomi sentuh mobile (60% zone), bottom-sheet, edge-to-edge
@@ -138,7 +139,7 @@ Detail lengkap masing-masing pilar tersimpan pada dokumen di folder [`references
 | **🧩 UI Consistency & Memory** | `docs/ui-manifest.json` sebagai memori: reuse before create, varian bukan klon, token, state matrix, `ui:check` | [ui-consistency-memory.md](references/ui-consistency-memory.md) |
 | **🧭 UX Interaction Design** | Alur tugas & IA, umpan balik async, skeleton vs spinner, undo vs konfirmasi, keyboard/fokus/live region, onboarding first-run | [ux-interaction-design.md](references/ux-interaction-design.md) |
 | **📱 Native Mobile Craft** | Ergonomi sentuh 60% bawah layar, gestur drawer/swipe, full-bleed status bar, proteksi RAM <80MB | [android-ui-ux-craft.md](references/android-ui-ux-craft.md) |
-| **🎭 Signature Style Library** | Gaya bernama per brief (SIG-01 Warm Amber), registry, template gaya baru | [style-library.md](references/style-library.md), [signature-taste-warm-amber.md](references/signature-taste-warm-amber.md) |
+| **🎭 Signature Style Library** | Pilih 1 gaya per brief (SIG personal) + 100 gaya kombinatif reference-only (card/section/micro-UI), anti-slop | [style-library.md](references/style-library.md), [style-catalog.md](references/style-catalog.md), [signature-taste-warm-amber.md](references/signature-taste-warm-amber.md) |
 | **🏗️ Arsitektur Sistem** | Domain-driven modularity, batas file <400 baris, no-FK di database, transaksi ACID atomik, kontrak API & backward compatibility, disiplin query/index, backfill/soft delete/orphan cleanup, UTC & uang integer, event out-of-order | [architecture-patterns.md](references/architecture-patterns.md) |
 | **🧠 Frontend Architecture** | Satu pemilik per state, server state ≠ UI state, kontrak composable, error boundary, form satu schema, anti waterfall & re-render boros | [frontend-architecture.md](references/frontend-architecture.md) |
 | **🌱 Seed-First Data** | Data demo hanya di seed; deterministik, idempoten, guard produksi, empty state nyata | [seed-first-law.md](references/seed-first-law.md) |
