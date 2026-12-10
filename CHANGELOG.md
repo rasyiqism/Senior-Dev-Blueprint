@@ -12,6 +12,11 @@ Release notes on GitHub should be generated from commits (`gh release create --g
 ### Added
 - (add unreleased items here)
 
+## [1.17.1] - 2026-12-11
+
+### Fixed
+- Republish release as `1.17.1` after npm rejected `1.17.0` as a previously staged/conflicting version (no package content change from 1.17.0 intent).
+
 ## [1.17.0] - 2026-12-10
 
 ### Added
@@ -22,6 +27,7 @@ Release notes on GitHub should be generated from commits (`gh release create --g
 - Repo governance/templates: `CHANGELOG.md`, `CONTRIBUTING.md`, `SECURITY.md`, CODEOWNERS, Dependabot, release workflow, and npm publish workflow.
 - Scaffold deploy baseline: `Dockerfile`, `.dockerignore`, `docker-compose.yml`, CI/release-image workflow templates, and release/runbook docs templates.
 - Evals covering checkpoint commits, dead-file cleanup, GitHub Secrets/Variables, prebuilt VPS image deploys, and release-note/changelog flow.
+- Style catalog reference: 100 kombinatif anti-slop UI styles (reference-only, not as detailed as SIG-01).
 
 ### Changed
 - README and deployment/env/engineering references updated to document the checkpoint, secrets, prebuilt-image, and release flow.
@@ -34,6 +40,7 @@ Release notes on GitHub should be generated from commits (`gh release create --g
 ### Changed
 - Skill renamed/published as `senior-dev-blueprint`.
 
-[Unreleased]: https://github.com/rasyiqism/Senior-Dev-Blueprint/compare/v1.17.0...HEAD
+[Unreleased]: https://github.com/rasyiqism/Senior-Dev-Blueprint/compare/v1.17.1...HEAD
+[1.17.1]: https://github.com/rasyiqism/Senior-Dev-Blueprint/compare/v1.16.0...v1.17.1
 [1.17.0]: https://github.com/rasyiqism/Senior-Dev-Blueprint/compare/v1.16.0...v1.17.0
 [1.16.0]: https://github.com/rasyiqism/Senior-Dev-Blueprint/releases/tag/v1.16.0

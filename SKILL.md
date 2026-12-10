@@ -15,7 +15,7 @@ license: MIT
 compatibility: Universal. Compatible with all AI agents supporting the agentskills.io standard (Antigravity, Claude Code, Cursor, OpenAI Codex, GitHub Copilot, Roo Code, Cline, Windsurf).
 metadata:
   author: rasyiqi
-  version: "1.17.0"
+  version: "1.17.1"
   specification: "https://agentskills.io"
   repository: "https://github.com/rasyiqism/Senior-Dev-Blueprint"
 ---
