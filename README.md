@@ -113,8 +113,16 @@ senior-dev-blueprint/
 ├── evals/                           # Evaluasi & benchmark pemicu agen AI
 │   └── evals.json                   # Skenario pengujian prompt positif dan negatif
 │
-└── .github/workflows/               # Otomasi pengujian CI
-    └── ci.yml                       # GitHub Actions verifikasi integritas skill
+├── CHANGELOG.md                     # Riwayat perubahan (Keep a Changelog)
+├── CONTRIBUTING.md                  # Aturan kontribusi + Conventional Commits
+├── SECURITY.md                      # Kebijakan pelaporan kerentanan
+└── .github/                         # CI, release, publish, governance
+    ├── workflows/ci.yml             # Validasi skill + smoke test scaffold
+    ├── workflows/commitlint.yml     # Conventional Commits check (PR)
+    ├── workflows/release.yml        # Tag -> draft GitHub Release + auto-notes
+    ├── workflows/publish.yml        # Publish npm saat release dipublish
+    ├── dependabot.yml               # Update dependency/actions
+    └── CODEOWNERS                   # Owner review default
 ```
 
 ---
@@ -174,7 +182,7 @@ Untuk langsung membuat kerangka proyek baru dengan seluruh struktur folder dan m
 ```bash
 ./scripts/init-project.sh /path/ke/proyek-baru
 ```
-*Perintah ini otomatis membuat struktur folder `src/client`, `src/server`, menyalin komponen dari `assets/`, menyiapkan shell Vite + Vue + TypeScript + Drizzle (`index.html`, `vite.config.ts`, `tsconfig.json`, `drizzle.config.ts`, `main.ts`, `App.vue`) sehingga `bun run dev` langsung jalan, membuat `package.json` starter berbasis Bun + Tailwind v4 + Drizzle, dan langsung menautkan skill ke workspace tersebut.*
+*Perintah ini otomatis membuat struktur folder `src/client`, `src/server`, menyalin komponen dari `assets/`, menyiapkan shell Vite + Vue + TypeScript + Drizzle (`index.html`, `vite.config.ts`, `tsconfig.json`, `drizzle.config.ts`, `main.ts`, `App.vue`) sehingga `bun run dev` langsung jalan, membuat `package.json` starter berbasis Bun + Tailwind v4 + Drizzle, menyiapkan baseline deploy (Dockerfile + docker-compose + workflow CI/release-image + runbook), dan langsung menautkan skill ke workspace tersebut.*
 
 ### 4. Pasang Secara Global (Untuk Semua Agent di Komputer)
 Jalankan skrip ini untuk menautkan skill ke **semua coding agent** di komputer Anda:
@@ -196,6 +204,13 @@ bun scripts/validate-skill.ts
 ```
 
 ---
+
+## 📦 Rilis & Deploy
+
+- Commit per checkpoint dengan **Conventional Commits** (`feat:`, `fix:`, `docs:`, `chore:`) agar changelog bisa di-auto-generate.
+- Rilis lewat tag `vX.Y.Z` (hijau di CI). Workflow release membuat draft GitHub Release dengan **auto-notes dari commit**; maintainer melengkapi ringkasan/breaking change/migrasi env-DB/verifikasi sebelum publish.
+- CI/CD build **sekali** menghasilkan prebuilt OCI image (tag + digest) lalu push ke registry; deploy ke server/VPS = **pull image** (bukan build/git-pull di server). Rollback = pindah digest sebelumnya.
+- Nilai env/secret yang dibutuhkan disimpan di **GitHub Actions Secrets/Variables** per environment (selaras `config/env.manifest.json`), bukan di repo/release notes. Lihat [CONTRIBUTING.md](CONTRIBUTING.md) dan [CHANGELOG.md](CHANGELOG.md).
 
 ## 🤖 Menjalankan Melalui Coding Agent AI
 

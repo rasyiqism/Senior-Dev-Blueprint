@@ -1,0 +1,94 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Validate Skill Integrity
+        run: bun scripts/validate-skill.ts
+
+      - name: Check Shell Scripts Syntax
+        run: |
+          for script in scripts/*.sh; do
+            echo "Checking $script..."
+            bash -n "$script"
+          done
+
+  release:
+    needs: validate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Create GitHub Release (auto notes from commits)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists; skipping."
+            exit 0
+          fi
+
+          PREV_TAG=$(git tag --sort=-v:refname | grep -E '^v[0-9]+' | grep -v "^${TAG}$" | head -n 1 || true)
+          RANGE_NOTE=""
+          if [ -n "$PREV_TAG" ]; then
+            RANGE_NOTE="**Full diff:** https://github.com/${GITHUB_REPOSITORY}/compare/${PREV_TAG}...${TAG}"
+          fi
+
+          NOTES_FILE=$(mktemp)
+          {
+            echo "## Verification checklist (complete before announcing)"
+            echo "- [ ] Summary reviewed"
+            echo "- [ ] Auto-generated changelog from commits reviewed/completed (Added/Changed/Fixed/Deprecated/Removed/Security)"
+            echo "- [ ] Breaking changes + migration/rollback steps documented (or N/A)"
+            echo "- [ ] Env/DB changes documented; required GitHub Secrets/Variables exist for target environment (names match config/env.manifest.json)"
+            echo "- [ ] Smoke test / verification steps recorded"
+            echo "- [ ] No secrets included in notes"
+            echo ""
+            if [ -n "$RANGE_NOTE" ]; then
+              echo "$RANGE_NOTE"
+              echo ""
+            fi
+            echo "---"
+            echo ""
+            echo "## Auto-generated notes (from commits)"
+            if [ -n "$PREV_TAG" ]; then
+              gh api "repos/${GITHUB_REPOSITORY}/releases/generate-notes" \
+                -f tag_name="$TAG" -f previous_tag_name="$PREV_TAG" --jq .body
+            else
+              gh api "repos/${GITHUB_REPOSITORY}/releases/generate-notes" \
+                -f tag_name="$TAG" --jq .body
+            fi
+          } > "$NOTES_FILE"
+
+          # Draft by default: maintainer verifies/completes notes, then publishes.
+          gh release create "$TAG" \
+            --draft \
+            --title "$TAG" \
+            --notes-file "$NOTES_FILE"
+
+          echo "Draft release created for $TAG. Review/complete notes, then publish."

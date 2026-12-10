@@ -220,7 +220,15 @@ if (!fs.existsSync(assetsDir)) {
     'scaffold/main.ts',
     'scaffold/App.vue',
     'scaffold/env.d.ts',
-    'scaffold/inMemoryCache.test.ts'
+    'scaffold/inMemoryCache.test.ts',
+    'scaffold/Dockerfile',
+    'scaffold/.dockerignore',
+    'scaffold/docker-compose.yml',
+    'scaffold/.github/workflows/ci.yml',
+    'scaffold/.github/workflows/release-image.yml',
+    'scaffold/.github/workflows/commitlint.yml',
+    'scaffold/docs/progress.md',
+    'scaffold/docs/release-runbook.md'
   ];
   const missingScaffold = requiredScaffoldFiles.filter(f => !fs.existsSync(path.join(assetsDir, f)));
   if (missingScaffold.length > 0) {
@@ -323,6 +331,8 @@ if (!fs.existsSync(PACKAGE_JSON_PATH)) {
     } else {
       report.passed.push('npm publish payload includes SKILL.md and references/.');
     }
+
+
   } catch (err: any) {
     report.errors.push(`Failed to parse package.json: ${err.message}`);
   }

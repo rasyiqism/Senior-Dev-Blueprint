@@ -1,0 +1,15 @@
+# Do not send secrets/build artifacts to the Docker build context.
+.git
+.github
+node_modules
+dist
+coverage
+*.log
+.env
+.env.*
+!.env.example
+!.env.manifest.example
+.DS_Store
+Thumbs.db
+.idea
+.vscode

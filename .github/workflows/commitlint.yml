@@ -1,0 +1,33 @@
+name: Commit Message Lint
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  conventional-commits:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Validate commit messages (Conventional Commits)
+        run: |
+          BASE_SHA="${{ github.event.pull_request.base.sha }}"
+          HEAD_SHA="${{ github.event.pull_request.head.sha }}"
+          echo "Checking commits $BASE_SHA..$HEAD_SHA"
+          git log --format=%s "$BASE_SHA..$HEAD_SHA" | while IFS= read -r msg; do
+            [ -z "$msg" ] && continue
+            bun scripts/check-commit-msg.ts "$msg"
+          done

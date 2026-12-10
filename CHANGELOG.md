@@ -1,0 +1,39 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+Release notes on GitHub should be generated from commits (`gh release create --generate-notes`) and then verified/completed using the sections below.
+
+## [Unreleased]
+
+### Added
+- (add unreleased items here)
+
+## [1.17.0] - 2026-12-10
+
+### Added
+- Engineering rule: commit at every verified checkpoint (small, isolated, Conventional Commits) so history stays reviewable and release changelogs can be auto-generated.
+- Release/deploy rule: build with the CI provider the user owns (default GitHub Actions), produce a prebuilt OCI image once (tag + digest), and deploy server/VPS by pulling the built image (no build/git-pull on the server).
+- Operations rule: store required CI/CD/production env values in GitHub Actions Secrets/Variables per environment, aligned with `config/env.manifest.json`; never commit secret values.
+- Release rule: GitHub releases require complete notes and auto-generated changelog from commits, verified before publish.
+- Repo governance/templates: `CHANGELOG.md`, `CONTRIBUTING.md`, `SECURITY.md`, CODEOWNERS, Dependabot, release workflow, and npm publish workflow.
+- Scaffold deploy baseline: `Dockerfile`, `.dockerignore`, `docker-compose.yml`, CI/release-image workflow templates, and release/runbook docs templates.
+- Evals covering checkpoint commits, dead-file cleanup, GitHub Secrets/Variables, prebuilt VPS image deploys, and release-note/changelog flow.
+
+### Changed
+- README and deployment/env/engineering references updated to document the checkpoint, secrets, prebuilt-image, and release flow.
+
+## [1.16.0] - 2026-05-07
+
+### Added
+- npm package installer CLI (`npx @rasyiqism/senior-dev-blueprint`) and publish payload validation.
+
+### Changed
+- Skill renamed/published as `senior-dev-blueprint`.
+
+[Unreleased]: https://github.com/rasyiqism/Senior-Dev-Blueprint/compare/v1.17.0...HEAD
+[1.17.0]: https://github.com/rasyiqism/Senior-Dev-Blueprint/compare/v1.16.0...v1.17.0
+[1.16.0]: https://github.com/rasyiqism/Senior-Dev-Blueprint/releases/tag/v1.16.0

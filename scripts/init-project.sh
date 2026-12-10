@@ -63,6 +63,12 @@ cp "$SOURCE_DIR/assets/split-locales.ts" "$RESOLVED_TARGET/scripts/split-locales
 cp "$SOURCE_DIR/assets/ui-manifest.json" "$RESOLVED_TARGET/docs/ui-manifest.json"
 cp "$SOURCE_DIR/scripts/ui-manifest.ts" "$RESOLVED_TARGET/scripts/ui-manifest.ts"
 cp "$SOURCE_DIR/assets/i18n-add.ts" "$RESOLVED_TARGET/scripts/i18n-add.ts"
+cp "$SOURCE_DIR/assets/scaffold/Dockerfile" "$RESOLVED_TARGET/Dockerfile"
+cp "$SOURCE_DIR/assets/scaffold/.dockerignore" "$RESOLVED_TARGET/.dockerignore"
+mkdir -p "$RESOLVED_TARGET/.github/workflows"
+cp "$SOURCE_DIR/assets/scaffold/.github/workflows/ci.yml" "$RESOLVED_TARGET/.github/workflows/ci.yml"
+cp "$SOURCE_DIR/assets/scaffold/.github/workflows/release-image.yml" "$RESOLVED_TARGET/.github/workflows/release-image.yml"
+cp "$SOURCE_DIR/assets/scaffold/.github/workflows/commitlint.yml" "$RESOLVED_TARGET/.github/workflows/commitlint.yml"
 
 # 2b. Copy the runnable shell (entry, Vite, TS, Drizzle config).
 # Never overwrite files that already exist: the scaffolder is safe to re-run.
@@ -81,6 +87,9 @@ copy_if_absent "$SOURCE_DIR/assets/scaffold/drizzle.config.ts" "$RESOLVED_TARGET
 copy_if_absent "$SOURCE_DIR/assets/scaffold/main.ts" "$RESOLVED_TARGET/src/client/main.ts"
 copy_if_absent "$SOURCE_DIR/assets/scaffold/App.vue" "$RESOLVED_TARGET/src/client/App.vue"
 copy_if_absent "$SOURCE_DIR/assets/scaffold/env.d.ts" "$RESOLVED_TARGET/src/client/env.d.ts"
+copy_if_absent "$SOURCE_DIR/assets/scaffold/docker-compose.yml" "$RESOLVED_TARGET/docker-compose.yml"
+copy_if_absent "$SOURCE_DIR/assets/scaffold/docs/progress.md" "$RESOLVED_TARGET/docs/progress.md"
+copy_if_absent "$SOURCE_DIR/assets/scaffold/docs/release-runbook.md" "$RESOLVED_TARGET/docs/release-runbook.md"
 
 # 3. Create starter locale dictionaries
 if [ ! -f "$RESOLVED_TARGET/src/client/locales/id/core.json" ]; then
@@ -193,4 +202,5 @@ echo "  bun run env:check # pastikan semua file .env sinkron dengan manifest"
 echo "  bun run structure:check # budget baris, siklus & barrel file"
 echo "  bun run db:check         # tidak ada foreign key di database"
 echo "  bun run dev"
+  echo "  # release/deploy: prebuilt image in CI, pull image by digest on VPS (docs/release-runbook.md)"
 echo "=========================================================="
