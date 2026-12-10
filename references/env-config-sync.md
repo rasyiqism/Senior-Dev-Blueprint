@@ -233,4 +233,5 @@ Manfaat: gagal cepat saat start (bukan saat request pertama), tipe aman, dan key
 - [ ] `.gitignore` mengabaikan `.env*` kecuali `.env.example`.
 - [ ] Modul config tunggal memvalidasi env saat start.
 - [ ] CI menjalankan `env:check` sebelum build.
+- [ ] Value env/secret yang dibutuhkan CI/CD/production disimpan di **GitHub Actions Secrets/Variables** (fitur GitHub, per environment), selaras dengan manifest; jangan di-commit ke repo/release notes.
 - [ ] Setiap key baru di PR muncul di manifest **dan** semua file yang relevan.

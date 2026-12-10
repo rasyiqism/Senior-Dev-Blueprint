@@ -142,6 +142,7 @@ Aturan:
 - Jangan mencetak secret ke log; mask di CI.
 - Akses production via SSO + audit; tidak ada SSH password bersama.
 - Pisahkan kredensial baca/tulis DB; aplikasi tidak memakai superuser.
+- **Nilai env yang dibutuhkan CI/CD/production wajib disimpan di GitHub (fitur Secrets/Variables)**: rahasia (`secret: true` di manifest) masuk **GitHub Actions Secrets** (utamakan *Environment secrets* per environment: `production`/`staging`/`preview`); nilai non-rahasia yang memang dibutuhkan workflow boleh pakai **GitHub Actions Variables**. Jangan commit nilai rahasia ke repo, issue, atau log. Nama key harus sama dengan kontrak `config/env.manifest.json`; saat key env berubah, perbarui manifest + `.env.example` + GitHub Secrets/Variables di perubahan/rilis yang sama.
 
 ---
 
@@ -180,7 +181,18 @@ Aturan:
 
 ---
 
-## 10. Checklist
+## 10. GitHub Release (Catatan Rilis Lengkap)
+
+Saat merilis ke GitHub (tag/release), catatan rilis wajib lengkap dan bisa diaudit.
+
+- **Tag dari commit yang lolos gate**: rilis hanya dari `main`/commit hijau CI; tag versi mengikuti semver (`vX.Y.Z`) dan menunjuk artifact/commit yang sama.
+- **Changelog otomatis dari commit, lalu dilengkapi**: generate catatan rilis otomatis dari riwayat commit (mis. GitHub *Generate release notes* / `gh release create vX.Y.Z --generate-notes`), lalu pastikan hasilnya lengkap. Ini sebabnya commit wajib Conventional Commits dan per checkpoint (lihat [Engineering Judgment](./engineering-judgment.md) §3).
+- **Isi minimum catatan rilis**: ringkasan, perubahan (Added/Changed/Fixed/Deprecated/Removed/Security), breaking change + langkah migrasi/rollback, migrasi DB/env yang perlu dilakukan, cara verifikasi/smoke test, dan known issues bila ada.
+- **Env/secrets saat rilis**: pastikan semua key wajib di `config/env.manifest.json` sudah ada sebagai GitHub Actions Secrets/Variables untuk environment target sebelum deploy; jangan menaruh nilai rahasia di release notes/changelog.
+- **Bersihkan sampah sebelum rilis**: tidak ada file kode eksperimen/backup/temp/aset mati yang ikut rilis; dead code dihapus (riwayat tetap di Git).
+- **Artefak & bukti**: sertakan versi/`GIT_SHA`, link PR/commit penting, dan hasil gate (typecheck/test/build/migrasi) yang relevan.
+
+## 11. Checklist
 
 - [ ] Build reproducible dengan `--frozen-lockfile`, artifact immutable ber-digest.
 - [ ] Env tervalidasi saat boot; gagal cepat jika wajib hilang.
@@ -191,8 +203,10 @@ Aturan:
 - [ ] Fitur berisiko di balik feature flag server-side dengan default aman, pemilik, dan tanggal penghapusan.
 - [ ] Health/readiness endpoint ada; graceful shutdown + drain.
 - [ ] Rollback kode teruji; rencana rollback DB/restore jelas.
-- [ ] Secret di secret manager, least privilege, tidak masuk client bundle/log.
+- [ ] Secret di secret manager/GitHub Actions Secrets, least privilege, tidak masuk client bundle/log.
 - [ ] Smoke test + pemantauan pasca-deploy aktif.
 - [ ] Runbook insiden & rollback tersedia dan diketahui tim.
 - [ ] Endpoint/skema/env yang berubah punya pembaruan OpenAPI, contoh, manifest, dan changelog di PR yang sama.
 - [ ] Tidak ada dokumentasi yang menyebut route/flag/field yang sudah dihapus.
+- [ ] File kode sampah/eksperimen/backup mati sudah dihapus sebelum rilis.
+- [ ] Rilis GitHub punya catatan lengkap + changelog auto-generate dari commit (dan sudah diverifikasi/dilengkapi).
