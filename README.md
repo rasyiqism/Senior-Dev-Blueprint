@@ -2,7 +2,7 @@
 
 > **The Signature Developer Blueprint & Universal AI Agent Skill by Rasyiqi**
 
-[![npm](https://img.shields.io/npm/v/@rasyiqism/senior-dev-blueprint.svg)](https://www.npmjs.com/package/@rasyiqism/senior-dev-blueprint)
+[![npm](https://img.shields.io/npm/v/@rasyiqi/senior-dev-blueprint.svg)](https://www.npmjs.com/package/@rasyiqi/senior-dev-blueprint)
 [![Runtime](https://img.shields.io/badge/Runtime-Bun-f472b6.svg)](https://bun.sh)
 [![Frontend](https://img.shields.io/badge/Frontend-Vue%203%20%7C%20Tailwind%20v4-42b883.svg)](https://vuejs.org)
 [![Database](https://img.shields.io/badge/ORM-Drizzle-c084fc.svg)](https://orm.drizzle.team)
@@ -161,13 +161,13 @@ Detail lengkap masing-masing pilar tersimpan pada dokumen di folder [`references
 ### 1. Instal via npm (Paling Cepat)
 ```bash
 # Pasang ke workspace saat ini (.agents, .claude, .cursor, .gemini, .codex)
-npx @rasyiqism/senior-dev-blueprint
+npx @rasyiqi/senior-dev-blueprint
 
 # Pasang ke proyek tertentu
-npx @rasyiqism/senior-dev-blueprint install /path/ke/proyek
+npx @rasyiqi/senior-dev-blueprint install /path/ke/proyek
 
 # Pasang untuk semua agent di komputer ini
-npx @rasyiqism/senior-dev-blueprint install --global
+npx @rasyiqi/senior-dev-blueprint install --global
 ```
 *Installer menyalin seluruh isi skill (`SKILL.md`, `references/`, `assets/`, `scripts/`, `evals/`) ke folder skill tiap agent—bukan symlink ke `node_modules`—sehingga skill tetap terbaca walau dependency dihapus. Jalankan ulang perintah ini setiap kali package diperbarui.*
 

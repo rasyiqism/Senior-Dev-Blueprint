@@ -12,6 +12,11 @@ Release notes on GitHub should be generated from commits (`gh release create --g
 ### Added
 - (add unreleased items here)
 
+## [1.17.2] - 2026-12-11
+
+### Changed
+- Publish npm package under `@rasyiqi` organization scope (was `@rasyiqism`).
+
 ## [1.17.1] - 2026-12-11
 
 ### Fixed
@@ -40,7 +45,8 @@ Release notes on GitHub should be generated from commits (`gh release create --g
 ### Changed
 - Skill renamed/published as `senior-dev-blueprint`.
 
-[Unreleased]: https://github.com/rasyiqism/Senior-Dev-Blueprint/compare/v1.17.1...HEAD
+[Unreleased]: https://github.com/rasyiqism/Senior-Dev-Blueprint/compare/v1.17.2...HEAD
+[1.17.2]: https://github.com/rasyiqism/Senior-Dev-Blueprint/compare/v1.17.1...v1.17.2
 [1.17.1]: https://github.com/rasyiqism/Senior-Dev-Blueprint/compare/v1.16.0...v1.17.1
 [1.17.0]: https://github.com/rasyiqism/Senior-Dev-Blueprint/compare/v1.16.0...v1.17.0
 [1.16.0]: https://github.com/rasyiqism/Senior-Dev-Blueprint/releases/tag/v1.16.0
