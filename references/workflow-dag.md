@@ -10,7 +10,7 @@ Source: [`workflows/blueprint.icvs`](../workflows/blueprint.icvs) (12 nodes, 18 
 
 ### pillar_0_read
 
-**Rule:** Read target files, callers, sibling conventions, and project contracts (package.json, docs/ui-manifest.json, config/env.manifest.json, structure.config.json, docs/progress.md) using rg -n and line-range reads before writing code.
+**Rule:** Announce 'blueprint active: Mode <A|B|C|D|E> (<reason>).' on activation, then read target files, callers, sibling conventions, and project contracts (package.json, docs/ui-manifest.json, config/env.manifest.json, structure.config.json, docs/progress.md) using rg -n and line-range reads before writing code.
 
 **Severity:** must
 
@@ -96,18 +96,18 @@ digraph InstructCanvas {
   rankdir = TB;
   node [shape = box, style = rounded];
 
-  "checkpoint_commit" [label = "checkpoint_commit\n(In Git repos, create a small focused ...)", shape = box, fillcolor = "#4A90D9", style = "filled,rounded"];
+  "pillar_0_read" [label = "pillar_0_read\n(Announce 'blueprint active: Mode <A|B...)", shape = box, fillcolor = "#4A90D9", style = "filled,rounded"];
+  "mcp_live_docs" [label = "mcp_live_docs\n(Query live MCP tools (Context7, DB/Cl...)", shape = box, fillcolor = "#4A90D9", style = "filled,rounded"];
   "intent_to_spec" [label = "intent_to_spec\n(For vague or short vibecoder prompts,...)", shape = box, fillcolor = "#4A90D9", style = "filled,rounded"];
-  "pillar_0_read" [label = "pillar_0_read\n(Read target files, callers, sibling c...)", shape = box, fillcolor = "#4A90D9", style = "filled,rounded"];
-  "static_gates" [label = "static_gates\n(Run affected gates after the final ed...)", shape = box, fillcolor = "#4A90D9", style = "filled,rounded"];
   "mode_ui_audit" [label = "mode_ui_audit\n(Mode C (UI Polish / Audit): Read ui-u...)", shape = box, fillcolor = "#4A90D9", style = "filled,rounded"];
+  "parallel_execution" [label = "parallel_execution\n(For multi-file features, split non-ov...)", shape = box, fillcolor = "#4A90D9", style = "filled,rounded"];
+  "mode_add_feature" [label = "mode_add_feature\n(Mode B (Add Feature): Read engineerin...)", shape = box, fillcolor = "#4A90D9", style = "filled,rounded"];
+  "browser_vision_loop" [label = "browser_vision_loop\n(When UI changed and browser tools exi...)", shape = box, fillcolor = "#4A90D9", style = "filled,rounded"];
+  "mode_new_app" [label = "mode_new_app\n(Mode A (New App): Read zero-bug-lifec...)", shape = box, fillcolor = "#4A90D9", style = "filled,rounded"];
+  "checkpoint_commit" [label = "checkpoint_commit\n(In Git repos, create a small focused ...)", shape = box, fillcolor = "#4A90D9", style = "filled,rounded"];
+  "static_gates" [label = "static_gates\n(Run affected gates after the final ed...)", shape = box, fillcolor = "#4A90D9", style = "filled,rounded"];
   "vibecoder_handoff" [label = "vibecoder_handoff\n(End with a Vibecoder-Safe Handoff: (1...)", shape = box, fillcolor = "#4A90D9", style = "filled,rounded"];
   "mode_bugfix_security" [label = "mode_bugfix_security\n(Mode D (Bugfix / Security): Reproduce...)", shape = box, fillcolor = "#4A90D9", style = "filled,rounded"];
-  "mode_new_app" [label = "mode_new_app\n(Mode A (New App): Read zero-bug-lifec...)", shape = box, fillcolor = "#4A90D9", style = "filled,rounded"];
-  "mcp_live_docs" [label = "mcp_live_docs\n(Query live MCP tools (Context7, DB/Cl...)", shape = box, fillcolor = "#4A90D9", style = "filled,rounded"];
-  "mode_add_feature" [label = "mode_add_feature\n(Mode B (Add Feature): Read engineerin...)", shape = box, fillcolor = "#4A90D9", style = "filled,rounded"];
-  "parallel_execution" [label = "parallel_execution\n(For multi-file features, split non-ov...)", shape = box, fillcolor = "#4A90D9", style = "filled,rounded"];
-  "browser_vision_loop" [label = "browser_vision_loop\n(When UI changed and browser tools exi...)", shape = box, fillcolor = "#4A90D9", style = "filled,rounded"];
 
   "pillar_0_read" -> "intent_to_spec";
   "pillar_0_read" -> "mcp_live_docs";

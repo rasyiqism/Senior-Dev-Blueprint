@@ -5,7 +5,7 @@
 [node: pillar_0_read]
   type = rule
   severity = must
-  content = "Read target files, callers, sibling conventions, and project contracts (package.json, docs/ui-manifest.json, config/env.manifest.json, structure.config.json, docs/progress.md) using rg -n and line-range reads before writing code."
+  content = "Announce 'blueprint active: Mode <A|B|C|D|E> (<reason>).' on activation, then read target files, callers, sibling conventions, and project contracts (package.json, docs/ui-manifest.json, config/env.manifest.json, structure.config.json, docs/progress.md) using rg -n and line-range reads before writing code."
 
 [node: intent_to_spec]
   type = rule

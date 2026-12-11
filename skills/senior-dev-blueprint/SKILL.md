@@ -22,6 +22,8 @@ metadata:
 
 Battle-tested engineering standards, anti-slop UI/UX, zero-trust security, and agentic workflows for modern web apps and SaaS. Treat these principles as the **default engineering law**, adapting idiomatically to any existing stack.
 
+> **Activation & Anti-Skip Lock:** On first activation in a session, resolve the Task Mode below and state **`blueprint active: Mode <A|B|C|D|E> (<reason>).`** before editing or planning. Another workflow, brainstorm, or time pressure never replaces the `SDB-*` Hard Gates below—**naming a gate is not the same as running it.**
+
 ---
 
 ## 1. Execution DAG & Task-Mode Router
@@ -87,31 +89,29 @@ flowchart LR
 
 ---
 
-## 3. Core Engineering Laws (Pillars 0–IV)
+## 3. Core Engineering Laws (`SDB-01`–`SDB-12` Hard Gates)
+
+Cite violated `SDB-*` IDs during self-review and audits. Every gate is mandatory unless explicitly out of scope for the Task Mode:
 
 ### Pillar 0: Senior Operating Model
-- **Context-Saving Read Before Write:** Read `docs/ui-manifest.json`, `config/env.manifest.json`, `structure.config.json`, `docs/progress.md`, and `package.json` first. Locate symbols with `rg -n` and read targeted line ranges—never dump whole files unnecessarily. Follow existing house patterns.
-- **Intent-to-Spec (Vibecoder Prompts):** For short/ambiguous prompts, write a **1-screen Mini-Spec** (actors, 3–5 flows, stack/style, assumptions) and ask **at most 2–3 questions** only for irreversible *one-way-door* decisions before coding.
-- **Smallest Correct Diff & Checkpoint Commits:** No drive-by renames, reformats, or unrequested refactors. Commit each verified stage immediately with Conventional Commits (`feat:`, `fix:`, `refactor:`, `docs:`, `chore:`).
-- **Methodical Debugging & Honest Verification:** Reproduce → narrow → 1-line hypothesis → fix root cause → lock with regression test. Never hide bugs with empty `catch {}` or `@ts-ignore`. Report only commands actually run after the last edit.
-- **Vibecoder-Safe Handoff:** Close every milestone with: (1) plain-language summary of what changed, (2) 30-second test steps + seed login, (3) missing `.env` keys from `env:check`, (4) checkpoint commit SHA.
+- **`SDB-01` Context-Saving Read Before Write:** Read `docs/ui-manifest.json`, `config/env.manifest.json`, `structure.config.json`, `docs/progress.md`, and `package.json` first. Locate symbols with `rg -n` and read targeted line ranges—never dump whole files unnecessarily. Follow existing house patterns.
+- **`SDB-02` Intent-to-Spec (Vibecoder Prompts):** For short/ambiguous prompts, write a **1-screen Mini-Spec** (actors, 3–5 flows, stack/style, assumptions) and ask **at most 2–3 questions** only for irreversible *one-way-door* decisions before coding.
+- **`SDB-03` Smallest Diff, Honest Verification & Checkpoint Commits:** No drive-by renames, reformats, or unrequested refactors. Reproduce → narrow → 1-line hypothesis → fix root cause → lock with regression test. Never hide bugs with empty `catch {}` or `@ts-ignore`. Report only commands actually run after the last edit, and commit each verified stage with Conventional Commits (`feat:`, `fix:`, `refactor:`, `docs:`, `chore:`).
+- **`SDB-04` Vibecoder-Safe Handoff:** Close every milestone with: (1) plain-language summary of what changed, (2) 30-second test steps + seed login, (3) missing `.env` keys from `env:check`, (4) checkpoint commit SHA.
 
 ### Pillar I: Stack-Adaptable Architecture & Hygiene
-- **Existing Repo vs Greenfield:** On existing repos, use the repo's runtime/framework/ORM idiomatically; never force-migrate working stacks. On greenfield, pick lightest-to-heaviest by constraints (`Static Astro` → `Astro + Vue islands` → `Vue 3 SPA` → `Nuxt 3 SSR`; `Bun + Elysia/Hono + Drizzle ORM + Tailwind v4`; `Rust` only for CPU hot paths; `Tauri v2` desktop; `Kotlin + Compose` Android).
-- **No DB Foreign Keys:** Use plain typed columns + explicit indexes; enforce referential integrity in `db.transaction` with `FOR UPDATE` / atomic `UPDATE ... RETURNING` / `pg_advisory_xact_lock`.
-- **Single-Source Contracts:** Demo data lives only in `src/server/db/seed*.ts` (never inline in UI/routes). All env vars derive from `config/env.manifest.json`. Strict modularity (<250–300 lines/file), direct imports (no `index.ts` barrels), zero circular deps, and ruthless dead-code deletion.
-- **Time, Money & Cost:** UTC `timestamptz` (explicit `+07:00` for Indonesian gateways), minor-unit integers for money, upload/export caps, and batch/cached paid API calls.
+- **`SDB-05` Stack & No-FK Integrity:** On existing repos, use the repo's runtime/framework/ORM idiomatically; never force-migrate working stacks. On greenfield, pick lightest-to-heaviest (`Static Astro` → `Astro + Vue islands` → `Vue 3 SPA` → `Nuxt 3 SSR`; `Bun + Elysia/Hono + Drizzle ORM + Tailwind v4`; `Rust` only for CPU hot paths; `Tauri v2` desktop; `Kotlin + Compose` Android). No DB foreign keys—enforce referential integrity in `db.transaction` with `FOR UPDATE` / atomic `UPDATE ... RETURNING` / `pg_advisory_xact_lock`.
+- **`SDB-06` Single-Source Contracts & Modularity:** Demo data lives only in `src/server/db/seed*.ts` (never inline in UI/routes). All env vars derive from `config/env.manifest.json`. Strict modularity (<250–300 lines/file), direct imports (no `index.ts` barrels), zero circular deps, and ruthless dead-code deletion. UTC `timestamptz` (`+07:00` for Indonesian gateways) and minor-unit integers for money.
 
 ### Pillar II: Anti-Slop UI/UX & Mobile-First Taste
-- **UI Memory & Dual Mode:** Read `docs/ui-manifest.json` before touching UI and update it in the same commit (`bun run ui:check`). Declare a 1-line **Design Read** + **3 Dials** (`ENERGY / RHYTHM / MOTION`, 1–3). For existing UI reviews, use **After Mode** (`docs/ui-audit-NNN-YYYY-MM-DD.md`).
-- **Open Layout Law:** Default is no box (whitespace → `1px` hairline → full-bleed band → well → card). `390px` mobile first: full-edge (`px-0`), thumb-zone actions, horizontal KPI rail, modal → [`BottomSheet.vue`](./assets/BottomSheet.vue), `≥44×44px` tap targets. Desktop public max `1240px`; app shell `w-full`.
-- **Forbidden Slop:** No purple/blue/pink neon gradients, no bare emojis (use [`<AppIcon>`](./assets/AppIcon.vue)), no card-in-card inception, no em dashes (`—`) or AI buzzwords (`Seamless`, `Revolutionary`, `Get Started`), no hardcoded display strings (use `$t(...)`), and no patronizing confirmation modals on reversible actions (use [`AppToast.vue`](./assets/AppToast.vue) + Undo).
-- **Native Web First:** Prefer `<dialog>`, `popover`, container queries, and View Transitions; finish UI tasks with the **4-Block Delivery Gate** and real-browser verification at `390×844` and `1440×900`.
+- **`SDB-07` UI Memory & Dual Mode:** Read `docs/ui-manifest.json` before touching UI and update it in the same commit (`bun run ui:check`). Declare a 1-line **Design Read** + **3 Dials** (`ENERGY / RHYTHM / MOTION`, 1–3). For existing UI reviews, use **After Mode** (`docs/ui-audit-NNN-YYYY-MM-DD.md`).
+- **`SDB-08` Open Layout & Mobile-First:** Default is no box (whitespace → `1px` hairline → full-bleed band → well → card). `390px` mobile first: full-edge (`px-0`), thumb-zone actions, horizontal KPI rail, modal → [`BottomSheet.vue`](./assets/BottomSheet.vue), `≥44×44px` tap targets. Desktop public max `1240px`; app shell `w-full`.
+- **`SDB-09` Anti-Slop Ban & Native Web First:** No purple/blue/pink neon gradients, no bare emojis (use [`<AppIcon>`](./assets/AppIcon.vue)), no card-in-card inception, no em dashes (`—`) or AI buzzwords (`Seamless`, `Revolutionary`, `Get Started`), no hardcoded display strings (use `$t(...)`), and no confirmation modals on reversible actions (use [`AppToast.vue`](./assets/AppToast.vue) + Undo). Prefer `<dialog>`, `popover`, container queries, and View Transitions.
+- **`SDB-10` Closed-Loop Browser Gate:** Finish UI tasks with the **4-Block Delivery Gate** and verify in a real browser at **`390×844`** and **`1440×900`** (0 console errors, 0 failed network calls, no horizontal overflow).
 
 ### Pillar III & IV: Zero-Trust Security & Performance
-- **Auth & Tenant Isolation:** Server-derived opaque sessions (`__Host-` cookie, argon2id), default-deny RBAC, `tenantId` from session membership (never client body), CSRF/Origin checks, OAuth PKCE.
-- **Guardrails:** [`safeOutboundFetch`](./assets/safeOutboundUrl.ts) (anti-SSRF redirect-safe), `resolveClientIp` (anti-spoof), [`verifyWebhookHmac.ts`](./assets/verifyWebhookHmac.ts) (raw body + timing-safe compare + settled currency/amount), [`apiClient.ts`](./assets/apiClient.ts) (GET/HEAD/OPTIONS retries + refresh mutex), [`sanitize.ts`](./assets/sanitize.ts), [`inMemoryCache.ts`](./assets/inMemoryCache.ts) (SingleFlight SWR), and modular i18n ([`split-locales.ts`](./assets/split-locales.ts), [`i18n-add.ts`](./assets/i18n-add.ts)).
-- **Targets:** LCP < 1.2s, INP < 100ms, CLS = 0.00, Lighthouse ≥ 98–100, structured JSON logs + `requestId`, `/healthz` vs `/readyz`, and cleanup in `onBeforeUnmount()`.
+- **`SDB-11` Auth, Tenant & Security Guardrails:** Server-derived opaque sessions (`__Host-` cookie, argon2id), default-deny RBAC, `tenantId` from session membership (never client body), CSRF/Origin checks, OAuth PKCE. Use [`safeOutboundFetch`](./assets/safeOutboundUrl.ts), `resolveClientIp`, [`verifyWebhookHmac.ts`](./assets/verifyWebhookHmac.ts), [`apiClient.ts`](./assets/apiClient.ts), [`sanitize.ts`](./assets/sanitize.ts), [`inMemoryCache.ts`](./assets/inMemoryCache.ts), and modular i18n ([`split-locales.ts`](./assets/split-locales.ts), [`i18n-add.ts`](./assets/i18n-add.ts)).
+- **`SDB-12` Performance & Observability Targets:** LCP < 1.2s, INP < 100ms, CLS = 0.00, Lighthouse ≥ 98–100, structured JSON logs + `requestId`, `/healthz` vs `/readyz`, and listener/timer cleanup in `onBeforeUnmount()`.
 
 ---
 

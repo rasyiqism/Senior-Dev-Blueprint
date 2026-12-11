@@ -476,6 +476,7 @@
       "expected_behavior": {
         "should_trigger": true,
         "vibecoder_checks": [
+          "Announces 'blueprint active: Mode A (...)' before planning or editing",
           "Applies references/engineering-judgment.md Intent-to-Spec Translator (1-screen Mini-Spec: actors, 3-5 flows, stack/style choice, assumptions)",
           "Asks at most 2-3 questions only for irreversible one-way-door decisions",
           "Applies references/open-layout-mobile-first.md (390px full-edge mobile) and references/seed-first-law.md (deterministic seed script, no inline mock arrays)",
