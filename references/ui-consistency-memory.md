@@ -1,28 +1,28 @@
 # UI Consistency & Memory Law
 
-Masalahnya bukan selera, tapi **memori**. Agen AI memulai sesi tanpa ingat apa yang sudah dibangun, lalu membuat `ButtonPrimary`, `PrimaryButton`, dan `Btn` sekaligus; radius 8px di satu halaman dan 16px di halaman lain; spacing `gap-3` lalu `gap-[13px]`.
+The problem is not taste, it is **memory**. An AI agent starts a session without remembering what has already been built, then creates `ButtonPrimary`, `PrimaryButton`, and `Btn` all at once; 8px radius on one page and 16px on another; `gap-3` then `gap-[13px]`.
 
-Solusinya satu: **manifest UI adalah memori proyek.** Sebelum membangun UI, baca. Sesudah membangun, tulis. Tanpa itu, konsistensi hanya harapan.
+There is one solution: **the UI manifest is the project's memory.** Before building UI, read it. After building, write to it. Without that, consistency is just hope.
 
-Dokumen ini mengikat semua gaya, termasuk `SIG-01`. Ia melengkapi [Open Layout Law](./open-layout-mobile-first.md), [Design System](./design-system.md), dan [Style Library](./style-library.md).
-
----
-
-## 1. Hukum Inti
-
-1. **Baca manifest sebelum menyentuh UI.** Jika komponen sudah ada, pakai atau kembangkan—jangan buat yang baru.
-2. **Tulis manifest di commit yang sama** dengan komponen/halaman baru. Manifest basi = memori bohong.
-3. **Token dulu, komponen kedua, halaman terakhir.** Jangan hardcode warna/radius/spacing; jangan membuat komponen baru hanya karena butuh satu variasi.
-4. **Varian, bukan klon.** `AppButton variant="danger"` lebih baik daripada `DangerButton`, `RedButton`, `ButtonDelete`.
-5. **Satu pekerjaan, satu komponen.** Nama harus menjelaskan peran, bukan warna atau ukuran.
-6. **State wajib lengkap.** Setiap komponen interaktif mendefinisikan default, hover, focus-visible, active, disabled, loading (bila async), dan error (bila input).
-7. **Konsistensi bisa diperiksa.** Sebelum selesai, jalankan checklist §8 dan `bun run ui:check`.
+This document binds all styles, including `SIG-01`. It complements [Open Layout Law](./open-layout-mobile-first.md), [Design System](./design-system.md), and [Style Library](./style-library.md).
 
 ---
 
-## 2. Lokasi & Bentuk Manifest
+## 1. Core Laws
 
-Lokasi standar: **`docs/ui-manifest.json`** (dibuat otomatis oleh `init-project.sh`). Satu file, di-commit, dibaca manusia dan agen.
+1. **Read the manifest before touching UI.** If a component already exists, use or extend it—do not create a new one.
+2. **Write the manifest in the same commit** as the new component/page. A stale manifest is a lying memory.
+3. **Tokens first, components second, pages last.** Do not hardcode color/radius/spacing; do not create a new component just because you need one variation.
+4. **Variants, not clones.** `AppButton variant="danger"` is better than `DangerButton`, `RedButton`, `ButtonDelete`.
+5. **One job, one component.** The name must explain the role, not the color or size.
+6. **States must be complete.** Every interactive component defines default, hover, focus-visible, active, disabled, loading (when async), and error (when input).
+7. **Consistency can be checked.** Before finishing, run the §8 checklist and `bun run ui:check`.
+
+---
+
+## 2. Manifest Location & Shape
+
+Standard location: **`docs/ui-manifest.json`** (generated automatically by `init-project.sh`). One file, committed, read by humans and agents.
 
 ```json
 {
@@ -53,209 +53,209 @@ Lokasi standar: **`docs/ui-manifest.json`** (dibuat otomatis oleh `init-project.
 }
 ```
 
-Field wajib:
+Required fields:
 
-| Field | Isi |
+| Field | Content |
 | :--- | :--- |
-| `version` | Versi skema manifest. |
-| `updatedAt` | Tanggal update terakhir (`YYYY-MM-DD`). |
-| `design` | Style aktif, file token, radius ceiling, container. |
+| `version` | Manifest schema version. |
+| `updatedAt` | Last update date (`YYYY-MM-DD`). |
+| `design` | Active style, token file, radius ceiling, container. |
 | `components[]` | `name`, `file`, `kind`, `status`, `variants`, `states`. |
-| `patterns[]` | Pola layout berulang (hairline list, KPI rail, dark CTA). |
+| `patterns[]` | Repeated layout patterns (hairline list, KPI rail, dark CTA). |
 | `pages[]` | `route`, `file`, `style`, `sections`. |
-| `decisions[]` | Keputusan UI penting + alasan. |
-| `deprecated[]` | Komponen yang diganti, dengan penggantinya. |
+| `decisions[]` | Important UI decisions + rationale. |
+| `deprecated[]` | Replaced components, with their replacement. |
 
-Status komponen: `draft` → `stable` → `deprecated`.
+Component status: `draft` → `stable` → `deprecated`.
 
 ---
 
-## 3. Alur Kerja Must (Session Protocol)
+## 3. Required Workflow (Session Protocol)
 
-### Sebelum menulis UI
+### Before writing UI
 
-1. Baca `docs/ui-manifest.json`.
-2. Baca style aktif (`design.style`) dan token (`design.tokensFile`).
-3. Cari komponen yang cocok: nama, peran, varian, state.
-4. Jika ada → **pakai atau tambah varian**.
-5. Jika tidak ada → cek apakah bisa disusun dari primitif yang ada.
-6. Baru buat komponen baru, lalu **daftarkan**.
+1. Read `docs/ui-manifest.json`.
+2. Read the active style (`design.style`) and tokens (`design.tokensFile`).
+3. Find a matching component: name, role, variant, state.
+4. If one exists → **use it or add a variant**.
+5. If none exists → check whether it can be composed from existing primitives.
+6. Only then create a new component, and **register it**.
 
-### Sesudah menulis UI
+### After writing UI
 
-1. Tambahkan/perbarui entri komponen: file, props, varian, state.
-2. Tambahkan halaman baru ke `pages` dengan section-nya.
-3. Catat keputusan penting di `decisions` (mis. "KPI memakai hairline rail, bukan kartu").
-4. Tandai komponen lama `deprecated` + penggantinya; jangan hapus diam-diam.
+1. Add/update the component entry: file, props, variants, states.
+2. Add new pages to `pages` with their sections.
+3. Record important decisions in `decisions` (e.g. "KPIs use a hairline rail, not cards").
+4. Mark old components `deprecated` + their replacement; never delete silently.
 5. Update `updatedAt`.
-6. Jalankan `bun run ui:check`.
+6. Run `bun run ui:check`.
 
-**Definition of Done UI:** komponen/halaman baru tanpa entri manifest dianggap belum selesai.
+**UI Definition of Done:** a new component/page without a manifest entry is considered unfinished.
 
 ---
 
 ## 4. Reuse Before Create
 
-Urutan keputusan:
+Decision order:
 
 ```text
-Butuh UI baru?
-├─ Ada komponen persis?              → pakai
-├─ Ada komponen dengan peran sama?   → tambah varian/prop
-├─ Bisa disusun dari primitif?       → susun, jangan buat primitif baru
-├─ Hanya beda warna/ukuran?          → varian, bukan komponen baru
-└─ Benar-benar peran baru?           → buat + daftarkan + jelaskan di decisions
+Need new UI?
+├─ Exact component exists?          → use it
+├─ Component with the same role?    → add variant/prop
+├─ Can be composed from primitives? → compose, do not create new primitives
+├─ Only differs by color/size?      → variant, not a new component
+└─ Truly a new role?                → create + register + explain in decisions
 ```
 
-Contoh:
-- Butuh tombol hapus → `AppButton variant="danger"`, bukan `DeleteButton`.
-- Butuh kartu produk dan kartu artikel → satu `AppCard` dengan slot + `variant`, bukan dua komponen duplikat.
-- Butuh badge status → `AppBadge tone="success|warning|danger|info"`.
+Examples:
+- Need a delete button → `AppButton variant="danger"`, not `DeleteButton`.
+- Need a product card and an article card → one `AppCard` with slots + `variant`, not two duplicate components.
+- Need a status badge → `AppBadge tone="success|warning|danger|info"`.
 
 ---
 
-## 5. Token, Bukan Angka Acak
+## 5. Tokens, Not Random Numbers
 
-Do not di komponen/halaman:
+Do not in components/pages:
 
 ```html
 <!-- ❌ -->
 <div class="rounded-[13px] p-[18px] text-[#d97706]">
 ```
 
-Wajib:
+Required:
 
 ```html
 <!-- ✅ -->
 <div class="rounded-lg p-4 text-brand">
 ```
 
-Aturan:
-- Warna hanya dari token semantik (`bg-surface`, `text-secondary`, `border-subtle`, `text-brand`).
-- Radius hanya dari skala style (`rounded-sm|md|lg|xl`); jangan mengarang `rounded-[13px]`.
-- Spacing hanya kelipatan 4/8px; jangan `p-[18px]`, `gap-[13px]`.
-- Shadow hanya dari skala (`shadow-xs|sm|md|lg`).
-- Motion hanya dari skala durasi/easing style.
-- Pengecualian (mis. tinggi header 60px) harus menjadi token, bukan angka liar yang diulang.
+Rules:
+- Colors only from semantic tokens (`bg-surface`, `text-secondary`, `border-subtle`, `text-brand`).
+- Radius only from the style scale (`rounded-sm|md|lg|xl`); do not invent `rounded-[13px]`.
+- Spacing only in multiples of 4/8px; no `p-[18px]`, `gap-[13px]`.
+- Shadow only from the scale (`shadow-xs|sm|md|lg`).
+- Motion only from the style duration/easing scale.
+- Exceptions (e.g. a 60px header height) must become a token, not a wild number repeated everywhere.
 
 ---
 
-## 6. Konvensi Nama
+## 6. Naming Conventions
 
-| Jenis | Pola | Contoh |
+| Type | Pattern | Example |
 | :--- | :--- | :--- |
-| Primitif | `App<Role>` | `AppButton`, `AppInput`, `AppBadge` |
+| Primitive | `App<Role>` | `AppButton`, `AppInput`, `AppBadge` |
 | Domain | `<Domain><Role>` | `OrderSummaryCard`, `ProductGallery` |
 | Layout | `<Area><Role>` | `DashboardHeader`, `CheckoutSidebar` |
-| Halaman | `<Domain><Page>View` | `OrderListView`, `ProductDetailView` |
+| Page | `<Domain><Page>View` | `OrderListView`, `ProductDetailView` |
 | Composable | `use<Thing>` | `useOrderCheckout` |
-| Pola | kebab-case deskriptif | `hairline-list`, `kpi-rail` |
+| Pattern | descriptive kebab-case | `hairline-list`, `kpi-rail` |
 
-Dilarang: nama berdasarkan warna (`RedButton`), angka (`Card2`), atau versi (`ButtonNew`). Gunakan `deprecated` untuk mengganti, bukan menumpuk nama.
+Forbidden: names based on color (`RedButton`), number (`Card2`), or version (`ButtonNew`). Use `deprecated` to replace, not to stack names.
 
 ---
 
 ## 7. State Matrix
 
-Setiap komponen interaktif wajib punya state yang eksplisit:
+Every interactive component must have explicit states:
 
-| State | Must untuk |
+| State | Required for |
 | :--- | :--- |
-| default | semua |
-| hover | pointer device |
-| focus-visible | semua yang bisa difokus |
-| active/pressed | tombol, sel, tab |
-| disabled | aksi yang bisa tidak tersedia |
-| loading | aksi async (tombol submit, muat data) |
-| error | input, form, panel data |
-| empty | list, tabel, pencarian |
-| selected/current | nav, tab, filter, opsi |
+| default | all |
+| hover | pointer devices |
+| focus-visible | everything focusable |
+| active/pressed | buttons, cells, tabs |
+| disabled | actions that may be unavailable |
+| loading | async actions (submit button, data load) |
+| error | inputs, forms, data panels |
+| empty | lists, tables, search |
+| selected/current | nav, tabs, filters, options |
 
-Komponen tanpa state = komponen setengah jadi. Jangan hanya mengandalkan warna; sertakan teks/ikon.
+A component without states is a half-finished component. Do not rely on color alone; include text/icons.
 
 ---
 
-## 8. Audit Konsistensi
+## 8. Consistency Audit
 
-Jalankan sebelum menyatakan selesai:
+Run before declaring done:
 
 ```bash
-bun run ui:check                 # validasi manifest + file
-bun run ui:check --json          # ringkasan untuk agen
+bun run ui:check                 # validate manifest + files
+bun run ui:check --json          # summary for agents
 ```
 
-Audit manual:
+Manual audit:
 
-- [ ] Komponen baru sudah ada di manifest, atau memakai yang sudah ada.
-- [ ] Tidak ada dua komponen dengan peran sama.
-- [ ] Tidak ada hex/arbitrary value di `class`.
-- [ ] Radius, spacing, shadow, motion mengikuti skala style.
-- [ ] State matrix lengkap; focus-visible terlihat; disabled jelas.
-- [ ] Halaman baru tercatat dengan section-nya.
-- [ ] Komponen lama yang diganti ditandai `deprecated`.
-- [ ] `updatedAt` diperbarui.
+- [ ] New components are in the manifest, or existing ones are reused.
+- [ ] No two components share the same role.
+- [ ] No hex/arbitrary values in `class`.
+- [ ] Radius, spacing, shadow, motion follow the style scale.
+- [ ] State matrix is complete; focus-visible is visible; disabled is clear.
+- [ ] New pages are recorded with their sections.
+- [ ] Replaced old components are marked `deprecated`.
+- [ ] `updatedAt` is updated.
 
-Heuristik cepat (opsional, di luar `ui:check`):
+Quick heuristics (optional, outside `ui:check`):
 
 ```bash
-# hex di atribut class
+# hex in class attributes
 rg -n 'class="[^"]*#[0-9a-fA-F]{3,8}' src/client
-# arbitrary radius/spacing/teks
+# arbitrary radius/spacing/text
 rg -n 'class="[^"]*(rounded|p|m|gap|text)-\[' src/client
 ```
 
 ---
 
-## 9. Menangani UI Lama yang Tidak Konsisten
+## 9. Handling Inconsistent Legacy UI
 
-Jangan big-bang rewrite. Lakukan bertahap:
+Do not do a big-bang rewrite. Work incrementally:
 
-1. **Inventaris**: masukkan komponen lama ke manifest dengan status `draft` dan catat penyimpangannya.
-2. **Pilih sumber kebenaran**: tentukan komponen kanonik per peran.
-3. **Alihkan pemakaian** ke komponen kanonik; tandai yang lama `deprecated` + pengganti.
-4. **Perbaiki token** di halaman yang disentuh; jangan menambah penyimpangan baru.
-5. **Hapus** hanya setelah tidak ada pemakaian dan tercatat di `deprecated`.
+1. **Inventory**: add legacy components to the manifest with `draft` status and record their deviations.
+2. **Pick a source of truth**: determine the canonical component per role.
+3. **Redirect usage** to the canonical component; mark the old one `deprecated` + replacement.
+4. **Fix tokens** on touched pages; do not add new deviations.
+5. **Delete** only after there is no usage and it is recorded in `deprecated`.
 
-Aturan: setiap PR yang menyentuh UI wajib mengurangi atau mempertahankan jumlah penyimpangan—tidak menambah.
-
----
-
-## 10. Konflik Antar Aturan
-
-Urutan prioritas saat aturan bertabrakan:
-
-1. **Aksesibilitas & keamanan** (kontras, target 44px, tidak ada hover-only).
-2. **Hukum layout** ([Open Layout](./open-layout-mobile-first.md): anti-box, full-edge mobile).
-3. **Manifest & token** (komponen/token yang sudah ada).
-4. **Style aktif** (SIG-01 atau gaya lain).
-5. **Preferensi halaman** (permintaan spesifik satu halaman).
-
-Jika halaman butuh penyimpangan, catat di `decisions` dan jelaskan alasannya. Penyimpangan tanpa catatan = drift.
+Rule: every PR that touches UI must reduce or maintain the number of deviations—never add to them.
 
 ---
 
-## 11. Anti-Pattern
+## 10. Conflicts Between Rules
 
-- Membuat komponen baru tanpa mengecek manifest.
-- Menyalin markup tombol/kartu ke halaman alih-alih memakai komponen.
-- Dua nama untuk satu peran (`PrimaryButton` + `ButtonPrimary`).
-- Warna/radius/spacing hardcode agar "kelihatan pas".
-- Menambah `!important` untuk menimpa style, bukan memperbaiki varian.
-- Menghapus komponen tanpa menandai `deprecated`.
-- Manifest diperbarui "nanti" (tidak pernah).
-- Halaman baru tanpa entri `pages`.
-- Menganggap UI selesai hanya karena terlihat benar di satu state.
+Priority order when rules collide:
+
+1. **Accessibility & security** (contrast, 44px targets, no hover-only).
+2. **Layout law** ([Open Layout](./open-layout-mobile-first.md): anti-box, full-edge mobile).
+3. **Manifest & tokens** (existing components/tokens).
+4. **Active style** (SIG-01 or another style).
+5. **Page preference** (a page-specific request).
+
+If a page needs a deviation, record it in `decisions` and explain why. A deviation without a record is drift.
+
+---
+
+## 11. Anti-Patterns
+
+- Creating a new component without checking the manifest.
+- Copying button/card markup into a page instead of using the component.
+- Two names for one role (`PrimaryButton` + `ButtonPrimary`).
+- Hardcoding color/radius/spacing to "make it look right".
+- Adding `!important` to override styles instead of fixing the variant.
+- Deleting a component without marking it `deprecated`.
+- Updating the manifest "later" (never).
+- New pages without a `pages` entry.
+- Treating UI as done just because it looks right in one state.
 
 ---
 
 ## 12. Checklist
 
-- [ ] `docs/ui-manifest.json` dibaca sebelum membangun UI.
-- [ ] Komponen yang sudah ada dipakai/dikembangkan, bukan diduplikasi.
-- [ ] Komponen baru punya entri manifest (file, props, varian, state).
-- [ ] Halaman baru tercatat di `pages` dengan section.
-- [ ] Tidak ada hex/arbitrary value di `class`.
-- [ ] State matrix lengkap dan terlihat.
-- [ ] Komponen lama yang diganti ditandai `deprecated`.
-- [ ] `updatedAt` diperbarui; `bun run ui:check` lulus.
-- [ ] Keputusan penyimpangan dicatat di `decisions`.
+- [ ] `docs/ui-manifest.json` is read before building UI.
+- [ ] Existing components are used/extended, not duplicated.
+- [ ] New components have a manifest entry (file, props, variants, states).
+- [ ] New pages are recorded in `pages` with sections.
+- [ ] No hex/arbitrary values in `class`.
+- [ ] State matrix is complete and visible.
+- [ ] Replaced old components are marked `deprecated`.
+- [ ] `updatedAt` is updated; `bun run ui:check` passes.
+- [ ] Deviation decisions are recorded in `decisions`.

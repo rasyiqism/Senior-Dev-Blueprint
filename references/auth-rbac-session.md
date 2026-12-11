@@ -1,12 +1,12 @@
 # Rasyiqi Auth, RBAC & Session Specification
 
-Identitas adalah fondasi keamanan. Hukum pertama: **identitas dan tenant selalu berasal dari sesi server, tidak pernah dari body, query, atau header yang dikirim klien.** Dokumen ini melengkapi [Security & Compliance](./security-compliance.md) (anti-IDOR, token isolation) dan [Architecture Patterns](./architecture-patterns.md) (transaksi & konkurensi).
+Identity is the foundation of security. First law: **identity and tenant always come from the server session, never from the body, query, or headers sent by the client.** This document complements [Security & Compliance](./security-compliance.md) (anti-IDOR, token isolation) and [Architecture Patterns](./architecture-patterns.md) (transactions & concurrency).
 
 ---
 
-## 1. Model Identitas
+## 1. Identity Model
 
-Pisahkan **identitas global** dari **keanggotaan tenant**. Satu email bisa menjadi staff di toko A dan owner di toko B.
+Separate **global identity** from **tenant membership**. One email can be staff at store A and owner at store B.
 
 ```text
 users          id, email (citext), passwordHash, emailVerifiedAt, createdAt
@@ -17,31 +17,31 @@ api_tokens     id, userId, tenantId, name, tokenHash, scopes, expiresAt, lastUse
 audit_events   id, tenantId, actorUserId, action, targetType, targetId, ipHash, meta, createdAt
 ```
 
-Aturan:
-- `memberships` adalah satu-satunya sumber `tenantId` + `role` aktif.
-- `activeTenantId` di sesi harus divalidasi ulang terhadap `memberships` setiap request (keanggotaan bisa dicabut).
-- Jangan menyimpan role di cookie/JWT yang tidak bisa dicabut; role yang berubah harus langsung berlaku.
+Rules:
+- `memberships` is the only source of the active `tenantId` + `role`.
+- `activeTenantId` on the session must be revalidated against `memberships` on every request (membership can be revoked).
+- Never store role in a cookie/JWT that cannot be revoked; a changed role must take effect immediately.
 
 ---
 
-## 2. Sesi: Opaque Token, Bukan JWT untuk Sesi Login
+## 2. Sessions: Opaque Token, Not JWT for Login Sessions
 
-Untuk sesi browser, gunakan **opaque random token** yang di-hash di database. JWT bagus untuk service-to-service, buruk untuk logout instan dan pencabutan.
+For browser sessions, use an **opaque random token** hashed in the database. JWT is good for service-to-service, bad for instant logout and revocation.
 
 ```ts
-// issue: 32 byte acak, simpan HANYA hash-nya
+// issue: 32 random bytes, store ONLY the hash
 const raw = Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString('base64url')
 const tokenHash = new Bun.CryptoHasher('sha256').update(raw).digest('hex')
 await db.insert(sessions).values({
   userId, activeTenantId, tokenHash,
-  expiresAt: new Date(Date.now() + 30 * 864e5),      // absolut 30 hari
-  idleExpiresAt: new Date(Date.now() + 7 * 864e5),   // idle 7 hari
+  expiresAt: new Date(Date.now() + 30 * 864e5),      // absolute 30 days
+  idleExpiresAt: new Date(Date.now() + 7 * 864e5),   // idle 7 days
 })
-// set cookie: __Host-sid (lihat §3)
+// set cookie: __Host-sid (see §3)
 ```
 
 ```ts
-// verify: hash -> lookup -> cek 3 hal
+// verify: hash -> lookup -> check 3 things
 const tokenHash = new Bun.CryptoHasher('sha256').update(raw).digest('hex')
 const [s] = await db.select().from(sessions).where(
   and(eq(sessions.tokenHash, tokenHash), isNull(sessions.revokedAt))
@@ -49,15 +49,15 @@ const [s] = await db.select().from(sessions).where(
 if (!s || s.expiresAt < now() || s.idleExpiresAt < now()) return null
 ```
 
-Aturan sesi:
-- **Rotasi** token saat login, saat role/tenant berubah, dan setelah step-up auth. Hapus sesi lama.
-- **Idle expiry** diperpanjang maksimal sekali per beberapa menit (hindari write tiap request).
-- **Revoke semua sesi** saat ganti password, email berubah, atau akun dinonaktifkan.
-- Batasi jumlah sesi aktif per user (mis. 10) dan sediakan "keluar dari semua perangkat".
+Session rules:
+- **Rotate** the token on login, on role/tenant change, and after step-up auth. Delete the old session.
+- **Idle expiry** is extended at most once every few minutes (avoid a write on every request).
+- **Revoke all sessions** on password change, email change, or account deactivation.
+- Cap the number of active sessions per user (e.g. 10) and provide "sign out of all devices".
 
 ---
 
-## 3. Cookie Browser
+## 3. Browser Cookies
 
 ```ts
 setCookie(headers, '__Host-sid', raw, {
@@ -69,10 +69,10 @@ setCookie(headers, '__Host-sid', raw, {
 })
 ```
 
-- Prefix `__Host-` mewajibkan `Secure`, `Path=/`, dan tanpa `Domain` — mencegah cookie tossing dari subdomain.
-- `SameSite=Lax` cukup untuk alur navigasi biasa; jangan `None` kecuali benar-benar cross-site.
-- **Jangan pernah** menyimpan token sesi di `localStorage`/`sessionStorage`. XSS akan mencurinya.
-- `HttpOnly` berarti JavaScript tidak bisa membaca token; semua fetch memakai `credentials: 'include'`.
+- The `__Host-` prefix requires `Secure`, `Path=/`, and no `Domain` — prevents cookie tossing from subdomains.
+- `SameSite=Lax` is enough for normal navigation flows; do not use `None` unless truly cross-site.
+- **Never** store session tokens in `localStorage`/`sessionStorage`. XSS will steal them.
+- `HttpOnly` means JavaScript cannot read the token; all fetches use `credentials: 'include'`.
 
 ---
 
@@ -80,21 +80,21 @@ setCookie(headers, '__Host-sid', raw, {
 
 ```ts
 const hash = await Bun.password.hash(password, { algorithm: 'argon2id', memoryCost: 19456, timeCost: 2 })
-const ok = await Bun.password.verify(password, hash) // timing-safe di dalam Bun
+const ok = await Bun.password.verify(password, hash) // timing-safe inside Bun
 ```
 
-- Gunakan **argon2id** (atau bcrypt cost ≥ 12). Do not MD5/SHA-1/SHA-256 polos untuk password.
-- **Anti-enumerasi**: pesan error login selalu "Email atau password salah", bukan "email tidak terdaftar".
-- **Rate limit** per IP + per akun (mis. 5 gagal / 15 menit, lalu backoff), dan log percobaan gagal.
-- Jangan log password, token, atau hash. Jangan kirim password ke analytics/error tracker.
-- Reset password: token acak sekali pakai, hash di DB, expiry 15–60 menit, rotasi semua sesi setelah berhasil.
-- Verifikasi email sebelum akses sensitif; jangan bocorkan apakah email terdaftar lewat endpoint "lupa password" (selalu balas netral).
+- Use **argon2id** (or bcrypt cost ≥ 12). Do not use MD5/SHA-1/plain SHA-256 for passwords.
+- **Anti-enumeration**: the login error message is always "Email or password incorrect", never "email not registered".
+- **Rate limit** per IP + per account (e.g. 5 failures / 15 minutes, then backoff), and log failed attempts.
+- Never log passwords, tokens, or hashes. Never send passwords to analytics/error trackers.
+- Password reset: single-use random token, hashed in the DB, expiry 15–60 minutes, rotate all sessions after success.
+- Verify email before sensitive access; do not leak whether an email is registered through the "forgot password" endpoint (always return neutral).
 
 ---
 
-## 5. RBAC: Permission, Bukan Sekadar Role String
+## 5. RBAC: Permission, Not Just Role Strings
 
-Role adalah grup permission. Handler memeriksa **permission**, bukan nama role, agar role baru tidak memerlukan edit di puluhan tempat.
+A role is a group of permissions. Handlers check **permission**, not the role name, so a new role does not require edits in dozens of places.
 
 ```ts
 export const PERMISSIONS = [
@@ -112,7 +112,7 @@ const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
 ```
 
 ```ts
-// ctx dibangun dari sesi tervalidasi, bukan dari input klien
+// ctx is built from the validated session, not from client input
 type Ctx = { userId: string; tenantId: string; role: Role; permissions: Set<Permission> }
 
 export function requirePermission(ctx: Ctx, permission: Permission): void {
@@ -120,123 +120,123 @@ export function requirePermission(ctx: Ctx, permission: Permission): void {
 }
 ```
 
-Aturan:
-- **Default deny.** Tidak ada permission berarti ditolak; jangan pernah "allow karena role tidak dikenal".
-- Cek di **setiap handler mutasi**, bukan hanya menyembunyikan tombol di UI. UI hiding bukan otorisasi.
-- `tenantId` diambil dari `ctx`, lalu **wajib** dipakai di `WHERE`. Lihat anti-IDOR di [Security](./security-compliance.md).
-- Untuk resource milik user (bukan tenant), cek `resource.userId === ctx.userId`.
-- **Step-up auth** (password/OTP ulang) untuk aksi sensitif: ganti email, hapus tenant, ubah rekening payout, buat API token.
-- Perubahan role tidak boleh menaikkan privilege sendiri (anti self-escalation); hanya owner yang boleh mengubah owner.
+Rules:
+- **Default deny.** No permission means denied; never "allow because the role is unknown".
+- Check on **every mutating handler**, not just by hiding buttons in the UI. UI hiding is not authorization.
+- Take `tenantId` from `ctx`, then it **must** be used in `WHERE`. See anti-IDOR in [Security](./security-compliance.md).
+- For user-owned resources (not tenant-owned), check `resource.userId === ctx.userId`.
+- **Step-up auth** (re-enter password/OTP) for sensitive actions: change email, delete tenant, change payout account, create API token.
+- Role changes must not allow privilege self-escalation (anti self-escalation); only an owner may change an owner.
 
 ---
 
-## 6. CSRF & Header Browser
+## 6. CSRF & Browser Headers
 
-- `SameSite=Lax` + **validasi `Origin`/`Referer`** pada semua `POST`/`PUT`/`PATCH`/`DELETE`.
-- Jika butuh cross-site, gunakan double-submit token (cookie non-HttpOnly + header `X-CSRF-Token`) yang dibandingkan timing-safe.
-- Set `Content-Security-Policy` yang membatasi `script-src` (tanpa `unsafe-inline` bila mungkin), `frame-ancestors 'none'`.
+- `SameSite=Lax` + **`Origin`/`Referer` validation** on all `POST`/`PUT`/`PATCH`/`DELETE`.
+- If cross-site is required, use a double-submit token (non-HttpOnly cookie + `X-CSRF-Token` header) compared timing-safe.
+- Set a `Content-Security-Policy` that restricts `script-src` (no `unsafe-inline` if possible), `frame-ancestors 'none'`.
 - `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`.
-- Jangan izinkan CORS `*` untuk endpoint ber-kredensial.
+- Do not allow CORS `*` for credential-bearing endpoints.
 
 ---
 
-## 7. API Token
+## 7. API Tokens
 
-Untuk integrasi server-ke-server:
+For server-to-server integrations:
 
-- Format `sk_live_<random>`; tampilkan **sekali** saat dibuat, simpan hanya hash.
-- Simpan `scopes`, `expiresAt`, `lastUsedAt`; update `lastUsedAt` secara throttled.
-- Verifikasi dengan lookup hash (bukan `includes()`), lalu cek scope + tenant.
-- Sediakan rotasi dan revoke; token yang di-revoke langsung tidak berlaku.
-- Jangan pernah menaruh API token di URL query (bocor ke log/referrer).
+- Format `sk_live_<random>`; show it **once** at creation, store only the hash.
+- Store `scopes`, `expiresAt`, `lastUsedAt`; update `lastUsedAt` in a throttled manner.
+- Verify with a hash lookup (not `includes()`), then check scope + tenant.
+- Provide rotation and revocation; a revoked token is immediately invalid.
+- Never put API tokens in URL query strings (leaks into logs/referrers).
 
 ---
 
 ## 8. OAuth / Social Login
 
-- Must **`state`** acak (disimpan di cookie/sesi) + **PKCE** (`code_challenge`/`code_verifier`).
-- Validasi `redirect_uri` terhadap allowlist absolut; dilarang open redirect.
-- Petakan akun berdasarkan `provider + providerAccountId`, bukan email mentah (email bisa tidak terverifikasi).
-- Jika email dari provider bentrok dengan akun lokal, minta verifikasi, jangan auto-merge.
+- Must use a random **`state`** (stored in cookie/session) + **PKCE** (`code_challenge`/`code_verifier`).
+- Validate `redirect_uri` against an absolute allowlist; open redirect is forbidden.
+- Map accounts by `provider + providerAccountId`, not raw email (email may be unverified).
+- If the provider email collides with a local account, require verification; never auto-merge.
 
 ---
 
-## 9. Audit & Monitoring Auth
+## 9. Auth Audit & Monitoring
 
-Catat sebagai event terstruktur (tanpa PII sensitif):
+Record as structured events (no sensitive PII):
 
-- login sukses/gagal, logout, reset password, verifikasi email;
-- pembuatan/pencabutan sesi dan API token;
-- perubahan role, undangan anggota, penghapusan tenant;
-- akses ditolak (403) berulang dari satu aktor/IP.
+- successful/failed login, logout, password reset, email verification;
+- creation/revocation of sessions and API tokens;
+- role changes, member invitations, tenant deletion;
+- repeated denied access (403) from a single actor/IP.
 
-Alert bila: lonjakan login gagal, login dari negara baru untuk akun admin, atau banyak 403 tenant-boundary dalam waktu singkat.
+Alert when: a spike in failed logins, a login from a new country for an admin account, or many tenant-boundary 403s in a short window.
 
 ---
 
 ## 10. Multi-Actor & Supporting Surfaces
 
-Fitur tidak selesai di sisi end-user. Setiap aksi yang bisa dilakukan satu aktor harus punya pasangan permukaan untuk aktor lain yang mengawasi, menyetujui, atau memulihkannya.
+A feature is not finished on the end-user side. Every action one actor can perform must have a paired surface for another actor who monitors, approves, or recovers it.
 
-### A. Peta aktor wajib
+### A. Required actor map
 
-| Aktor | Kebutuhan minimum |
+| Actor | Minimum need |
 | :--- | :--- |
-| **End-user** | Aksi utama, status, riwayat, pembatalan/refund, ekspor & hapus data |
-| **Admin / operator** | Daftar & detail, filter, approve/reject, override dengan alasan, impersonate terkontrol |
-| **Support** | Cari user/order, lihat error & requestId, retry job/webhook, kirim ulang email, tanpa akses secret |
-| **System / worker** | Job terjadwal, rekonsiliasi, cleanup, notifikasi kegagalan ke admin |
+| **End-user** | Primary actions, status, history, cancel/refund, data export & deletion |
+| **Admin / operator** | List & detail, filters, approve/reject, override with reason, controlled impersonation |
+| **Support** | Search users/orders, view errors & requestId, retry jobs/webhooks, resend email, no secret access |
+| **System / worker** | Scheduled jobs, reconciliation, cleanup, failure notifications to admin |
 
-### B. Simetri fitur (User ↔ Admin)
+### B. Feature symmetry (User ↔ Admin)
 
-| Jika user bisa... | Admin wajib bisa... |
+| If the user can... | Admin must be able to... |
 | :--- | :--- |
-| Membuat order | Melihat, mencari, membatalkan, dan menandai order bermasalah |
-| Mengajukan refund | Menyetujui/menolak dengan alasan, melihat jejak keputusan |
-| Mengubah profil/alamat | Melihat perubahan, membatasi field, dan mengoreksi lewat audit |
-| Mengundang anggota | Mencabut undangan, mengganti role, melihat status onboarding |
-| Menghapus akun | Memproses permintaan, mengekspor data, dan memverifikasi cleanup |
+| Create orders | View, search, cancel, and flag problematic orders |
+| Request a refund | Approve/reject with a reason, view the decision trail |
+| Change profile/address | View changes, restrict fields, and correct via audit |
+| Invite members | Revoke invitations, change roles, view onboarding status |
+| Delete account | Process the request, export data, and verify cleanup |
 
-Admin bukan sekadar UI CRUD: setiap override harus **permission-gated**, menyebut alasan, dan masuk audit trail. Jangan membuat endpoint admin yang lebih longgar dari endpoint user (mass assignment, tanpa tenant guard).
+Admin is not just CRUD UI: every override must be **permission-gated**, state a reason, and enter the audit trail. Do not build admin endpoints looser than user endpoints (mass assignment, missing tenant guard).
 
-### C. Fitur pendukung yang sering terlupa
+### C. Supporting features that are often forgotten
 
-- **Profil & preferensi**: ubah nama, email, password, bahasa, notifikasi; verifikasi ulang email saat berubah.
-- **Undangan & onboarding**: token undangan sekali pakai + kedaluwarsa, batas role yang bisa diundang, status (pending/accepted/revoked), kirim ulang terkontrol.
-- **RBAC**: permission granular + default deny ([§5](#5-rbac-permission-bukan-sekadar-role-string)), bukan `role === 'admin'` tersebar.
-- **Audit trail**: siapa, apa, kapan, dari mana, `requestId`, nilai sebelum/sesudah untuk perubahan sensitif; append-only dan tidak bisa diedit aktor.
-- **Hapus akun/data**: alur eksplisit, bukan tombol yang menghapus baris user lalu meninggalkan data yatim.
+- **Profile & preferences**: change name, email, password, language, notifications; re-verify email on change.
+- **Invitations & onboarding**: single-use + expiring invite token, allowed role ceiling, status (pending/accepted/revoked), controlled resend.
+- **RBAC**: granular permission + default deny ([§5](#5-rbac-permission-not-just-role-strings)), not scattered `role === 'admin'`.
+- **Audit trail**: who, what, when, from where, `requestId`, before/after values for sensitive changes; append-only and not editable by actors.
+- **Account/data deletion**: an explicit flow, not a button that deletes the user row and leaves orphaned data.
 
-### D. Account & data deletion (tanpa FK)
+### D. Account & data deletion (without FK)
 
-Urutan yang aman:
+Safe order:
 
 ```text
-permintaan → verifikasi identitas → masa tenggang (soft delete)
-           → cabut semua sesi/token → job cleanup (storage, queue, webhook, relasi)
-           → anonimisasi PII / hard delete sesuai kebijakan → audit + bukti
+request → identity verification → grace period (soft delete)
+        → revoke all sessions/tokens → cleanup job (storage, queue, webhook, relations)
+        → anonymize PII / hard delete per policy → audit + evidence
 ```
 
-- Soft delete dulu (`deletedAt`) agar salah hapus bisa dipulihkan; hard delete hanya untuk kewajiban privasi/legal dengan runbook.
-- Karena tidak ada FK, cleanup anak dilakukan **eksplisit** di application layer: daftar entitas turunan per domain, file di storage, langganan webhook, job pending, token, dan index pencarian.
-- Job cleanup harus idempoten, punya retry + dead letter, dan mencatat jumlah baris/file yang dihapus.
-- Sertakan ekspor data sebelum penghapusan bila dijanjikan; jangan menghapus audit log keamanan yang wajib disimpan.
+- Soft delete first (`deletedAt`) so accidental deletion is recoverable; hard delete only for privacy/legal obligations with a runbook.
+- Because there is no FK, child cleanup is done **explicitly** in the application layer: list descendant entities per domain, storage files, webhook subscriptions, pending jobs, tokens, and search indexes.
+- The cleanup job must be idempotent, have retry + dead letter, and record the number of rows/files deleted.
+- Include a data export before deletion when promised; do not delete security audit logs that must be retained.
 
 ---
 
 ## 11. Checklist
 
-- [ ] `tenantId`/`userId` selalu dari sesi tervalidasi, bukan dari body/query/header.
-- [ ] Sesi opaque, di-hash di DB, cookie `__Host-` + `HttpOnly` + `Secure` + `SameSite=Lax`.
-- [ ] Rotasi sesi saat login, perubahan privilege, dan setelah step-up.
-- [ ] Password argon2id/bcrypt ≥12; error login anti-enumerasi; rate limit aktif.
-- [ ] Otorisasi memakai permission + default deny; dicek di handler, bukan hanya UI.
-- [ ] Aksi sensitif memerlukan step-up auth; anti self-escalation role.
-- [ ] CSRF: `SameSite` + cek Origin, atau double-submit token.
-- [ ] API token di-hash, ber-scope, bisa di-revoke, tidak pernah di URL.
-- [ ] OAuth memakai `state` + PKCE + allowlist redirect.
-- [ ] Semua event auth penting masuk audit log + alert.
-- [ ] Setiap aksi end-user punya pasangan permukaan admin/operator (lihat, setujui, override dengan alasan).
-- [ ] Undangan & onboarding punya status, kedaluwarsa, dan jalur cabut; role undangan dibatasi.
-- [ ] Audit trail mencatat aktor, aksi, nilai sebelum/sesudah, `requestId`, dan tidak bisa diedit.
-- [ ] Hapus akun/data punya masa tenggang, pencabutan sesi, cleanup eksplisit tanpa FK, dan bukti audit.
+- [ ] `tenantId`/`userId` always come from the validated session, not from body/query/header.
+- [ ] Sessions are opaque, hashed in the DB, cookie `__Host-` + `HttpOnly` + `Secure` + `SameSite=Lax`.
+- [ ] Session rotation on login, privilege change, and after step-up.
+- [ ] Passwords argon2id/bcrypt ≥12; anti-enumeration login errors; rate limiting active.
+- [ ] Authorization uses permission + default deny; checked in handlers, not just the UI.
+- [ ] Sensitive actions require step-up auth; anti self-escalation for roles.
+- [ ] CSRF: `SameSite` + Origin check, or double-submit token.
+- [ ] API tokens hashed, scoped, revocable, never in the URL.
+- [ ] OAuth uses `state` + PKCE + redirect allowlist.
+- [ ] All important auth events enter the audit log + alerts.
+- [ ] Every end-user action has a paired admin/operator surface (view, approve, override with reason).
+- [ ] Invitations & onboarding have status, expiry, and a revoke path; invited roles are capped.
+- [ ] Audit trail records actor, action, before/after values, `requestId`, and cannot be edited.
+- [ ] Account/data deletion has a grace period, session revocation, explicit cleanup without FK, and audit evidence.

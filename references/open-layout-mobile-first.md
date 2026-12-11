@@ -1,40 +1,40 @@
 # Open Layout & Mobile-First App Law
 
-Dua hukum yang berlaku di **semua** gaya, semua proyek, semua halaman:
+Two laws that apply to **every** style, every project, every page:
 
-1. **Jangan mengotak-ngotakkan layar.** Kotak harus punya alasan. Default-nya adalah ruang, tipografi, dan garis hairline—bukan tumpukan panel ber-border.
-2. **Rancang di 390px dulu, sebagai app.** Desktop adalah versi lebar dari app yang sama, bukan kanvas utama yang diperkecil ke HP.
+1. **Do not box up the screen.** A box must have a reason. The default is space, typography, and hairline rules—not stacks of bordered panels.
+2. **Design at 390px first, as an app.** Desktop is the wide version of the same app, not the primary canvas shrunk down to a phone.
 
-Dokumen ini memperkuat bagian layout di [`ui-ux-craft.md`](./ui-ux-craft.md) dan berlaku bahkan ketika sebuah signature style mendefinisikan kartu.
+This document reinforces the layout section of [`ui-ux-craft.md`](./ui-ux-craft.md) and applies even when a signature style defines cards.
 
 ---
 
-## 1. Anti-Box Doctrine: Kotak Harus Membayar Tempatnya
+## 1. Anti-Box Doctrine: A Box Must Earn Its Place
 
-Urutan pemisah dari yang paling disukai ke paling terakhir:
+Order of separators from most preferred to last resort:
 
-| Prioritas | Alat | Kapan dipakai |
+| Priority | Tool | When to use |
 | :--- | :--- | :--- |
-| 1 | **Ruang kosong** (`space-y`, padding, whitespace) | Default untuk hampir semua pengelompokan. |
-| 2 | **Hairline** (`border-b`, `divide-y`, `divide-x`) | Memisahkan baris/kolom yang masih satu kelompok. |
-| 3 | **Full-bleed band** (tint, `slate-950`, foto) | Memisahkan section besar tanpa kotak. |
-| 4 | **Well** (input, code, media) | Hanya saat konten butuh permukaan inset. |
-| 5 | **Card** | Hanya untuk objek diskret yang bisa diklik/dipindah, atau modal. |
-| 6 | **Nested box** | Nyaris tidak pernah. Maksimal satu well di dalam satu card. |
+| 1 | **Empty space** (`space-y`, padding, whitespace) | Default for almost all grouping. |
+| 2 | **Hairline** (`border-b`, `divide-y`, `divide-x`) | Separating rows/columns that still belong to one group. |
+| 3 | **Full-bleed band** (tint, `slate-950`, photo) | Separating large sections without a box. |
+| 4 | **Well** (input, code, media) | Only when content needs an inset surface. |
+| 5 | **Card** | Only for discrete objects that can be clicked/moved, or modals. |
+| 6 | **Nested box** | Almost never. At most one well inside one card. |
 
-### Aturan keras
+### Hard rules
 
-- **Satu section bukan card.** Jangan membungkus seluruh section/form/panel dalam kotak ber-border dan rounded.
-- **Satu kelompok konten, maksimal satu kotak terlihat.** Kalau border bisa dihapus tanpa kehilangan makna, hapus.
-- **Jangan menumpuk border + shadow + background tint sekaligus** kecuali untuk modal/overlay yang memang mengambang.
-- **Jangan mengulang kartu untuk data baris.** Pakai `divide-y` list.
-- **Jangan memakai kartu untuk statistik.** Pakai hairline grid `divide-x`.
-- **Jangan card-in-card-in-card.** Kalau butuh tiga lapis, hierarkinya belum jelas—perbaiki tipografi dan spacing, bukan menambah kotak.
-- **Jangan memakai kotak untuk menutupi hierarki yang lemah.** Kotak bukan solusi untuk judul yang tidak tegas.
+- **A section is not a card.** Do not wrap an entire section/form/panel in a bordered, rounded box.
+- **One content group, at most one visible box.** If a border can be removed without losing meaning, remove it.
+- **Do not stack border + shadow + background tint at once** except for modals/overlays that genuinely float.
+- **Do not repeat cards for row data.** Use a `divide-y` list.
+- **Do not use cards for statistics.** Use a `divide-x` hairline grid.
+- **No card-in-card-in-card.** If you need three layers, the hierarchy is unclear—fix typography and spacing, not add more boxes.
+- **Do not use boxes to hide weak hierarchy.** A box is not the solution for a title that is not firm.
 
-### Contoh: salah vs benar
+### Example: wrong vs right
 
-**Salah — section dibungkus card, lalu card lagi:**
+**Wrong — a section wrapped in a card, then another card:**
 
 ```html
 <section class="p-6">
@@ -47,7 +47,7 @@ Urutan pemisah dari yang paling disukai ke paling terakhir:
 </section>
 ```
 
-**Benar — section terbuka, kelompok dipisah hairline:**
+**Right — an open section, groups separated by hairlines:**
 
 ```html
 <section class="w-full border-b border-slate-200/80 px-0 sm:px-6 lg:px-8">
@@ -63,85 +63,85 @@ Urutan pemisah dari yang paling disukai ke paling terakhir:
 </section>
 ```
 
-**Salah — empat kartu KPI bertumpuk shadow:**
+**Wrong — four KPI cards stacked with shadow:**
 
 ```html
 <div class="grid grid-cols-2 gap-4">
-  <div class="rounded-2xl border bg-white p-5 shadow-md">Omzet</div>
-  <div class="rounded-2xl border bg-white p-5 shadow-md">Pesanan</div>
+  <div class="rounded-2xl border bg-white p-5 shadow-md">Revenue</div>
+  <div class="rounded-2xl border bg-white p-5 shadow-md">Orders</div>
   …
 </div>
 ```
 
-**Benar — satu baris hairline:**
+**Right — one hairline row:**
 
 ```html
 <div class="grid grid-cols-1 divide-y divide-slate-200/80 border-y border-slate-200/80 sm:grid-cols-4 sm:divide-x sm:divide-y-0">
-  <div class="px-4 py-5">Omzet</div>
-  <div class="px-4 py-5">Pesanan</div>
+  <div class="px-4 py-5">Revenue</div>
+  <div class="px-4 py-5">Orders</div>
   …
 </div>
 ```
 
-### Kapan kotak masih boleh
+### When a box is still allowed
 
-Kotak boleh dipakai hanya jika ia **membawa batas interaksi atau media**:
+A box may be used only if it **carries an interaction boundary or media**:
 
-- kartu produk/artikel yang seluruhnya bisa diklik;
-- modal, dialog, bottom sheet, popover;
-- blok kode, input, atau media yang butuh permukaan inset;
-- satu callout penting (maksimal satu per section);
-- frame foto/video.
+- a product/article card that is clickable in its entirety;
+- modals, dialogs, bottom sheets, popovers;
+- code blocks, inputs, or media that need an inset surface;
+- one important callout (at most one per section);
+- a photo/video frame.
 
-Di luar itu, pilih ruang dan hairline.
+Outside those, choose space and hairlines.
 
 ---
 
 ## 2. Mobile-First App Law
 
-### Urutan perancangan
+### Design order
 
-1. **390px** — susun informasi, aksi, navigasi, dan state lengkap di sini.
-2. **768px** — tambah kolom hanya jika konten benar-benar butuh.
-3. **1024px+** — tambah rail, sidebar, atau grid hairline.
-4. **1440px** — jangan melar. Konten tetap di `max-w-6xl` / `max-w-[1240px]`.
+1. **390px** — arrange the complete information, actions, navigation, and states here.
+2. **768px** — add columns only if the content truly needs them.
+3. **1024px+** — add rails, sidebars, or hairline grids.
+4. **1440px** — do not stretch. Content stays at `max-w-6xl` / `max-w-[1240px]`.
 
-Jangan mendesain desktop dulu lalu "mengecilkan" ke HP. Itu menghasilkan layout desktop yang dipaksa, bukan app.
+Do not design desktop first and then "shrink" it to phone. That produces a forced desktop layout, not an app.
 
-### Ciri UI mobile-first yang terasa seperti app
+### Traits of a mobile-first UI that feels like an app
 
-- **App shell**: sticky top bar (`h-14`), area konten scroll, bottom tab bar, dan `safe-area-inset-bottom`.
-- **Aksi utama di thumb zone**: bottom bar, sticky action bar, atau FAB—bukan hanya di pojok kanan atas.
-- **Bottom sheet > centered modal** di layar sentuh. Drag handle, swipe-to-dismiss, snap.
-- **Full-edge**: section, list, dan panel menempel ujung kiri-kanan. Tidak ada kartu mengambang dengan `mx-4` dan `rounded-2xl`.
-- **Satu kolom** di 390. Split hanya mulai 768.
-- **Horizontal snap rail** untuk KPI, kategori, atau kartu berulang—bukan grid 2×2 yang memakan setengah layar.
-- **Tap target ≥ 44px**, jarak antar-target minimal 8px.
-- **Tanpa hover-only**: semua info penting bisa diakses lewat tap, press, long-press, atau swipe.
-- **Progressive hiding**: sembunyikan breadcrumb, paragraf pengantar, dan metadata sekunder di HP.
-- **Tabel tetap `<table>`** di dalam `overflow-x-auto`; maksimal dua baris ringkas per sel.
-- **Motion native**: 150–250ms, sheet slide, page fade/slide, press scale; tidak ada scroll-jacking.
-- **PWA hygiene** (bila relevan): `manifest`, `theme-color`, touch icon, `overscroll-behavior`, safe-area.
+- **App shell**: sticky top bar (`h-14`), scrollable content area, bottom tab bar, and `safe-area-inset-bottom`.
+- **Primary actions in the thumb zone**: bottom bar, sticky action bar, or FAB—not only in the top-right corner.
+- **Bottom sheet > centered modal** on touch screens. Drag handle, swipe-to-dismiss, snap.
+- **Full-edge**: sections, lists, and panels stick to the left-right edge. No floating cards with `mx-4` and `rounded-2xl`.
+- **Single column** at 390. Split only from 768.
+- **Horizontal snap rail** for KPIs, categories, or repeated cards—not a 2×2 grid that eats half the screen.
+- **Tap target ≥ 44px**, spacing between targets at least 8px.
+- **No hover-only**: all important info is accessible via tap, press, long-press, or swipe.
+- **Progressive hiding**: hide breadcrumbs, intro paragraphs, and secondary metadata on phone.
+- **Tables stay `<table>`** inside `overflow-x-auto`; at most two concise rows per cell.
+- **Native motion**: 150–250ms, sheet slide, page fade/slide, press scale; no scroll-jacking.
+- **PWA hygiene** (when relevant): `manifest`, `theme-color`, touch icon, `overscroll-behavior`, safe area.
 
-### Full-edge mobile, secara konkret
+### Full-edge mobile, concretely
 
 ```html
-<!-- Section mobile: tanpa margin samping, tanpa radius -->
+<!-- Mobile section: no side margin, no radius -->
 <section class="w-full border-b border-slate-200/80 px-0 md:px-6 lg:px-8">
   <div class="mx-auto max-w-6xl md:border-x md:border-slate-200/80">
     <div class="px-4 py-8 md:px-6 md:py-16">
-      <!-- konten -->
+      <!-- content -->
     </div>
   </div>
 </section>
 ```
 
 ```html
-<!-- Baris data mobile: full-edge, hairline, bukan kartu -->
+<!-- Mobile data row: full-edge, hairline, not a card -->
 <ul class="divide-y divide-slate-200/80 border-y border-slate-200/80">
   <li class="flex items-center gap-3 px-4 py-3.5">
     <div class="min-w-0 flex-1">
-      <p class="truncate text-sm font-semibold text-slate-950">Nama item</p>
+      <p class="truncate text-sm font-semibold text-slate-950">Item name</p>
       <p class="truncate text-xs text-slate-500">metadata · status</p>
     </div>
     <AppIcon name="chevron-right" class="h-4 w-4 shrink-0 text-slate-400" />
@@ -158,59 +158,59 @@ Jangan mendesain desktop dulu lalu "mengecilkan" ke HP. Itu menghasilkan layout 
 </nav>
 ```
 
-### Checklist mobile 390
+### Mobile 390 checklist
 
-- [ ] Tidak ada kartu mengambang dengan margin samping.
-- [ ] Semua section full-edge; teks punya padding dalam yang cukup.
-- [ ] Aksi utama bisa dijangkau jempol.
-- [ ] Tidak ada grid 2×2 KPI; sudah jadi rail atau hairline.
-- [ ] Modal di HP adalah bottom sheet, bukan dialog tengah.
-- [ ] Tidak ada hover-only atau tooltip-only.
-- [ ] Tap target ≥ 44px; tidak ada target berdekatan < 8px.
-- [ ] Tidak ada horizontal scroll di halaman (kecuali rail yang disengaja).
-- [ ] Bottom bar tidak menutupi konten; ada clearance + safe area.
-- [ ] Tipografi turun ke 14–16px body, 24–28px heading; tidak ada teks mikro yang tidak terbaca.
+- [ ] No floating cards with side margins.
+- [ ] All sections full-edge; text has enough inner padding.
+- [ ] Primary actions are reachable by thumb.
+- [ ] No 2×2 KPI grid; it is a rail or hairline.
+- [ ] Modals on phone are bottom sheets, not centered dialogs.
+- [ ] No hover-only or tooltip-only.
+- [ ] Tap targets ≥ 44px; no adjacent targets < 8px.
+- [ ] No horizontal scroll on the page (except intentional rails).
+- [ ] The bottom bar does not cover content; clearance + safe area exist.
+- [ ] Typography drops to 14–16px body, 24–28px headings; no unreadable micro text.
 
 ---
 
-## 3. Desktop Adalah Versi Lebar dari App
+## 3. Desktop Is the Wide Version of the App
 
-- Informasi dan urutan aksi tetap sama dengan mobile; desktop hanya menambah kolom dan ruang.
-- Sidebar hanya jika ia menghemat navigasi nyata; kalau tidak, top nav sudah cukup.
-- Gunakan **hairline grid** (`divide-x`, `border-b`) untuk panel dan metrik—bukan pulau kartu.
-- Jangan mengubah baris mobile menjadi kartu mengambang hanya karena ada ruang.
-- Konten tetap di rail (`max-w-6xl`) atau container (`max-w-[1240px]`); jangan melar ke seluruh viewport.
-- Whitespace adalah kemewahan, bukan kotak.
+- Information and action order stay the same as mobile; desktop only adds columns and space.
+- A sidebar only if it saves real navigation; otherwise top nav is enough.
+- Use a **hairline grid** (`divide-x`, `border-b`) for panels and metrics—not card islands.
+- Do not turn mobile rows into floating cards just because there is space.
+- Content stays within a rail (`max-w-6xl`) or container (`max-w-[1240px]`); do not stretch to the full viewport.
+- Whitespace is a luxury, not a box.
 
 ---
 
 ## 4. Anti-Patterns
 
-- Section dibungkus card rounded dengan shadow.
-- Card di dalam card di dalam card.
-- Setiap statistik punya kartu ber-border sendiri.
-- Empat KPI disusun 2×2 di HP.
-- Modal tengah layar di HP.
-- Kartu `mx-4 rounded-2xl` di mobile.
-- Form di dalam panel di dalam panel.
-- Tooltip hover sebagai satu-satunya cara melihat informasi.
-- Border + shadow + tint dipakai bersamaan untuk konten statis.
-- Kotak dipakai untuk menutupi hierarki tipografi yang lemah.
-- Desktop layout yang diperkecil, bukan mobile layout yang diperlebar.
+- A section wrapped in a rounded card with shadow.
+- A card inside a card inside a card.
+- Every statistic gets its own bordered card.
+- Four KPIs arranged 2×2 on phone.
+- A centered modal on phone.
+- `mx-4 rounded-2xl` cards on mobile.
+- A form inside a panel inside a panel.
+- Hover tooltip as the only way to see information.
+- Border + shadow + tint used together for static content.
+- Boxes used to hide weak typographic hierarchy.
+- A desktop layout shrunk down, not a mobile layout widened.
 
 ---
 
-## 5. Checklist Anti-Box
+## 5. Anti-Box Checklist
 
-- [ ] Bisa hapus border ini tanpa kehilangan pengelompokan? Jika ya, hapus.
-- [ ] Apakah ini section yang dibungkus card? Jika ya, buka.
-- [ ] Apakah ada card-in-card? Hapus satu lapis.
-- [ ] Apakah setiap KPI punya kartu sendiri? Ganti jadi hairline rail.
-- [ ] Apakah ada border + shadow + tint sekaligus pada konten statis? Kurangi.
-- [ ] Apakah mobile 390 terlihat seperti app, bukan desktop yang dipersempit?
-- [ ] Apakah semua section full-edge di mobile?
-- [ ] Apakah aksi utama ada di thumb zone?
-- [ ] Apakah modal HP sudah bottom sheet?
-- [ ] Apakah ada hover-only affordance? Tambah tap/press.
-- [ ] Apakah ada overflow horizontal?
-- [ ] Apakah desktop tetap terbuka dan tidak kembali menjadi pulau kartu?
+- [ ] Can this border be removed without losing grouping? If yes, remove it.
+- [ ] Is this a section wrapped in a card? If yes, open it.
+- [ ] Is there a card-in-card? Remove one layer.
+- [ ] Does every KPI have its own card? Replace with a hairline rail.
+- [ ] Is there border + shadow + tint at once on static content? Reduce it.
+- [ ] Does mobile 390 look like an app, not a narrowed desktop?
+- [ ] Are all sections full-edge on mobile?
+- [ ] Is the primary action in the thumb zone?
+- [ ] Is the phone modal already a bottom sheet?
+- [ ] Is there a hover-only affordance? Add tap/press.
+- [ ] Is there horizontal overflow?
+- [ ] Does desktop stay open and not turn back into card islands?
