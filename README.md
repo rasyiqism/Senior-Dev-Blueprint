@@ -168,6 +168,7 @@ What the agent should do:
 | **UI/UX** | anti-slop, 3-Dial Liveliness, Purpose-Gate, copy filter, Audit & Delivery Gate, open layout, mobile-first | [ui-ux-craft.md](references/ui-ux-craft.md), [open-layout-mobile-first.md](references/open-layout-mobile-first.md) |
 | **Style Catalog** | 100 combinative style options (reference-only) | [style-catalog.md](references/style-catalog.md) |
 | **Chrome Extensions** | Manifest V3 guardrails (SW state, CSP sandbox, sidePanel, offscreen) | [chrome-extensions-mv3.md](references/chrome-extensions-mv3.md) |
+| **AI / Realtime / Billing** | LLM guardrails, SSE/WebSockets, subscription state machines | [ai-llm-integration.md](references/ai-llm-integration.md), [realtime-websockets-sse.md](references/realtime-websockets-sse.md), [billing-subscriptions.md](references/billing-subscriptions.md) |
 | **Security** | auth, RBAC, anti-IDOR/SSRF, webhook safety | [security-compliance.md](references/security-compliance.md) |
 | **Testing/Deploy** | test pyramid, CI/CD, prebuilt image, rollback | [testing-strategy.md](references/testing-strategy.md), [deployment-cicd.md](references/deployment-cicd.md) |
 
