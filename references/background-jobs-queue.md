@@ -131,7 +131,7 @@ Untuk API eksternal, kirim **idempotency key** milik provider (mis. Stripe `Idem
 
 ## 7. Pemantauan Queue
 
-Wajib dipantau:
+Must dipantau:
 - **depth**: jumlah `pending`;
 - **age**: umur job tertua (indikator utama macet);
 - **failure rate** per `type`;

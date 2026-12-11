@@ -66,7 +66,7 @@ Keluar / Pemulihan (exit)
 
 Aturan per simpul:
 
-| Simpul | Wajib ada | Dilarang |
+| Simpul | Must ada | Do not |
 | :--- | :--- | :--- |
 | **Entry** | Judul halaman + satu aksi jelas; deep link yang membuka konteks yang sama | Layar kosong tanpa petunjuk, atau dashboard yang menuntut scroll untuk menemukan tugas |
 | **Orientasi** | Nama entitas/konteks aktif; state saat ini (status, langkah ke berapa) | Breadcrumb bertumpuk di mobile; judul duplikat di header dan badan |
@@ -249,7 +249,7 @@ function closeDialog() {
 
 ### 4.2 Semantik sebelum ARIA
 
-| Kebutuhan | Elemen benar | Dilarang |
+| Kebutuhan | Elemen benar | Do not |
 | :--- | :--- | :--- |
 | Navigasi | `<a href>` | `<div onclick>` |
 | Aksi | `<button type="button">` | `<a href="#">` untuk aksi |
@@ -364,7 +364,7 @@ Menampilkan empty state saat request gagal adalah kebohongan yang membuat penggu
 ### 5.5 Data contoh & seed
 
 - Data demo **hanya dari skrip seed**, deterministik dan bisa dihapus ([Seed-First Data Law](./seed-first-law.md)).
-- Dilarang `items.length ? items : DEMO` sebagai pengganti empty state.
+- Do not `items.length ? items : DEMO` sebagai pengganti empty state.
 - Jika menyediakan "isi contoh", beri label jelas dan tombol hapus; jangan mencampur dengan data pengguna.
 - Setelah pengguna punya data nyata, onboarding checklist hilang dengan sendirinya—bukan menetap sebagai dekorasi.
 
@@ -375,7 +375,7 @@ Jika produk butuh beberapa langkah untuk "aktif", tampilkan checklist ringkas di
 - Maksimal 4 langkah, masing-masing satu aksi.
 - Menunjukkan progres nyata (dihitung dari data, bukan `localStorage` yang bisa basi).
 - Bisa ditutup permanen; tidak muncul kembali setelah selesai.
-- Dilarang menjadi modal yang memblokir pekerjaan.
+- Do not menjadi modal yang memblokir pekerjaan.
 
 ### 5.7 Anti-pattern onboarding
 

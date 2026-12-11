@@ -12,6 +12,11 @@ Release notes on GitHub should be generated from commits (`gh release create --g
 ### Added
 - (add unreleased items here)
 
+## [1.17.4] - 2026-12-11
+
+### Changed
+- Convert skill to English-first: `SKILL.md` and `README.md` rewritten in English; reference docs normalized with English headings/labels for consistent agent triggering.
+
 ## [1.17.3] - 2026-12-11
 
 ### Changed
@@ -50,7 +55,8 @@ Release notes on GitHub should be generated from commits (`gh release create --g
 ### Changed
 - Skill renamed/published as `senior-dev-blueprint`.
 
-[Unreleased]: https://github.com/rasyiqism/Senior-Dev-Blueprint/compare/v1.17.3...HEAD
+[Unreleased]: https://github.com/rasyiqism/Senior-Dev-Blueprint/compare/v1.17.4...HEAD
+[1.17.4]: https://github.com/rasyiqism/Senior-Dev-Blueprint/compare/v1.17.3...v1.17.4
 [1.17.3]: https://github.com/rasyiqism/Senior-Dev-Blueprint/compare/v1.17.2...v1.17.3
 [1.17.2]: https://github.com/rasyiqism/Senior-Dev-Blueprint/compare/v1.17.1...v1.17.2
 [1.17.1]: https://github.com/rasyiqism/Senior-Dev-Blueprint/compare/v1.16.0...v1.17.1

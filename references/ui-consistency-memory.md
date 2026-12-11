@@ -70,7 +70,7 @@ Status komponen: `draft` → `stable` → `deprecated`.
 
 ---
 
-## 3. Alur Kerja Wajib (Session Protocol)
+## 3. Alur Kerja Must (Session Protocol)
 
 ### Sebelum menulis UI
 
@@ -116,7 +116,7 @@ Contoh:
 
 ## 5. Token, Bukan Angka Acak
 
-Dilarang di komponen/halaman:
+Do not di komponen/halaman:
 
 ```html
 <!-- ❌ -->
@@ -159,7 +159,7 @@ Dilarang: nama berdasarkan warna (`RedButton`), angka (`Card2`), atau versi (`Bu
 
 Setiap komponen interaktif wajib punya state yang eksplisit:
 
-| State | Wajib untuk |
+| State | Must untuk |
 | :--- | :--- |
 | default | semua |
 | hover | pointer device |

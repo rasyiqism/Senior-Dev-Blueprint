@@ -102,7 +102,7 @@ Setiap optimistic update wajib punya **rollback deterministik** dan pesan gagal 
 
 ---
 
-## 4. Kontrak Composable
+## 4. Contract Composable
 
 Composable adalah unit logika frontend yang bisa dites dan dipakai ulang. Bentuknya bukan selera; ia kontrak.
 
@@ -318,7 +318,7 @@ const input = createOrderSchema.parse(await c.req.json())
 Aturan:
 
 - Pesan error ditulis sekali di schema, dipakai klien & server.
-- Dilarang validasi ganda dengan regex/`if` manual yang bisa menyimpang dari schema.
+- Do not validasi ganda dengan regex/`if` manual yang bisa menyimpang dari schema.
 - Transformasi input (`trim`, `coerce`) ada di schema, bukan tersebar di handler.
 - Teks pesan tampilan diambil dari i18n ([Modular i18n](./modular-i18n.md)); schema memakai key/pesan default.
 
@@ -458,7 +458,7 @@ Urutan penulisan yang mencegah refactor belakangan:
 
 State matrix minimum untuk setiap komponen data:
 
-| State | Wajib tampil |
+| State | Must tampil |
 | :--- | :--- |
 | loading | skeleton sesuai aspek rasio (anti-CLS) |
 | empty | pesan + aksi membuat |

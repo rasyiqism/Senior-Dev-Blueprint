@@ -25,9 +25,9 @@ graph TD
 Layar smartphone modern rata-rata berukuran 6.5–6.8 inci. Jempol manusia hanya dapat menjangkau area bawah secara alami:
 
 ### A. The 60% Bottom Rule
-1. **Aksi Primer Wajib di Bawah**:
+1. **Aksi Primer Must di Bawah**:
    - Tombol utama (*Primary CTA*), filter, tab selektor, dan navigasi utama wajib diletakkan di area 60% bawah layar.
-   - Dilarang menempatkan tombol konfirmasi krusial atau navigasi sering di pojok kiri atas (sulit dijangkau tanpa menggunakan dua tangan).
+   - Do not menempatkan tombol konfirmasi krusial atau navigasi sering di pojok kiri atas (sulit dijangkau tanpa menggunakan dua tangan).
 2. **Bottom-Sheet Over Dialog**:
    - Gantikan dialog modal pop-up tengah layar dengan **Modal Bottom Sheet** (`ModalBottomSheet` di Jetpack Compose atau BottomSheetDialogFragment).
    - Mudah dibuka, ditarik, dan ditutup dengan sapuan jempol (*swipe-to-dismiss*).
@@ -150,8 +150,8 @@ graph LR
 ```
 
 ### A. Anggaran RAM (<60–80 MB Baseline) & Anti-Memory Leak
-1. **Dilarang Context Leak**:
-   - Dilarang menyimpan referensi `Activity` atau `Context` UI di dalam objek singleton, static companion, atau background thread. Gunakan `applicationContext` jika hanya butuh akses sistem.
+1. **Do not Context Leak**:
+   - Do not menyimpan referensi `Activity` atau `Context` UI di dalam objek singleton, static companion, atau background thread. Gunakan `applicationContext` jika hanya butuh akses sistem.
 2. **Lifecycle-Aware Coroutines**:
    - Seluruh background coroutine wajib terikat pada `viewModelScope` atau `lifecycleScope`. Jangan pernah menggunakan `GlobalScope` yang terus berjalan saat layar sudah ditutup.
 3. **Manajemen Gambar Hemat Memori**:
@@ -161,11 +161,11 @@ graph LR
    - Di Jetpack Compose, gunakan `DisposableEffect` untuk melepas sensor listener, GPS updates, atau audio player saat composable keluar dari komposisi (*unmounted*).
 
 ### B. Proteksi Baterai & Beban CPU
-1. **Dilarang Polling di Background**:
-   - Dilarang membuat `Timer` atau `Thread.sleep` berulang di background service untuk mengecek data baru.
+1. **Do not Polling di Background**:
+   - Do not membuat `Timer` atau `Thread.sleep` berulang di background service untuk mengecek data baru.
    - Gunakan **Push Notification (FCM)** untuk memicu pengambilan data atau **WorkManager** dengan batasan pintar (*Constraints: NetworkType.CONNECTED, BatteryNotLow*).
 2. **60 / 120 FPS Smooth Scrolling (Zero Frame Drops)**:
-   - Komputasi berat (formatting tanggal ribuan item, kalkulasi finansial, regex) **dilarang berjalan di Main UI Thread**. Wajib gunakan `withContext(Dispatchers.Default)` atau `Dispatchers.IO`.
+   - Komputasi berat (formatting tanggal ribuan item, kalkulasi finansial, regex) **dilarang berjalan di Main UI Thread**. Must gunakan `withContext(Dispatchers.Default)` atau `Dispatchers.IO`.
    - Di Jetpack Compose, tandai model data dengan `@Immutable` atau `@Stable` agar compiler dapat melakukan *smart recomposition skipping*.
 3. **Penyusutan Ukuran Binary (R8 & ProGuard)**:
    - Aktifkan `isMinifyEnabled = true` dan `isShrinkResources = true` pada build release.

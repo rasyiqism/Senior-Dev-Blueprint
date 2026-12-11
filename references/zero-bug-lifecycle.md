@@ -23,7 +23,7 @@ Secara historis, mayoritas bug produksi bukan disebabkan salah ketik kecil, mela
 Sebelum menulis route atau komponen UI:
 1. **Jalankan Scaffolder**: Mulai dari `./scripts/init-project.sh` agar primitif `safeOutboundUrl.ts`, `verifyWebhookHmac.ts`, `sanitize.ts`, `apiClient.ts`, dan `inMemoryCache.ts` langsung tersedia sejak jam ke-0.
 2. **Satu Resolver Env per Integrasi**: Jika ada dua tempat membaca mode sandbox/kredensial (`payment.sandbox` dan `payment.provider.sandbox`), panggil satu fungsi resolver tunggal (`resolveProviderSandbox()`). Dokumentasikan preseden env secara jelas dan pakai helper `parseStrictBool()` (jangan pernah pakai `Boolean('false')`).
-2b. **Env dari Manifest, Bukan dari Example**: `config/env.manifest.json` adalah kontrak; `.env.example` dibangkitkan dari sana. Setiap key baru: ubah manifest → `bun run env:fix` → isi nilai di semua environment → `bun run env:check`. Dilarang hanya memperbarui `.env.example` atau membiarkan key mati (lihat [Env Single-Source & Sync Law](./env-config-sync.md)).
+2b. **Env dari Manifest, Bukan dari Example**: `config/env.manifest.json` adalah kontrak; `.env.example` dibangkitkan dari sana. Setiap key baru: ubah manifest → `bun run env:fix` → isi nilai di semua environment → `bun run env:check`. Do not hanya memperbarui `.env.example` atau membiarkan key mati (lihat [Env Single-Source & Sync Law](./env-config-sync.md)).
 3. **Skema Multi-Tenant Tanpa Global Lock Trap**:
    - Kolom kode milik pengguna/tenant wajib memakai **composite unique index** `(UPPER(code), COALESCE(user_id, '__platform__'))`, bukan `.unique()` global.
    - Setiap query paginasi/ekspor/streaming (`LIMIT/OFFSET` atau cursor) wajib menyertakan tie-breaker deterministik terakhir seperti `asc(table.id)`.
@@ -40,18 +40,18 @@ Setiap kali menambah fitur/modul backend baru:
 3. **Storage & Batch Eksternal**: Operasi list/hapus objek S3/R2 harus melakukan loop paginasi (`NextContinuationToken`) dengan batas maksimal halaman aman (misal 50 halaman) agar tidak berhenti di 1.000 item pertama.
 
 ### Stage 2: Security, Payment & Integrasi Eksternal
-1. **Outbound HTTP Wajib Pakai [`safeOutboundFetch`](../assets/safeOutboundUrl.ts)**:
-   - Dilarang memanggil `fetch(url)` langsung setelah `isSafeOutboundUrl(url)` karena redirect 3xx dapat membelokkan request ke IP privat.
+1. **Outbound HTTP Must Pakai [`safeOutboundFetch`](../assets/safeOutboundUrl.ts)**:
+   - Do not memanggil `fetch(url)` langsung setelah `isSafeOutboundUrl(url)` karena redirect 3xx dapat membelokkan request ke IP privat.
    - Encoding parameter kredensial di URL wajib memakai `encodeURIComponent(secret)`.
-2. **IP Klien Wajib Pakai [`resolveClientIp`](../assets/safeOutboundUrl.ts)**:
+2. **IP Klien Must Pakai [`resolveClientIp`](../assets/safeOutboundUrl.ts)**:
    - Jangan pernah membaca `x-forwarded-for` atau `cf-connecting-ip` langsung dari header bila socket peer adalah IP publik langsung. Hanya percaya header proxy bila IP socket berasal dari loopback/jaringan privat reverse proxy.
 3. **Webhook & HMAC Presisi**:
    - Selalu gunakan [`verifyWebhookHmac`](../assets/verifyWebhookHmac.ts) dengan `safeCompareStrings` (panjang byte UTF-8) di atas `rawBody` asli.
-   - Dilarang memakai `.includes()` untuk memvalidasi token, signature, atau `client_id` (wajib kesamaan persis `===` atau `safeCompareStrings`).
+   - Do not memakai `.includes()` untuk memvalidasi token, signature, atau `client_id` (wajib kesamaan persis `===` atau `safeCompareStrings`).
    - Pada status `PAID`, selalu panggil [`verifySettledAmountAndCurrency`](../assets/verifyWebhookHmac.ts) (cek nominal DAN mata uang) sementara event `PENDING`/`EXPIRED` tidak diblokir oleh perubahan format nominal opsional.
    - Semua stempel waktu kedaluwarsa gateway Indonesia wajib menyertakan offset eksplisit (misal `+07:00` WIB), dilarang memakai `.toISOString().replace('Z', '')`.
 4. **Higienitas Pesan & Template**:
-   - Dilarang memantulkan isi pesan/keluhan mentah dari pengguna ke dalam email auto-receipt publik (mencegah situs Anda dipakai sebagai relay spam/phishing).
+   - Do not memantulkan isi pesan/keluhan mentah dari pengguna ke dalam email auto-receipt publik (mencegah situs Anda dipakai sebagai relay spam/phishing).
    - HTML-escape seluruh body saat failover ke email, batasi panjang pesan bot eksternal (caption Telegram `<= 1024`, teks `<= 4096`), dan selalu gunakan callback function `() => replacement` saat memakai `String.prototype.replace` agar urutan karakter `$&` atau `$$` di input tidak rusak.
    - Cabut OAuth token (`refresh_token || access_token`) saat pengguna memutuskan integrasi kalender/akun pihak ketiga.
 

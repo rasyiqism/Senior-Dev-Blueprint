@@ -38,7 +38,7 @@ Warna bukan dekorasi acak; setiap aksen terikat langsung pada status operasional
 
 ### C. Spacing Scale (4px / 8px Base Grid)
 
-Dilarang keras memakai margin atau gap acak (`gap-7`, `mt-9`, `p-[13px]`). Semua jarak wajib mengikuti kelipatan 4px/8px:
+Do not keras memakai margin atau gap acak (`gap-7`, `mt-9`, `p-[13px]`). Semua jarak wajib mengikuti kelipatan 4px/8px:
 
 | Token | Nilai Piksel | Tailwind Class | Penggunaan Standar |
 | :--- | :--- | :--- | :--- |
@@ -73,7 +73,7 @@ $$R_{\text{inner}} = \max(0, R_{\text{outer}} - \text{padding})$$
 
 ### E. Elevation & Shadows (Halus & Bersih)
 
-Dilarang bayangan hitam pekat yang kotor. Gunakan ambient shadow berlapis yang lembut:
+Do not bayangan hitam pekat yang kotor. Gunakan ambient shadow berlapis yang lembut:
 
 | Token | Tailwind | Nilai CSS |
 | :--- | :--- | :--- |
@@ -205,7 +205,7 @@ Setiap aplikasi yang dibangun harus menggunakan komponen primitif seragam ini:
 
 1. **Public Container (maks `1240px`) vs App Workspace (`w-full`)**:
    - **Halaman Publik / Direktori**: Di desktop gunakan container dengan batas atas `1240px`; halaman editorial berbasis teks memakai rail `max-w-6xl` (`1152px`) dengan `md:border-x`. Kartu *flat hairline*, bukan kotak bertumpuk. Di 1440px+ konten tidak boleh melar.
-   - **Dashboard & Admin Workspace**: Wajib **full viewport (`w-full`)** dengan sidebar kiri + sticky top header (`h-14`), dipisahkan ke sub-URL terpisah per domain fungsional.
+   - **Dashboard & Admin Workspace**: Must **full viewport (`w-full`)** dengan sidebar kiri + sticky top header (`h-14`), dipisahkan ke sub-URL terpisah per domain fungsional.
 2. **Form 2 Kolom Asimetris (Anti-Dead-Whitespace)**:
    - Jangan membiarkan form desktop terpotong rata kiri menyisakan ruang mati di kanan; isi dengan sidebar **Live Preview + Tips Input** (untuk form publik) atau **Panel Konteks + Upload/Publish** (untuk workspace admin).
 3. **Grid Asimetris Berbasis Hairline (Anti-Card Monoton)**:

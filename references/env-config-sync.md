@@ -102,7 +102,7 @@ Prefix client berarti nilainya **ikut terkirim ke browser**. Tidak ada rahasia d
 
 ---
 
-## 5. Alur Menambah Variabel (Wajib Urut)
+## 5. Alur Menambah Variabel (Must Urut)
 
 1. **Manifest dulu**: tambah entri di `config/env.manifest.json` (key, scope, secret, required, default).
 2. **Sinkronkan semua file**: `bun run env:fix`.
@@ -121,7 +121,7 @@ Prefix client berarti nilainya **ikut terkirim ke browser**. Tidak ada rahasia d
 3. `bun run env:prune` — menghapus key yang tidak ada di manifest dari semua file.
 4. `bun run env:check --strict` — pastikan tidak ada sisa referensi.
 
-Dilarang membiarkan key mati "untuk jaga-jaga". Kalau tidak dipakai, hapus. Riwayat ada di git.
+Do not membiarkan key mati "untuk jaga-jaga". Kalau tidak dipakai, hapus. Riwayat ada di git.
 
 ---
 
@@ -145,7 +145,7 @@ Dilarang membiarkan key mati "untuk jaga-jaga". Kalau tidak dipakai, hapus. Riwa
 1. **Manifest valid**: key unik, `UPPER_SNAKE_CASE`, scope valid, prefix client benar, client tidak secret, `required` hanya environment yang dikenal.
 2. **Drift**: setiap var ada di setiap file; tidak ada key yatim.
 3. **Duplikat** dalam satu file.
-4. **Wajib kosong**: `required` berisi environment tersebut tetapi nilainya `""`.
+4. **Must kosong**: `required` berisi environment tersebut tetapi nilainya `""`.
 5. **Placeholder**: `<fill-me>`, `changeme`, `todo`, dan sejenisnya → warning.
 6. **Secret pendek** (<16 karakter) → warning.
 7. **Secret di template**: `.env.example` tidak boleh punya nilai untuk `secret: true`.

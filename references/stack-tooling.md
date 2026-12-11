@@ -89,7 +89,7 @@ Drizzle provides end-to-end TypeScript safety with zero runtime code generation 
 - Explicitly define `created_at` and `updated_at` timestamps on all business entities.
 - Store monetary values as integers (e.g., IDR in full units, USD in cents) to prevent floating-point rounding errors.
 - **NO FOREIGN KEY CONSTRAINTS (Application-Level Integrity)**:
-  - **Dilarang memakai foreign key constraint di database** (`.references()`, `FOREIGN KEY ... REFERENCES`).
+  - **Do not memakai foreign key constraint di database** (`.references()`, `FOREIGN KEY ... REFERENCES`).
   - Kolom relasi didefinisikan sebagai kolom biasa bertipe (misal `userId: text('user_id').notNull()`) dan diberi index eksplisit.
   - Validasi keberadaan entitas relasi dan integritas data dikelola sepenuhnya di **Application Layer** dalam transaksi atomik (`db.transaction`).
   - **Alasan**: Menghindari *lock contention* pada tabel rujukan saat traffic tinggi, memudahkan sharding/pemisahan database, mempercepat proses migrasi tanpa constraint locks, dan mencegah bencana `CASCADE DELETE` yang tidak sengaja menghapus data finansial penting.
@@ -118,11 +118,11 @@ export const orders = pgTable('orders', {
 Standar Rasyiqi adalah **Zero Tolerance**: Tidak ada kompromi terhadap peringatan TypeScript atau linter.
 
 ### A. Strict Typecheck & Linting
-- **`tsc --noEmit` Wajib 0 Error**: Kompilasi TypeScript wajib lolos tanpa satu pun kesalahan tipe.
-- **Strict ESLint / Linter Wajib 0 Error**:
-  - ❌ **DILARANG KERAS `eslint-disable`**: Dilarang menggunakan komentar `// eslint-disable-next-line` atau `/* eslint-disable */` untuk menyembunyikan masalah!
-  - ❌ **DILARANG `@ts-ignore` / `@ts-nocheck`**: Dilarang membungkam compiler TypeScript.
-  - ❌ **DILARANG `any` Liar**: Dilarang memakai tipe `any` sembarangan sebagai jalan pintas.
+- **`tsc --noEmit` Must 0 Error**: Kompilasi TypeScript wajib lolos tanpa satu pun kesalahan tipe.
+- **Strict ESLint / Linter Must 0 Error**:
+  - ❌ **DILARANG KERAS `eslint-disable`**: Do not menggunakan komentar `// eslint-disable-next-line` atau `/* eslint-disable */` untuk menyembunyikan masalah!
+  - ❌ **DILARANG `@ts-ignore` / `@ts-nocheck`**: Do not membungkam compiler TypeScript.
+  - ❌ **DILARANG `any` Liar**: Do not memakai tipe `any` sembarangan sebagai jalan pintas.
 - **"Solve, Don't Hide"**: Selesaikan masalah hingga ke akar penyebabnya (*solve the root cause*), jangan pernah menyapu bug ke bawah karpet!
 
 ### B. Otomasi Git Hooks dengan Husky
@@ -148,7 +148,7 @@ Dengan hook ini, git commit otomatis ditolak jika ada satu pun tipe error atau p
 
 ### C. Fast Automated Unit Tests & Test Coverage Mandate
 - **Unit Test Komprehensif**: Seluruh logika bisnis kritis (kalkulasi finansial, kupon, verifikasi signature HMAC, middleware otorisasi, sanitasi input) wajib memiliki pengujian unit di `src/__tests__/unit/`. Piramida lengkap, test DB nyata, determinisme, dan kebijakan flaky test ada di [Testing Strategy](./testing-strategy.md).
-- **Wajib Monitor Test Coverage**:
+- **Must Monitor Test Coverage**:
   - Jalankan pengujian cakupan kode menggunakan `bun test --coverage`.
   - Fokus cakupan utama:
     - **Logic Coverage $\ge 85\%$** untuk modul kalkulasi finansial, kuota, dan state machine pesanan.
@@ -157,9 +157,9 @@ Dengan hook ini, git commit otomatis ditolak jika ada satu pun tipe error atau p
 - Pengujian dijalankan menggunakan `bun test` dengan target durasi eksekusi cepat di bawah 30 detik.
 
 ### D. End-to-End (E2E) Integration Testing
-Unit test terisolasi tidak cukup untuk menjamin keandalan sistem produksi. Wajib jalankan pengujian aliran penuh hulu-ke-hilir:
+Unit test terisolasi tidak cukup untuk menjamin keandalan sistem produksi. Must jalankan pengujian aliran penuh hulu-ke-hilir:
 - **E2E Test Suites**: Disimpan di `src/__tests__/e2e/`.
-- **Skenario Wajib Diuji**:
+- **Skenario Must Diuji**:
   1. *Complete Checkout Flow*: Pembeli memilih produk $\to$ membuat pesanan $\to$ simulasi webhook pembayaran terverifikasi HMAC $\to$ settlement saldo merchant bertambah $\to$ akses produk digital terbuka.
   2. *Authentication & Session Lifecycle*: Registrasi $\to$ login $\to$ proteksi rute terotentikasi $\to$ rotasi sesi $\to$ logout bersih.
   3. *Tenant Isolation E2E*: Memastikan merchant A tidak pernah bisa membaca atau memanipulasi data milik merchant B melalui API.
@@ -178,7 +178,7 @@ Pengembangan sistem profesional **dilarang berjalan tanpa jejak dokumentasi yang
 ### F. In-Stride Documentation Law: Dokumentasi Dibuat Berbarengan dengan Kode
 Dokumentasi teknis adalah **bagian integral dari kode itu sendiri (*first-class engineering deliverable*)**, bukan pekerjaan sampingan yang ditunda-tunda hingga akhir proyek:
 - ❌ **DILARANG Menunda Dokumentasi (*Documentation Debt*)**:
-  - Dilarang merilis modul atau endpoint API baru tanpa memperbarui dokumentasi teknisnya seketika. Menunda dokumentasi berakibat pada dokumentasi yang basi, tidak akurat, atau bahkan tidak pernah ditulis sama sekali.
+  - Do not merilis modul atau endpoint API baru tanpa memperbarui dokumentasi teknisnya seketika. Menunda dokumentasi berakibat pada dokumentasi yang basi, tidak akurat, atau bahkan tidak pernah ditulis sama sekali.
 - ✅ **STANDAR WAJIB: Dokumentasi "Sambil Lalu" (Continuous In-Stride)**:
   1. **In-Code Documentation (TSDoc)**: Setiap composable, fungsi helper, interface DTO, atau service method wajib memiliki komentar TSDoc ringkas saat fungsi tersebut ditulis, menerangkan maksud bisnis (*intent*), parameter penting, dan potensi side-effect.
   2. **Technical Markdown Guides (`docs/`)**: Saat membuat fitur integrasi (misal: webhook payment gateway, modul tracking CAPI, sistem otorisasi multi-tenant), dokumen panduan di folder `docs/` wajib dibuat atau disinkronkan pada siklus pengerjaan yang sama.
@@ -326,7 +326,7 @@ Tidak hanya backend dan web yang wajib hemat resource, aplikasi **Desktop dan An
 
 Peringkat di §7 adalah bahan mentah. Keputusan stack yang benar lahir dari **batasan proyek**, bukan dari framework yang sedang ramai. Urutannya selalu: batasan → topologi → runtime → framework → ukur.
 
-### A. Lima Langkah Wajib Sebelum Mengetik Kode
+### A. Lima Langkah Must Sebelum Mengetik Kode
 
 1. **Kumpulkan batasan** (tulis di `docs/progress.md`):
    - Apakah halaman publik harus terindeks mesin pencari? (SEO ya/tidak/sebagian)
@@ -461,7 +461,7 @@ Angka di tabel ini bukan target lagi—sudah diukur. Perlakukan sebagai pembandi
 | **Node.js LTS + Fastify/Hono** | Ada dependensi native yang belum jalan di Bun, atau tim sudah sangat paham Node. | RSS ±2× Bun, startup lebih lambat. |
 | **Rust (Axum/Actix)** | Hot path CPU-bound: pemrosesan gambar/PDF, kriptografi berat, gateway throughput sangat tinggi, atau batas memori ekstrem. | Biaya pengembangan & compile jauh lebih tinggi; binari besar; iterasi lambat. **Bukan default CRUD.** |
 | **Go** | Tim sudah Go, butuh binari tunggal + konkurensi mudah, deploy sederhana. | RSS rendah, tetapi ekosistem tipe/ORM lebih kaku dan CRUD butuh lebih banyak kode; bukan pilihan untuk tim JS. |
-| **Python/JVM/.NET** | Wajib karena integrasi perusahaan, ML, atau tim yang ada. | RSS & waktu start tertinggi di kelas ini; jalankan sebagai service terpisah, bukan default. |
+| **Python/JVM/.NET** | Must karena integrasi perusahaan, ML, atau tim yang ada. | RSS & waktu start tertinggi di kelas ini; jalankan sebagai service terpisah, bukan default. |
 
 Aturan: **Rust masuk hanya untuk service yang memang butuh**, dipanggil lewat HTTP/queue dari monolith Bun—bukan menulis ulang seluruh aplikasi CRUD di Rust.
 
@@ -551,7 +551,7 @@ Apakah bagian sistem perlu skala/regulasi berbeda secara nyata?
 
 **Microservice bukan hadiah untuk arsitektur yang "rapi".** Ia adalah biaya operasional yang harus dibayar setiap hari. Pecah hanya jika ada alasan yang bisa diukur: kebutuhan CPU/RAM berbeda drastis, isolasi data sensitif, atau tim yang benar-benar terpisah.
 
-### D. Batas yang Tetap Wajib Walau Satu Container
+### D. Batas yang Tetap Must Walau Satu Container
 
 - Modul domain dengan arah dependensi satu arah; tidak ada import melingkar.
 - Query DB hanya dari layer server; frontend tidak pernah menyentuh DB.

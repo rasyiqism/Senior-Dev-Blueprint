@@ -130,7 +130,7 @@ Aturan:
 
 ## 6. Rollback
 
-- Rollback kode = deploy artifact/image sebelumnya (immutable tag/digest). Wajib diuji, bukan diasumsikan.
+- Rollback kode = deploy artifact/image sebelumnya (immutable tag/digest). Must diuji, bukan diasumsikan.
 - **Rollback di VPS = pindah ke image digest/tag sebelumnya** (pull + restart), bukan rebuild kode lama.
 - Rollback database **tidak otomatis**: migrasi destruktif tidak bisa dibatalkan dengan aman. Siapkan migrasi balik (down) atau restore dari snapshot dengan prosedur jelas.
 - Siapkan runbook: siapa memutuskan rollback, perintahnya, dan cara verifikasi setelahnya.
@@ -165,7 +165,7 @@ Setelah deploy, jalankan smoke test otomatis:
 
 Dokumentasi yang diperbarui "nanti" hampir pasti tidak pernah diperbarui. Setiap perubahan kontrak wajib menyertakan dokumentasinya di PR yang sama.
 
-| Perubahan | Wajib ikut di PR yang sama |
+| Perubahan | Must ikut di PR yang sama |
 | :--- | :--- |
 | Endpoint/route, request/response, status code | OpenAPI/Swagger (atau kontrak tipe bersama) + contoh request/error |
 | Skema database, index, migrasi | Catatan migrasi, rencana backfill, dan runbook rollback |

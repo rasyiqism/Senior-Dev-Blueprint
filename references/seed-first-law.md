@@ -120,7 +120,7 @@ const PRODUCT_ID = 'prd_seed_kopi_susu'
 ```
 
 Aturan:
-- Dilarang `Date.now()`, `new Date()` tanpa argumen, `Math.random()`, atau `crypto.randomUUID()` di data demo.
+- Do not `Date.now()`, `new Date()` tanpa argumen, `Math.random()`, atau `crypto.randomUUID()` di data demo.
 - Jika memakai faker, set **seed tetap** dan versi library yang dipin; output harus stabil antar mesin.
 - Uang memakai integer unit terkecil (IDR rupiah penuh) dan nilai tetap.
 - Waktu memakai offset eksplisit (`+07:00`), bukan bergantung timezone mesin.

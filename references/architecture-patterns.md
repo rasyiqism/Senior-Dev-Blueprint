@@ -183,8 +183,8 @@ Prinsip kode di Rasyiqi: **Bersih, modular, tanpa data palsu di UI, tanpa barrel
   - Batas baris (ditegakkan `structure:check`): komponen 250, view 300, composable 200, route 150, modul/core 300, util 200, default 400. Test bebas.
   - **Pecah Komponen UI**: kartu ringkasan, dialog, baris tabel, dan form editor menjadi sub-komponen fokus di `components/<domain>/`.
   - **Pecah Logika ke Composable**: state, fetch, cache, dan kalkulasi ke `composables/useX.ts`.
-  - **Pemisahan Lapisan Server**: `routes.ts` (validasi + panggil service) → `service.ts` (aturan bisnis + transaksi) → `repository.ts` (query tenant-scoped) → `schema.ts` (tabel DB). Dilarang route berisi SQL.
-  - **Util per kategori**: `utils/currency.ts`, `date.ts`, `string.ts`. Dilarang `utils.ts` sebagai gudang 30 fungsi.
+  - **Pemisahan Lapisan Server**: `routes.ts` (validasi + panggil service) → `service.ts` (aturan bisnis + transaksi) → `repository.ts` (query tenant-scoped) → `schema.ts` (tabel DB). Do not route berisi SQL.
+  - **Util per kategori**: `utils/currency.ts`, `date.ts`, `string.ts`. Do not `utils.ts` sebagai gudang 30 fungsi.
   - Hukum lengkap, blueprint folder, dan checker: [Codebase Structure & Modularity Law](./codebase-structure-modularity.md). Struktur folder mengikuti [§5G](#g-struktur-folder-presisi-the-1-file-rule--sibling-grouping-law).
 - ❌ **DILARANG juga**: barrel file (`index.ts` re-export), circular dependency, deep import ke internal modul lain, `client` mengimpor `server` (atau sebaliknya), dan `shared` mengimpor keduanya.
 
@@ -274,7 +274,7 @@ Struktur folder harus bersih, teratur, dan memiliki alasan fungsional yang kuat:
 ### H. Proactive Refactoring, File Relocation & Import Healing
 Seiring proyek terus berkembang dan bertambah besar, struktur kode **dilarang dibiarkan statis atau membusuk (*code rot*)**:
 - **Hak & Kewajiban Refactoring**: Developer dan agen AI memiliki keleluasaan penuh dan kewajiban proaktif untuk me-rename file agar namanya lebih presisi, serta memindahkan file ke folder domain yang lebih tepat demi menjaga kerapihan struktur.
-- **Import Healing Wajib Tuntas**: Setiap pemindahan atau penggantian nama file **wajib segera diikuti dengan perbaikan seluruh jalur impor (*import paths*)** di seluruh file konsumen terkait. Jangan pernah meninggalkan *broken imports*.
+- **Import Healing Must Tuntas**: Setiap pemindahan atau penggantian nama file **wajib segera diikuti dengan perbaikan seluruh jalur impor (*import paths*)** di seluruh file konsumen terkait. Jangan pernah meninggalkan *broken imports*.
 - **Patuhi The 1-File Rule & Sibling Grouping Law**: Ketika file baru ditambahkan ke direktori dan memicu kondisi Sibling Grouping Law (>2 file bersaudara), segera rapikan saudara-saudara tersebut ke dalam subfolder domain khusus.
 
 ### I. Ruthless Dead Code Elimination (Bersihkan Kode Mati & File Usang)
@@ -284,15 +284,15 @@ Seiring proyek terus berkembang dan bertambah besar, struktur kode **dilarang di
   - **Bersihkan Segera (*Ruthless Pruning*)**: Hapus file dan fungsi yang sudah tidak dipakai lagi. Kode lama selalu tercatat aman dalam riwayat Git—tidak ada alasan menyimpannya sebagai sampah di repositori aktif.
   - **Loloskan Typecheck & Linter**: Pembersihan kode mati harus menjamin `tsc --noEmit` dan `bun run lint` tetap bersih (0 error).
 
-### J. Komentar Kode Wajib Up-to-Date, Bermakna, & Anti-Membingungkan (Comment Hygiene)
+### J. Komentar Kode Must Up-to-Date, Bermakna, & Anti-Membingungkan (Comment Hygiene)
 Komentar kode yang usang atau salah jauh lebih berbahaya daripada ketiadaan komentar karena menyesatkan developer dan agen AI:
 - ❌ **DILARANG Komentar Basi / Tidak Sinkron (*Comment Drift*)**:
-  - Dilarang membiarkan komentar yang menjelaskan logika lama yang sudah diubah atau dihapus.
+  - Do not membiarkan komentar yang menjelaskan logika lama yang sudah diubah atau dihapus.
   - Setiap kali alur logika direfaktor, **komentar terkait WAJIB diperbarui seketika**. Jika kode sudah jelas dan komentar tidak lagi membawa informasi baru, **hapus komentar tersebut tanpa ragu**.
 - ❌ **DILARANG Komentar Membingungkan / Ambigu**:
-  - Dilarang komentar kontradiktif (misal: komentar menulis *"mengembalikan null jika gagal"*, namun kode sebenarnya melempar `Error`).
-  - Dilarang komentar yang hanya mengulang hal yang sudah jelas terbaca dari nama fungsi (*Captain Obvious comments*: `// fetch data` di atas `await fetchData()`).
-  - Dilarang banner dekoratif berlebihan (`// ====================`, `// -------- STEP 1 --------`).
+  - Do not komentar kontradiktif (misal: komentar menulis *"mengembalikan null jika gagal"*, namun kode sebenarnya melempar `Error`).
+  - Do not komentar yang hanya mengulang hal yang sudah jelas terbaca dari nama fungsi (*Captain Obvious comments*: `// fetch data` di atas `await fetchData()`).
+  - Do not banner dekoratif berlebihan (`// ====================`, `// -------- STEP 1 --------`).
 - ✅ **STANDAR WAJIB: Jelaskan "WHY", Bukan "WHAT"**:
   - Komentar yang bernilai tinggi menjelaskan **alasan bisnis (*business intent*)**, batasan keamanan (*security invariants*), pertimbangan konkurensi/performa, atau kompensasi jebakan platform/protokol yang tidak tampak jelas hanya dari nama variabel.
   - Format ringkas, jujur, to-the-point, dan ditulis dengan suara engineer manusia yang lugas (maksimal 1–2 baris, tanpa dongeng bertele-tele).
@@ -312,9 +312,9 @@ graph TD
     Engine --> DB["🗄️ Database Storage<br/>(Drizzle, Plain Indexed Cols, Zero-FK)"]
 ```
 
-### Checklist Wajib Berpikir Integratif:
+### Checklist Must Berpikir Integratif:
 1. **End-to-End Data Lineage**: Saat membuat formulir atau tombol di UI, pikirkan alurnya hingga tuntas: tipe payload TypeScript $\to$ validasi Zod $\to$ service backend $\to$ transaksi database atomik $\to$ respons terstruktur $\to$ toast feedback di UI.
-2. **Security & Tenant Isolation Harmony**: Setiap endpoint atau query baru wajib otomatis mewarisi konteks tenant (`storeId`/`userId`) dari sesi yang terverifikasi server. Dilarang membuat endpoint yang lupa memeriksa hak akses pemilik data.
+2. **Security & Tenant Isolation Harmony**: Setiap endpoint atau query baru wajib otomatis mewarisi konteks tenant (`storeId`/`userId`) dari sesi yang terverifikasi server. Do not membuat endpoint yang lupa memeriksa hak akses pemilik data.
 3. **Cache & State Synchronization**: Saat data dimutasi, tentukan secara eksplisit bagaimana cache bereaksi: apakah cache SWR SingleFlight di-invalidate seketika, di-update secara optimis, atau direvalidasi di latar belakang? Jangan biarkan UI menampilkan data usang setelah mutasi berhasil.
 4. **Design System & Multi-Device Parity**: Apakah komponen baru mematuhi sistem token Tailwind v4? Apakah layout-nya menempel penuh (*full-edge*) dan compact di mobile, serta bergaris hairline tegas di desktop?
 5. **Localization (i18n) & Error Mapping**: Setiap teks antarmuka wajib terdaftar di modul i18n domain yang bersangkutan via `bun run i18n:add`. Error backend wajib dipetakan menjadi pesan solutif di UI tanpa membocorkan detail internal server.
@@ -335,22 +335,22 @@ Prinsip tegas Rasyiqi: **"Fitur gak boleh prematur, dan abstraksi gak boleh mend
   - Tulis kode yang mudah dihapus (*easy to delete/refactor*), bukan kode yang kaku terbungkus abstraksi tebal.
 
 ### B. Anti-Premature Shipping (Anti-Fitur Setengah Matang)
-Dilarang menganggap sebuah fitur telah "selesai" hanya karena jalurnya (*happy path*) berhasil berjalan di komputer developer. Sebuah fitur dinyatakan matang jika dan hanya jika seluruh rantai kualitasnya lengkap:
+Do not menganggap sebuah fitur telah "selesai" hanya karena jalurnya (*happy path*) berhasil berjalan di komputer developer. Sebuah fitur dinyatakan matang jika dan hanya jika seluruh rantai kualitasnya lengkap:
 
-1. ❌ **Dilarang Placeholder / Dead Affordances**:
-   - Dilarang tombol bertuliskan *"Segera Hadir"*, *"Under Construction"*, atau modal pop-up kosong tanpa fungsionalitas nyata.
+1. ❌ **Do not Placeholder / Dead Affordances**:
+   - Do not tombol bertuliskan *"Segera Hadir"*, *"Under Construction"*, atau modal pop-up kosong tanpa fungsionalitas nyata.
    - Jika suatu fitur belum siap dipakai, **jangan tampilkan tombolnya di antarmuka pengguna!**
-2. ❌ **Dilarang Form Tanpa Validasi & State Pengaman**:
+2. ❌ **Do not Form Tanpa Validasi & State Pengaman**:
    - Setiap form wajib memiliki validasi tipe, indikator loading (`isSubmitting`), pencegah klik ganda (*double-submit guard*), dan penanganan error yang jelas per field.
-3. ❌ **Dilarang Tampilan Tanpa Penanganan Kondisi Nyata (Edge Cases)**:
-   - Wajib memiliki:
+3. ❌ **Do not Tampilan Tanpa Penanganan Kondisi Nyata (Edge Cases)**:
+   - Must memiliki:
      - **Empty State Bermartabat**: Tampilan jelas saat data masih 0 item (lengkap dengan aksi pembuatannya).
      - **Skeleton Loader Beraspek Rasio**: Mencegah layout shift (CLS = 0) saat data sedang dimuat.
      - **Text Overflow Protection**: Teks panjang tidak boleh merusak layout (`truncate`, `line-clamp`, atau `break-all`).
      - **Error State & Retry**: Jika koneksi jaringan gagal, sediakan tombol coba lagi.
-4. ❌ **Dilarang Mutasi Tanpa Transaksi & Idempotensi**:
+4. ❌ **Do not Mutasi Tanpa Transaksi & Idempotensi**:
    - Setiap mutasi data penting (keuangan, stok, status pesanan) wajib dibungkus transaksi atomik (`db.transaction`) dan dilindungi kunci idempotensi dari duplikasi request.
-5. ❌ **Dilarang Merilis Kode Tanpa Uji Mutu**:
+5. ❌ **Do not Merilis Kode Tanpa Uji Mutu**:
    - Fitur hanya boleh digabungkan jika lolos `bun run typecheck` (`tsc --noEmit` 0 error), lolos `bun run lint` (0 warning), dan unit test terkait lulus.
 
 ---
@@ -363,7 +363,7 @@ Prinsip tegas Rasyiqi: **"Tidak semua butuh fallback ke layer kedua. Sering kali
 
 ### A. Kapan CUKUP Fallback ke Informasi Error di UI? (Pilihan Utama & Transparan)
 1. **Validasi Bisnis & Input Pengguna**:
-   - Jika kupon diskon kedaluwarsa, stok produk habis, format berkas tidak didukung, atau saldo tidak mencukupi: **Dilarang membuat fallback otomatis yang menebak-nebak**.
+   - Jika kupon diskon kedaluwarsa, stok produk habis, format berkas tidak didukung, atau saldo tidak mencukupi: **Do not membuat fallback otomatis yang menebak-nebak**.
    - Cukup hentikan proses dan tampilkan pesan error yang jelas di antarmuka (misal: *"Kupon SUMMER50 sudah kedaluwarsa"*).
 2. **Kegagalan Pembayaran & Penolakan Bank**:
    - Jika kartu kredit ditolak atau limit VA habis, **JANGAN diam-diam mengalihkan ke metode pembayaran lain tanpa persetujuan pengguna**.
@@ -397,12 +397,12 @@ Fallback ke layer kedua HANYA boleh diimplementasikan jika memenuhi 3 kriteria k
 Pelajaran berulang dari produksi yang wajib diterapkan di arsitektur sejak awal (lihat juga [Zero-Bug Lifecycle](./zero-bug-lifecycle.md)):
 
 1. **Anti Check-Then-Act Race**:
-   - Dilarang pola `SELECT ...` lalu `UPDATE` / `INSERT` tanpa kunci untuk kuota, tiket, check-in, kupon, atau balance.
-   - Wajib gunakan salah satu dari tiga primitif:
+   - Do not pola `SELECT ...` lalu `UPDATE` / `INSERT` tanpa kunci untuk kuota, tiket, check-in, kupon, atau balance.
+   - Must gunakan salah satu dari tiga primitif:
      - **Atomic Conditional Update**: `UPDATE ... SET used_count = used_count + 1 WHERE max_uses IS NULL OR used_count < max_uses RETURNING *`
      - **Row Lock**: `SELECT ... FOR UPDATE` (`tx.select().from(t).where(...).for('update')`)
      - **Transaction Advisory Lock**: `await tx.execute(sql\`SELECT pg_advisory_xact_lock(hashtext(${lockKey}))\`)` (wajib dipakai pada subscriber event asinkron & penjaga kuota upload).
-2. **Multi-Tenant Composite Uniqueness**: Dilarang `.unique()` global pada kode promo/slug milik penjual. Wajib pakai unique expression index komposit `(UPPER(code), COALESCE(user_id, '__platform__'))` agar tenant berbeda bebas memakai kode yang sama.
+2. **Multi-Tenant Composite Uniqueness**: Do not `.unique()` global pada kode promo/slug milik penjual. Must pakai unique expression index komposit `(UPPER(code), COALESCE(user_id, '__platform__'))` agar tenant berbeda bebas memakai kode yang sama.
 3. **Deterministic Pagination / CSV Streams**: Setiap query `ORDER BY` pada ekspor CSV atau paginasi wajib ditutup dengan tie-breaker unik (`asc(table.id)`) agar baris berstempel waktu sama tidak meloncat atau ganda.
 4. **Paginated Cloud Storage Cleanup**: Operasi daftar/hapus objek S3/R2 wajib memutar loop `NextContinuationToken` (dengan batas aman misal 50 halaman) agar bucket berisi >1.000 objek bersih tuntas.
 5. **Single Source of Truth Config & Non-Mutating Env Tests**: Semua flag seperti `sandbox` atau boolean env wajib memanggil **satu helper resolver bersama** (memakai `parseStrictBool`, jangan pernah `Boolean('false')`), dan unit test wajib memanipulasi `process.env` di dalam `try/finally` tanpa menulis langsung ke readonly config getter.
@@ -417,7 +417,7 @@ API adalah kontrak publik, bukan tempat mengekspos bentuk tabel database.
 ### A. Contract-first & validasi di entry point
 
 - Setiap input (body, query, params, header, webhook payload) divalidasi **sekali di batas sistem** dengan schema (Zod) sebelum menyentuh service.
-- DTO input dibatasi field yang diizinkan (*allowlist*). Dilarang spread `...body` ke service/repository — itu pintu mass-assignment (`role`, `isAdmin`, `price`, `status`).
+- DTO input dibatasi field yang diizinkan (*allowlist*). Do not spread `...body` ke service/repository — itu pintu mass-assignment (`role`, `isAdmin`, `price`, `status`).
 - Field otoritatif (`userId`, `tenantId`, `role`, `price`, `total`) **tidak pernah** diambil dari payload klien; ambil dari sesi/DB lalu hitung ulang di server.
 - Response sukses dan error memakai bentuk seragam dan stabil:
 
@@ -464,10 +464,10 @@ type Err = {
 
 ### A. N+1 dan bentuk query
 
-- Dilarang query di dalam loop (`for (order of orders) await db.select(...)`). Pakai join, `inArray`, batch loader, atau preload relasi.
+- Do not query di dalam loop (`for (order of orders) await db.select(...)`). Pakai join, `inArray`, batch loader, atau preload relasi.
 - Ambil kolom yang dipakai (`select({ id, name })`), bukan `SELECT *` untuk response besar.
 - Hitung query per request untuk endpoint panas; satu endpoint list normalnya 1–3 query, bukan jumlah baris + 2.
-- Pagination **wajib** untuk setiap list/export: cursor + limit maksimum (mis. 100), tie-breaker unik (§9.3), dan `hasNext` eksplisit. Dilarang mengembalikan seluruh tabel.
+- Pagination **wajib** untuk setiap list/export: cursor + limit maksimum (mis. 100), tie-breaker unik (§9.3), dan `hasNext` eksplisit. Do not mengembalikan seluruh tabel.
 - Agregasi berat (dashboard/statistik) dijalankan sebagai query agregat atau job terjadwal, bukan dihitung di aplikasi dari ribuan baris.
 
 ### B. Transaksi
@@ -519,7 +519,7 @@ Desain yang hanya benar untuk database kosong adalah desain setengah jadi. Data 
 
 Karena integritas dijaga di application layer ([§5.F](#f-no-foreign-keys-in-database-application-level-referential-integrity)), penghapusan induk wajib punya daftar turunan yang eksplisit:
 
-| Induk dihapus | Wajib dibersihkan |
+| Induk dihapus | Must dibersihkan |
 | :--- | :--- |
 | User/tenant | Sesi, token API, undangan, profil, preferensi, audit yang diwajibkan |
 | Order/invoice | Item, pembayaran, refund, file PDF, job email, webhook keluar |

@@ -117,7 +117,7 @@ Aturan E2E:
 
 ## 5. Determinisme: Waktu, Random, Network
 
-- **Waktu**: inject `now()` atau gunakan fake clock. Dilarang `Date.now()` langsung di logika bisnis.
+- **Waktu**: inject `now()` atau gunakan fake clock. Do not `Date.now()` langsung di logika bisnis.
 - **Random**: inject RNG atau seed eksplisit untuk kode/token.
 - **Network**: inject fetcher; untuk HTTP eksternal gunakan mock server lokal. Jangan pernah memanggil provider nyata di CI.
 - **Timezone**: set `TZ=Asia/Jakarta` di CI dan uji kasus `+07:00` serta pergantian hari.
@@ -155,7 +155,7 @@ Gerbang sebelum merge:
 
 Test flaky adalah utang yang menutupi bug nyata.
 
-- Dilarang menambah `retry` untuk membuat test hijau.
+- Do not menambah `retry` untuk membuat test hijau.
 - Test flaky dipindahkan ke daftar karantina, diberi tiket, dan **diperbaiki dalam sprint yang sama**.
 - Penyebab umum: `sleep`, waktu nyata, urutan test saling bergantung, data global, port tetap, animasi.
 - Jika bug tidak bisa direproduksi, tambahkan logging/observability, bukan menghapus test.

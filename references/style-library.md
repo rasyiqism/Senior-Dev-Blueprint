@@ -1,29 +1,29 @@
 # Rasyiqi Signature Style Library
 
-Skill ini punya dua lapis visual:
+This skill has two visual layers:
 
-1. **Fondasi netral** — [`design-system.md`](./design-system.md) dan [`ui-ux-craft.md`](./ui-ux-craft.md): token, spacing, radius, aksesibilitas, anti-slop, dan hukum layout yang berlaku untuk semua proyek.
-2. **Signature styles** — sistem visual bernama yang punya karakter kuat dan dipilih per brief. Setiap style adalah satu paket utuh: palet, tipografi, layout, hero, section, komponen, motion, dan checklist.
+1. **Neutral foundation** — [`design-system.md`](./design-system.md) and [`ui-ux-craft.md`](./ui-ux-craft.md): tokens, spacing, radius, accessibility, anti-slop, and layout laws that apply to all projects.
+2. **Signature styles** — named visual systems with strong character, selected per brief. Each style is a complete package: palette, typography, layout, hero, sections, components, motion, and checklist.
 
-**Hukum yang mengikat semua style:** [Open Layout & Mobile-First App Law](./open-layout-mobile-first.md). Tidak ada signature style yang boleh membenarkan section dibungkus card, card-in-card, kartu mengambang berlatar abu-abu, atau mobile yang bukan full-edge. Style mengatur *rasa*; hukum ini mengatur *kerangka*.
+**Law that binds all styles:** [Open Layout & Mobile-First App Law](./open-layout-mobile-first.md). No signature style may justify card-wrapped sections, card-in-card, floating cards on a gray canvas, or non-full-edge mobile. Style controls *feel*; this law controls *structure*.
 
-**Memori penerapan style:** [UI Consistency & Memory Law](./ui-consistency-memory.md). Style yang dipilih dicatat di `docs/ui-manifest.json` (`design.style`, `design.tokensFile`, `design.radiusCeiling`), bersama komponen dan halaman yang sudah dibangun.
+**Style application memory:** [UI Consistency & Memory Law](./ui-consistency-memory.md). The selected style is recorded in `docs/ui-manifest.json` (`design.style`, `design.tokensFile`, `design.radiusCeiling`), along with components and pages already built.
 
-**SitusBisnis adalah `SIG-01`.** Gaya ini bukan default untuk semua proyek. Proyek lain boleh memakai gaya yang berbeda, atau tetap di fondasi netral bila brief tidak membutuhkan karakter khusus.
+**SitusBisnis is `SIG-01`.** This style is not the default for every project. Other projects may use a different style, or stay on the neutral foundation when the brief does not need a specific character.
 
-**Katalog gaya (reference-only):** [`style-catalog.md`](./style-catalog.md) berisi 100 gaya kombinatif anti-slop (card grammar + section rhythm + micro-UI) untuk eksplorasi/seleksi cepat. Katalog ini sengaja tidak sedetail `SIG-01`.
+**Style catalog (reference-only):** [`style-catalog.md`](./style-catalog.md) contains 100 combinative anti-slop styles (card grammar + section rhythm + micro-UI) for quick exploration/selection. This catalog is intentionally less detailed than `SIG-01`.
 
 ---
 
-## 1. Aturan Pemilihan
+## 1. Selection Rules
 
-- **Satu halaman, satu style.** Jangan mencampur dua signature style dalam satu produk. Campuran menghasilkan halaman yang tidak punya identitas.
-- **Pilih berdasarkan brief, bukan selera.** Baca "When to use" dan "Not for" di dokumen style sebelum memilih.
-- **Butuh variasi cepat?** Buka [Style Catalog](./style-catalog.md), pilih 1 gaya yang paling dekat dengan brief, lalu kombinasikan modulnya (card/section/micro-UI) secara konsisten. Katalog = referensi; jangan treat sebagai lisensi bikin "moodboard campur-campur".
-- **Tidak ada yang cocok?** Pakai fondasi netral. Jangan memaksakan `SIG-01` ke semua brief.
-- **Brand klien menang atas warna.** Jika klien punya logo atau warna sendiri, warna brand boleh di-override; hukum layout, tipografi, radius, dan motion milik style tetap berlaku.
-- **Style bukan sekadar tema warna.** Ia mengatur komposisi, ritme section, bentuk hero, dan cara elemen bergerak.
-- **Gaya baru masuk registry.** Jangan menambal gaya baru ke dokumen `SIG-01`; buat dokumen dan token CSS sendiri.
+- **One page, one style.** Do not mix two signature styles in one product. Mixing produces a page with no identity.
+- **Choose by brief, not taste.** Read "When to use" and "Not for" in the style doc before choosing.
+- **Need quick variation?** Open [Style Catalog](./style-catalog.md), pick 1 style closest to the brief, then combine its modules (card/section/micro-UI) consistently. Catalog = reference; not a license to build a mixed-up moodboard.
+- **Nothing fits?** Use the neutral foundation. Do not force `SIG-01` onto every brief.
+- **Client brand wins over color.** If a client has their own logo/colors, brand colors may be overridden; the style's layout, typography, radius, and motion laws still apply.
+- **Style is not just a color theme.** It governs composition, section rhythm, hero shape, and how elements move.
+- **New styles enter the registry.** Do not patch a new style into the `SIG-01` doc; create its own doc and CSS tokens.
 
 ---
 
@@ -44,7 +44,7 @@ Aturan ID:
 
 ---
 
-## 3. Anatomi Wajib Sebuah Style
+## 3. Anatomi Must Sebuah Style
 
 Setiap dokumen style harus punya bagian berikut, dalam urutan ini:
 
@@ -53,7 +53,7 @@ Setiap dokumen style harus punya bagian berikut, dalam urutan ini:
 3. **Signature laws** — 8–12 hukum yang tidak boleh dilanggar.
 4. **Palette & tokens** — brand, netral, semantik, pastel pendukung, shadow.
 5. **Typography** — face, skala, weight, aturan mono.
-6. **Layout skeleton** — public page dan app workspace, rail/container, chrome. Wajib patuh pada [Open Layout Law](./open-layout-mobile-first.md): full-edge di mobile, hairline sebagai pemisah default, tanpa pulau kartu.
+6. **Layout skeleton** — public page dan app workspace, rail/container, chrome. Must patuh pada [Open Layout Law](./open-layout-mobile-first.md): full-edge di mobile, hairline sebagai pemisah default, tanpa pulau kartu.
 7. **Hero recipe** — layer, komposisi, entrance, anti-pattern.
 8. **Section recipes** — 3–6 pola section yang bisa diulang.
 9. **Component recipes** — tombol, input, kartu, badge, nav, ikon.

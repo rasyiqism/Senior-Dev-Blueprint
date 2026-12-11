@@ -123,7 +123,7 @@ Aturan folder:
 
 ## 5. Peran Tiap Lapisan
 
-| Lapisan | Boleh | Dilarang |
+| Lapisan | Boleh | Do not |
 | :--- | :--- | :--- |
 | `routes.ts` | Parse/validasi input, panggil service, map error → HTTP | Query DB, aturan bisnis, format UI |
 | `service.ts` | Aturan bisnis, transaksi, otorisasi, panggil repository | Tahu `Request`/`Response`, SQL mentah |
@@ -285,7 +285,7 @@ Saat membangun fitur, ikuti urutan ini tanpa melompat:
 9. **Test** — unit untuk aturan, integration untuk alur kritis.
 10. **Verifikasi** — `structure:check`, `ui:check`, `env:check`, `typecheck`, `test`, `build`.
 
-Dilarang menulis semuanya di satu file "supaya cepat", lalu berjanji memecah nanti. Refactor yang ditunda = utang yang tidak dibayar.
+Do not menulis semuanya di satu file "supaya cepat", lalu berjanji memecah nanti. Refactor yang ditunda = utang yang tidak dibayar.
 
 ---
 

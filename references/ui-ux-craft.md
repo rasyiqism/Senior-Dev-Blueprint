@@ -129,7 +129,7 @@ AI coding agents sering kali menghasilkan antarmuka yang technically rapi tetapi
   - Elemen antarmuka yang hanya jalan di *happy path*, tapi langsung rusak/hancur saat data kosong atau jaringan bermasalah.
 - **Standar yang Disukai**:
   - **Kematangan Menyeluruh**: Jika suatu fitur belum siap dipakai secara utuh, **jangan tampilkan tombol atau menu palsu di UI!**
-  - **State Lengkap Wajib Ada**: Setiap interaksi wajib memiliki state lengkap: idle, hover, loading/submitting, disabled, empty state bermartabat, dan error recovery.
+  - **State Lengkap Must Ada**: Setiap interaksi wajib memiliki state lengkap: idle, hover, loading/submitting, disabled, empty state bermartabat, dan error recovery.
 
 ---
 
@@ -139,7 +139,7 @@ Ini adalah hukum tata letak fundamental Rasyiqi yang memisahkan portal publik da
 
 ### 0. Pemisahan Kontainer: Halaman Publik (maks `1240px`) vs App Workspace (`w-full`)
 - **Halaman Publik / Katalog / Direktori**: Di desktop, seluruh halaman publik wajib punya **batas atas lebar**, bukan melar mengikuti viewport. Default container `1240px`; untuk halaman berbasis teks/editorial gunakan rail `max-w-6xl` (`1152px`) dengan `md:border-x`, dan halaman netral yang padat teks boleh turun ke `1080px`. Kartu produk/toko/agenda menggunakan desain **flat hairline** atau grid tanpa box container bertumpuk ("kartu di dalam kartu"), berfokus pada keterbacaan cepat (*scannable*), bukan blok teks panjang ala jurnal. Di 1440px+ konten **tidak boleh stretch** ke tepi layar.
-- **Dashboard & Admin Workspace (`/dashboard`, `/admin`)**: Halaman operasional **TIDAK BOLEH** memakai container front sempit (`max-w-[1080px]` / `max-w-5xl`). Wajib menggunakan **Full-Width Viewport App Shell (`w-full`)** dengan sidebar kiri docked + sticky top header (`h-14`), sehingga antarmuka benar-benar terasa seperti aplikasi kerja profesional, bukan halaman depan biasa.
+- **Dashboard & Admin Workspace (`/dashboard`, `/admin`)**: Halaman operasional **TIDAK BOLEH** memakai container front sempit (`max-w-[1080px]` / `max-w-5xl`). Must menggunakan **Full-Width Viewport App Shell (`w-full`)** dengan sidebar kiri docked + sticky top header (`h-14`), sehingga antarmuka benar-benar terasa seperti aplikasi kerja profesional, bukan halaman depan biasa.
 - **Sub-URL Terpisah vs Halaman Panjang**: Setiap seksi operasional utama memiliki URL bersihnya sendiri (misal `/dashboard` untuk ringkasan, `/dashboard/produk` untuk produk), bukan ditumpuk menjadi satu halaman scroll raksasa.
 - **Form 2 Kolom Asimetris (Anti-Dead-Whitespace)**: Di desktop, jangan membiarkan form rata kiri (`max-w-3xl`) menyisakan ruang kosong mati (*empty void*) di kanan:
   - **Form Publik / Pengajuan** (misal pasang iklan, kirim entri publik): Beri sidebar kanan berisi **Live Preview + Tips Input**.
@@ -149,9 +149,9 @@ Ini adalah hukum tata letak fundamental Rasyiqi yang memisahkan portal publik da
 Layar smartphone (375px–414px) **BUKAN sekadar versi kecil dari desktop**. Mobile wajib terasa seperti native app dengan strategi *progressive hiding* (menyembunyikan elemen non-esensial agar fokus ke tugas utama):
 
 - **Semua Harus Full-Edge**: Seluruh panel, bar, tabel, form strip, dan kontainer di mobile wajib menempel penuh dari ujung kiri ke ujung kanan layar (`w-full border-x-0 border-y border-neutral-200 dark:border-neutral-800 rounded-none`), tanpa margin samping `mx-4` atau kartu membulat `rounded-2xl` yang menyia-nyiakan lebar layar. Lakukan audit ketat untuk memastikan tidak ada elemen tersisa yang masih ber-card mengambang di mobile.
-- **App Bar Mobile: Cukup Judul (No Breadcrumb)**: Header sticky di mobile cukup menampilkan tombol menu drawer + judul halaman singkat (**"Cukup Judul"**). **Dilarang menaruh breadcrumb** atau subjudul pengulang di mobile yang bikin header sesak.
+- **App Bar Mobile: Cukup Judul (No Breadcrumb)**: Header sticky di mobile cukup menampilkan tombol menu drawer + judul halaman singkat (**"Cukup Judul"**). **Do not menaruh breadcrumb** atau subjudul pengulang di mobile yang bikin header sesak.
 - **Sembunyikan Elemen Sekunder di Mobile**: Elemen pembantu desktop seperti tips sidebar, kolom tabel minor, metadata sekunder, dan paragraf deskripsi pengantar disembunyikan secara sengaja di mobile agar layar tetap lega.
-- **KPI Stats Mobile: Horizontal Scroll Rail (Anti-2x2 Tumpuk)**: Barisan kartu angka/KPI di mobile **DILARANG** disusun menjadi grid 2x2 atau bertumpuk vertikal memakan setengah layar! Wajib jadikan 1 baris **horizontal scroll** (`flex overflow-x-auto snap-x snap-mandatory gap-0 divide-x md:grid md:grid-cols-4`), agar ringkasan angka tetap ringkas dan langsung masuk ke area kerja utama.
+- **KPI Stats Mobile: Horizontal Scroll Rail (Anti-2x2 Tumpuk)**: Barisan kartu angka/KPI di mobile **DILARANG** disusun menjadi grid 2x2 atau bertumpuk vertikal memakan setengah layar! Must jadikan 1 baris **horizontal scroll** (`flex overflow-x-auto snap-x snap-mandatory gap-0 divide-x md:grid md:grid-cols-4`), agar ringkasan angka tetap ringkas dan langsung masuk ke area kerja utama.
 - **Tabel Tetap `<table>` dengan Horizontal Scroll**: Di mobile, data tabular operasional **tetap dirender sebagai `<table>`** di dalam wrapper `overflow-x-auto` (bukan diubah paksa menjadi daftar kartu bertumpuk tinggi).
 - **Minimal / No Round & Compact Density**: Sudut panel di mobile `rounded-none` (0px) atau maksimal `rounded-sm`, dengan padding padat (`py-3 px-4`).
 
@@ -227,7 +227,7 @@ Di desktop, antarmuka **TIDAK BOLEH** terlihat seperti sekumpulan kartu pulau ya
 ---
 
 ### C. Mobile Gestures & Interaction Parity (Pola Sentuh Khas Mobile)
-Dilarang memaksakan pola interaksi desktop (hover tooltip, dropdown klik kecil, pagination tabel angka sempit, dialog pop-up tengah layar) ke dalam tampilan mobile. Antarmuka mobile wajib mengadopsi gestur alami jempol:
+Do not memaksakan pola interaksi desktop (hover tooltip, dropdown klik kecil, pagination tabel angka sempit, dialog pop-up tengah layar) ke dalam tampilan mobile. Antarmuka mobile wajib mengadopsi gestur alami jempol:
 
 1. **Modal Bottom Sheet Over Center Dialog**:
    - Pada layar sentuh / mobile (`<640px`), modal di tengah layar wajib diganti dengan **Bottom Sheet** yang menempel di bawah.
@@ -266,10 +266,10 @@ Rasyiqi tidak menyukai layar yang diotak-ngotakkan. **Default-nya adalah ruang, 
 ### B. Larangan Keras
 - **Section bukan card**: dilarang membungkus seluruh section/form/panel dalam kotak ber-border + rounded + shadow.
 - **Satu kelompok konten = maksimal satu kotak terlihat.** Bisa hapus border tanpa kehilangan makna? Hapus.
-- **Dilarang border + shadow + tint sekaligus** untuk konten statis (hanya boleh untuk modal/overlay yang benar-benar mengambang).
+- **Do not border + shadow + tint sekaligus** untuk konten statis (hanya boleh untuk modal/overlay yang benar-benar mengambang).
 - **Data baris bukan kartu**: pakai `divide-y` list.
 - **Statistik bukan kartu**: pakai hairline grid `divide-x`, bukan empat kartu ber-shadow.
-- **Dilarang card-in-card-in-card.** Kalau butuh tiga lapis, hierarki tipografi/spacing belum jelas — perbaiki itu, bukan menambah kotak.
+- **Do not card-in-card-in-card.** Kalau butuh tiga lapis, hierarki tipografi/spacing belum jelas — perbaiki itu, bukan menambah kotak.
 
 ### C. Kapan Kotak Masih Boleh
 Hanya jika membawa **batas interaksi atau media**: kartu produk/artikel yang seluruhnya klikable, modal/bottom sheet/popover, blok kode/input/media, satu callout penting per section, atau frame foto/video.
@@ -279,7 +279,7 @@ Jika elemen anak diberi sudut melengkung di dalam kontainer yang ber-padding:
 $$R_{\text{inner}} = \max(0, R_{\text{outer}} - \text{padding})$$
 
 ### E. Sistem Spacing Kelipatan 4px / 8px (No Arbitrary Gaps)
-Gunakan spasi yang konsisten berdasarkan grid 4px/8px: `gap-2` (8px), `gap-3` (12px), `gap-4` (16px), `gap-6` (24px). Dilarang margin arbitrer acak (`gap-7`, `gap-11`, `mb-[13px]`, `mt-9`).
+Gunakan spasi yang konsisten berdasarkan grid 4px/8px: `gap-2` (8px), `gap-3` (12px), `gap-4` (16px), `gap-6` (24px). Do not margin arbitrer acak (`gap-7`, `gap-11`, `mb-[13px]`, `mt-9`).
 
 ---
 

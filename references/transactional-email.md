@@ -21,7 +21,7 @@ Pisahkan **subdomain pengirim** agar reputasi marketing tidak merusak email pent
 
 ## 2. Autentikasi Domain
 
-Wajib sebelum produksi:
+Must sebelum produksi:
 
 - **SPF**: izinkan hanya provider yang benar-benar dipakai.
 - **DKIM**: tanda tangani semua email keluar; rotasi kunci berkala.

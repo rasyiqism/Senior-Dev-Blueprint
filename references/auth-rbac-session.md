@@ -83,7 +83,7 @@ const hash = await Bun.password.hash(password, { algorithm: 'argon2id', memoryCo
 const ok = await Bun.password.verify(password, hash) // timing-safe di dalam Bun
 ```
 
-- Gunakan **argon2id** (atau bcrypt cost ≥ 12). Dilarang MD5/SHA-1/SHA-256 polos untuk password.
+- Gunakan **argon2id** (atau bcrypt cost ≥ 12). Do not MD5/SHA-1/SHA-256 polos untuk password.
 - **Anti-enumerasi**: pesan error login selalu "Email atau password salah", bukan "email tidak terdaftar".
 - **Rate limit** per IP + per akun (mis. 5 gagal / 15 menit, lalu backoff), dan log percobaan gagal.
 - Jangan log password, token, atau hash. Jangan kirim password ke analytics/error tracker.
@@ -154,7 +154,7 @@ Untuk integrasi server-ke-server:
 
 ## 8. OAuth / Social Login
 
-- Wajib **`state`** acak (disimpan di cookie/sesi) + **PKCE** (`code_challenge`/`code_verifier`).
+- Must **`state`** acak (disimpan di cookie/sesi) + **PKCE** (`code_challenge`/`code_verifier`).
 - Validasi `redirect_uri` terhadap allowlist absolut; dilarang open redirect.
 - Petakan akun berdasarkan `provider + providerAccountId`, bukan email mentah (email bisa tidak terverifikasi).
 - Jika email dari provider bentrok dengan akun lokal, minta verifikasi, jangan auto-merge.

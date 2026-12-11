@@ -59,9 +59,9 @@ Setiap halaman web publik (Landing page, Katalog, Blog, Checkout) wajib menarget
 1. **Aspek Rasio Eksplisit**:
    Setiap tag `<img>`, video, iframe, atau slider **wajib** mencantumkan `width`, `height`, atau kelas Tailwind `aspect-[16/9]`, `aspect-square`.
 2. **Skeleton Matching**:
-   Skeleton loader wajib memiliki dimensi dan padding yang **100% identik** dengan kartu yang akan dimuat. Dilarang kartu melompat ketika data selesai ditarik dari API.
+   Skeleton loader wajib memiliki dimensi dan padding yang **100% identik** dengan kartu yang akan dimuat. Do not kartu melompat ketika data selesai ditarik dari API.
 3. **No Late Banner Injections**:
-   Dilarang menyisipkan banner pengumuman di atas header yang mendorong seluruh konten ke bawah setelah loading selesai. Jika ada banner, reservasi tingginya sejak awal.
+   Do not menyisipkan banner pengumuman di atas header yang mendorong seluruh konten ke bawah setelah loading selesai. Jika ada banner, reservasi tingginya sejak awal.
 
 ---
 
@@ -69,7 +69,7 @@ Setiap halaman web publik (Landing page, Katalog, Blog, Checkout) wajib menarget
 
 ### A. Hierarki Semantik HTML5
 - **Tepat Satu `<h1>`**: Setiap halaman hanya boleh memiliki satu `<h1>` yang mendefinisikan topik utama.
-- **Hierarki Berurutan**: `<h1>` $\to$ `<h2>` $\to$ `<h3>`. Dilarang melompat dari `<h1>` langsung ke `<h4>`.
+- **Hierarki Berurutan**: `<h1>` $\to$ `<h2>` $\to$ `<h3>`. Do not melompat dari `<h1>` langsung ke `<h4>`.
 - **Elemen Semantik Murni**: Gunakan `<header>`, `<nav>`, `<main>`, `<section>`, `<article>`, `<aside>`, dan `<footer>`, bukan sekadar lautan `<div>`.
 
 ### B. Meta & Social Graph Lengkap
@@ -106,9 +106,9 @@ Sertakan rich schema untuk membantu Googlebot mengindeks data:
 ### A. Runtime Bun & Zero Dependency Bloat
 - Gunakan **Bun** karena footprint RAM-nya kecil dan startup cepat: terukur 9–17 ms untuk endpoint JSON, 29–82 ms bila sudah menyentuh Postgres (lihat [Tech Stack & Tooling](./stack-tooling.md) §8.B.2–B.3). Jangan menjanjikan angka di bawah itu tanpa mengukur.
 - **Haram Mengimpor Pustaka Raksasa**:
-  - ❌ Dilarang `moment.js` (65KB) $\to$ ✅ Gunakan native `Intl.DateTimeFormat` atau Day.js ringan jika butuh helper.
-  - ❌ Dilarang `lodash` (70KB) $\to$ ✅ Gunakan JavaScript ES2024 native (`structuredClone`, `Array.prototype.findLast`, `Object.groupBy`).
-  - ❌ Dilarang library ikon raksasa 2MB $\to$ ✅ Gunakan komponen SVG mandiri [`<AppIcon>`](../assets/AppIcon.vue).
+  - ❌ Do not `moment.js` (65KB) $\to$ ✅ Gunakan native `Intl.DateTimeFormat` atau Day.js ringan jika butuh helper.
+  - ❌ Do not `lodash` (70KB) $\to$ ✅ Gunakan JavaScript ES2024 native (`structuredClone`, `Array.prototype.findLast`, `Object.groupBy`).
+  - ❌ Do not library ikon raksasa 2MB $\to$ ✅ Gunakan komponen SVG mandiri [`<AppIcon>`](../assets/AppIcon.vue).
 
 ---
 

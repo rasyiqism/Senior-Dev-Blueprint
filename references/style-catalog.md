@@ -9,7 +9,7 @@ Katalog ini adalah **referensi pilihan gaya** (bukan spesifikasi personal sedeta
 - **Satu halaman = satu gaya utama.** Jangan campur dua gaya/metafora material.
 - **Formula:** `Base Style (1)` + `Card Grammar (1)` + `Section Rhythm (1)` + `Micro-Motion Pack (1)` + `1 accent action color`.
 - **Batas sistem:** 1 font display + 1 font body (+ mono hanya untuk data/kode). Radius konsisten (0/4/8px). Shadow maksimal 1 level.
-- **Wajib lolos hukum skill:** kontras WCAG AA, target sentuh >= 44px, `prefers-reduced-motion`, state lengkap (default/hover/focus/active/disabled/loading/error/empty), no purple-neon-AI gradient, no card-in-card, mobile full-edge.
+- **Must lolos hukum skill:** kontras WCAG AA, target sentuh >= 44px, `prefers-reduced-motion`, state lengkap (default/hover/focus/active/disabled/loading/error/empty), no purple-neon-AI gradient, no card-in-card, mobile full-edge.
 - **Tes slop:** kalau kartu bisa dihapus jadi layout garis/ruang tanpa hilang makna, hapus kartu. Kalau aksen dipakai di semua tempat, itu bukan aksen.
 - **Brand klien menang atas warna;** layout/motion/aksesibilitas tetap ikut fondasi skill.
 

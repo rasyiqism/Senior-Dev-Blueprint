@@ -129,7 +129,7 @@ await db.update(users).set(input).where(eq(users.id, session.userId))
 
 ### B. Log, error, dan secret hygiene
 
-- Dilarang log password, token, cookie, API key, authorization header, isi kartu, atau PII mentah (email/telepon/alamat/NIK). Redaksi terpusat sebelum output ([Observability](./observability.md) §2).
+- Do not log password, token, cookie, API key, authorization header, isi kartu, atau PII mentah (email/telepon/alamat/NIK). Redaksi terpusat sebelum output ([Observability](./observability.md) §2).
 - Error yang dikembalikan ke publik: kode stabil + pesan aman + `requestId`. Stack trace, SQL, path server, dan respons provider hanya di log internal.
 - Jangan mengirim body request mentah ke error tracker/analytics; sanitasi field sensitif dan batasi ukuran payload.
 - Secret hanya dari env/secret manager, tidak pernah di bundle client (`VITE_*`), URL query, atau response API.
