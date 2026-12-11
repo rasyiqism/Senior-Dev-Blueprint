@@ -543,3 +543,4 @@ Rule: **do not measure without action.** Every metric has an owner and a thresho
 
 - [ ] The 10-question walkthrough in §7.1 runs at 390px + desktop, keyboard only.
 - [ ] Empty/error/failed views are tested with the network off and a filter that returns no results.
+- [ ] The **4-Block Delivery Gate** in [`ui-ux-craft.md` §14](./ui-ux-craft.md#14-mandatory-4-block-delivery-gate-passfail-report) passes with recorded click-through evidence and zero console errors.
