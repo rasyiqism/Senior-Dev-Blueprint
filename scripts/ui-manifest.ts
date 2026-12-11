@@ -20,7 +20,7 @@ type Json = Record<string, unknown>
 const STATUSES = new Set(['draft', 'stable', 'deprecated'])
 const args = process.argv.slice(2)
 
-const flags = new Set(args.filter((a) => a.startsWith('--')))
+const flags = new Set(args.filter((a: string) => a.startsWith('--')))
 const positional: string[] = []
 for (let i = 0; i < args.length; i++) {
   const arg = args[i]
@@ -249,7 +249,7 @@ if (auditDir) {
       if (entry.name.includes('design-system')) continue
       const lines = fs.readFileSync(full, 'utf-8').split('\n')
       const rel = path.relative(process.cwd(), full)
-      lines.forEach((line, index) => {
+      lines.forEach((line: string, index: number) => {
         const loc = `${rel}:${index + 1}`
         if (CLASS_PATTERN.test(line)) findings.push(`Hex/arbitrary class: ${loc}`)
         if (OUTLINE_NONE_PATTERN.test(line) && !FOCUS_REPLACEMENT_PATTERN.test(line)) {
