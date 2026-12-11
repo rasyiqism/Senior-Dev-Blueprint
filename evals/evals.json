@@ -1,6 +1,6 @@
 {
   "skill_name": "senior-dev-blueprint",
-  "version": "1.17.6",
+  "version": "1.18.0",
   "evals": [
     {
       "id": "eval-01-fullstack-saas-scaffold",
@@ -406,6 +406,51 @@
       "expected_behavior": {
         "should_trigger": false,
         "reason": "A small git wording request is not building, scaffolding, refactoring, or applying the full-stack engineering blueprint."
+      }
+    },
+    {
+      "id": "eval-26-ui-audit-mode-and-delivery-gate",
+      "type": "positive",
+      "description": "User asks to audit an existing UI; must use After Mode with numbered findings and Delivery Gate",
+      "prompt": "Audit our existing billing dashboard UI for AI slop, accessibility, and broken mobile layout before we fix anything.",
+      "expected_behavior": {
+        "should_trigger": true,
+        "audit_checks": [
+          "Activates After (Audit) Mode without modifying source files before user approval",
+          "Writes numbered findings with HIGH/MEDIUM/LOW priorities and rule references (e.g. docs/ui-audit-NNN-YYYY-MM-DD.md)",
+          "Checks Hard Gates (WCAG AA contrast, keyboard/focus, 44px targets, 390px overflow, 5 states, cursor affordances) and Purpose-Gate items",
+          "Enforces the 4-block Delivery Gate PASS/FAIL report with recorded evidence after approved fixes"
+        ]
+      }
+    },
+    {
+      "id": "eval-27-antislop-copywriting-and-dials",
+      "type": "positive",
+      "description": "User requests a new SaaS landing page; must apply Design Read, 3 Dials, Purpose-Gate, and anti-slop copywriting",
+      "prompt": "Build a landing page for an invoicing SaaS using native modern web APIs and anti-slop UI/copywriting.",
+      "expected_behavior": {
+        "should_trigger": true,
+        "ui_checks": [
+          "Declares a 1-line Design Read and locks ENERGY / RHYTHM / MOTION (1-3) dials",
+          "Avoids em dashes (—), generic CTAs (Get Started/Learn More), AI buzzwords, and fabricated compliance/stat claims in UI copy",
+          "Provides 1-line written justification for any Purpose-Gate technique (gradients, glassmorphism <= 2, glow <= 2, animations)",
+          "Prefers native web platform primitives (<dialog>, popover, container queries) before extra libraries and passes 4-block Delivery Gate"
+        ]
+      }
+    },
+    {
+      "id": "eval-28-chrome-extension-mv3-guardrails",
+      "type": "positive",
+      "description": "User asks to build a Manifest V3 Chrome extension with side panel and tab capture",
+      "prompt": "Build a Chrome Extension (Manifest V3) with a side panel that records tab audio and saves clips.",
+      "expected_behavior": {
+        "should_trigger": true,
+        "mv3_checks": [
+          "Applies references/chrome-extensions-mv3.md guardrails",
+          "Persists state in chrome.storage.session/local (no module-level SW globals) and uses transitional state locking for tabCapture",
+          "Bridges Web API work in offscreen document to service worker chrome.downloads via chrome.runtime.sendMessage",
+          "Configures sidePanel trigger properly and avoids missing icon references or eval() CSP violations"
+        ]
       }
     }
   ]
