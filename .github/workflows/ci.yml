@@ -21,6 +21,9 @@ jobs:
       - name: Validate Skill Integrity
         run: bun scripts/validate-skill.ts
 
+      - name: Verify Plugin Skill Mirror Sync
+        run: bun scripts/sync-plugin-skills.ts --check
+
       - name: Run Script Unit Tests
         run: bun test scripts/ui-manifest.test.ts
 

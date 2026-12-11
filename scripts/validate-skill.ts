@@ -338,6 +338,45 @@ if (!fs.existsSync(PACKAGE_JSON_PATH)) {
   }
 }
 
+// 8. Validate multi-agent plugin manifests & skills mirror
+const PLUGIN_MANIFESTS = [
+  'plugin.json',
+  '.claude-plugin/plugin.json',
+  '.codex-plugin/plugin.json',
+  '.cursor-plugin/plugin.json',
+  '.kimi-plugin/plugin.json',
+  '.qoder-plugin/plugin.json',
+];
+let pluginErrors = 0;
+for (const relPath of PLUGIN_MANIFESTS) {
+  const fullPath = path.join(ROOT_DIR, relPath);
+  if (!fs.existsSync(fullPath)) {
+    report.errors.push(`Missing plugin manifest: ${relPath}`);
+    pluginErrors += 1;
+    continue;
+  }
+  try {
+    const manifest = JSON.parse(fs.readFileSync(fullPath, 'utf-8'));
+    if (skillVersion && manifest.version !== skillVersion) {
+      report.errors.push(`Version drift: SKILL.md is ${skillVersion} but ${relPath} is ${manifest.version ?? '<missing>'}.`);
+      pluginErrors += 1;
+    }
+  } catch (err: any) {
+    report.errors.push(`Failed to parse ${relPath}: ${err.message}`);
+    pluginErrors += 1;
+  }
+}
+if (pluginErrors === 0) {
+  report.passed.push(`All ${PLUGIN_MANIFESTS.length} multi-agent plugin manifests are valid and in version sync (${skillVersion}).`);
+}
+
+const PLUGIN_SKILL_MIRROR = path.join(ROOT_DIR, 'skills', 'senior-dev-blueprint', 'SKILL.md');
+if (!fs.existsSync(PLUGIN_SKILL_MIRROR)) {
+  report.errors.push('skills/senior-dev-blueprint/SKILL.md is missing (run: bun scripts/sync-plugin-skills.ts).');
+} else {
+  report.passed.push('Plugin skill mirror (skills/senior-dev-blueprint/SKILL.md) is present.');
+}
+
 // Print Results
 console.log('✅ PASSED CHECKS:');
 for (const p of report.passed) {

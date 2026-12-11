@@ -1,0 +1,85 @@
+name: Release Image (Prebuilt)
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: release-image-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    # Use GitHub Environment (production/staging) so secrets/variables are scoped.
+    # Configure required values from config/env.manifest.json as Environment secrets/variables.
+    environment: production
+    env:
+      IMAGE_NAME: ghcr.io/${{ github.repository }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install + quality gates (must pass before building image)
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          bun install --frozen-lockfile
+          bun run locales:build
+          bun run typecheck
+          bun run env:check
+          bun run structure:check
+          bun run db:check
+          bun test
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract image metadata (tags + labels)
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.IMAGE_NAME }}
+          tags: |
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=sha
+
+      - name: Build and push prebuilt image
+        id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          # Pass only non-secret build-time VITE_* values. Never pass server secrets as build args.
+          build-args: |
+            VITE_API_BASE_URL=${{ vars.VITE_API_BASE_URL }}
+            VITE_APP_NAME=${{ vars.VITE_APP_NAME }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Output image digest (deploy by digest)
+        run: |
+          echo "Image pushed: ${{ env.IMAGE_NAME }}"
+          echo "Digest: ${{ steps.build.outputs.digest }}"
+          echo "Deploy on VPS with: docker pull ${{ env.IMAGE_NAME }}@${{ steps.build.outputs.digest }}"

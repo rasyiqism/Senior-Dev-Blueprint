@@ -1,0 +1,16 @@
+{
+  "name": "senior-dev-blueprint",
+  "owner": {
+    "name": "Rasyiqi"
+  },
+  "metadata": {
+    "description": "Stack-agnostic full-stack engineering blueprint for AI coding agents."
+  },
+  "plugins": [
+    {
+      "name": "senior-dev-blueprint",
+      "source": "./",
+      "description": "Stack-agnostic full-stack engineering blueprint for AI coding agents: anti-slop UI/UX, zero-trust security, clean architecture, and production CI/CD."
+    }
+  ]
+}

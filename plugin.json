@@ -1,0 +1,12 @@
+{
+  "name": "senior-dev-blueprint",
+  "displayName": "Senior Dev Blueprint",
+  "version": "1.21.0",
+  "description": "Stack-agnostic full-stack engineering blueprint for AI coding agents: anti-slop UI/UX, zero-trust security, clean architecture, and production CI/CD.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Scaffold a new resource-efficient Bun + Astro + Vue + Drizzle SaaS app following senior-dev-blueprint",
+    "Audit our existing UI for AI slop, WCAG AA contrast, and 390px mobile layout using After Mode",
+    "Add an idempotent webhook handler and subscription state machine following billing-subscriptions.md"
+  ]
+}

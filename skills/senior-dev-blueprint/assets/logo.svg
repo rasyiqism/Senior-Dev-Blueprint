@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Senior Dev Blueprint Logo">
+  <!-- Safe light card backing so the slate+amber mark reads crisply on both light and dark GitHub themes -->
+  <rect x="4" y="4" width="120" height="120" rx="20" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2" />
+
+  <!-- Subtle architectural grid rails -->
+  <g stroke="#E2E8F0" stroke-width="1.5">
+    <line x1="28" y1="16" x2="28" y2="112" />
+    <line x1="100" y1="16" x2="100" y2="112" />
+    <line x1="16" y1="28" x2="112" y2="28" />
+    <line x1="16" y1="100" x2="112" y2="100" />
+  </g>
+
+  <!-- Interlocking blueprint frame (amber + deep slate) -->
+  <rect x="28" y="28" width="72" height="16" rx="2" fill="#D97706" stroke="#0F172A" stroke-width="2.5" />
+  <rect x="28" y="28" width="16" height="56" rx="2" fill="#F59E0B" stroke="#0F172A" stroke-width="2.5" />
+  <rect x="84" y="44" width="16" height="56" rx="2" fill="#0F172A" />
+  <rect x="44" y="84" width="56" height="16" rx="2" fill="#D97706" stroke="#0F172A" stroke-width="2.5" />
+
+  <!-- Inner 2x2 architectural core -->
+  <rect x="52" y="52" width="12" height="12" fill="#0F172A" />
+  <rect x="64" y="52" width="12" height="12" fill="#F59E0B" />
+  <rect x="52" y="64" width="12" height="12" fill="#F59E0B" />
+  <rect x="64" y="64" width="12" height="12" fill="#0F172A" />
+</svg>

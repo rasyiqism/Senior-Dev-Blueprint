@@ -1,0 +1,31 @@
+{
+  "name": "senior-dev-blueprint",
+  "version": "1.21.0",
+  "description": "Stack-agnostic full-stack engineering blueprint for AI coding agents: anti-slop UI/UX, zero-trust security, clean architecture, and production CI/CD.",
+  "author": {
+    "name": "Rasyiqi",
+    "url": "https://github.com/rasyiqism"
+  },
+  "homepage": "https://github.com/rasyiqism/Senior-Dev-Blueprint",
+  "repository": "https://github.com/rasyiqism/Senior-Dev-Blueprint",
+  "license": "MIT",
+  "keywords": [
+    "engineering-blueprint",
+    "anti-slop",
+    "ui-ux",
+    "security",
+    "agent-skills"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Senior Dev Blueprint",
+    "shortDescription": "Stack-agnostic full-stack engineering blueprint for AI coding agents.",
+    "longDescription": "Production engineering standards, anti-slop UI/UX (3-Dial Liveliness, Purpose-Gate, Delivery Gate), zero-trust security, clean architecture, and CI/CD for any stack (default greenfield: Bun, Astro, Vue, Drizzle).",
+    "developerName": "Rasyiqi",
+    "category": "Productivity",
+    "brandColor": "#D97706",
+    "composerIcon": "./assets/logo.svg",
+    "logo": "./assets/logo.svg",
+    "screenshots": ["./.github/social-preview.png"]
+  }
+}

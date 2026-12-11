@@ -102,6 +102,23 @@ This repo is **not** an app template that runs by itself. It is a *rule + refere
 
 ### 1. Install the skill
 
+#### Option A: Native Plugin (Recommended — Zero Project Clutter)
+
+Install once as a global plugin in your IDE or AI CLI without creating `.agents/`, `.claude/`, `.cursor/`, or `.codex/` folders inside your projects:
+
+- **Antigravity:**
+  ```bash
+  agy plugin install https://github.com/rasyiqism/Senior-Dev-Blueprint
+  ```
+- **Claude Code:**
+  ```bash
+  claude plugin marketplace add rasyiqism/Senior-Dev-Blueprint
+  claude plugin install senior-dev-blueprint@senior-dev-blueprint
+  ```
+- **Cursor / Codex / Kimi / Qoder:** Use your editor's plugin marketplace / GitHub URL install pointing to `https://github.com/rasyiqism/Senior-Dev-Blueprint`.
+
+#### Option B: npm CLI (Fallback / Per-Workspace)
+
 Install directly from npm (without cloning this repo):
 
 ```bash

@@ -1,0 +1,16 @@
+{
+  "name": "senior-dev-blueprint",
+  "description": "Stack-agnostic full-stack engineering blueprint skill/plugin for AI coding agents.",
+  "owner": {
+    "name": "Rasyiqi",
+    "url": "https://github.com/rasyiqism"
+  },
+  "plugins": [
+    {
+      "name": "senior-dev-blueprint",
+      "source": "./",
+      "version": "1.21.0",
+      "description": "Stack-agnostic full-stack engineering blueprint for AI coding agents: anti-slop UI/UX, zero-trust security, clean architecture, and production CI/CD."
+    }
+  ]
+}

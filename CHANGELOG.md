@@ -12,6 +12,13 @@ Release notes on GitHub should be generated from commits (`gh release create --g
 ### Added
 - (add unreleased items here)
 
+## [1.21.0] - 2026-12-11
+
+### Added
+- **Multi-Agent Native Plugin Support (Plugin-First):** Added plugin manifests for Antigravity (`plugin.json`), Claude Code (`.claude-plugin/`), Codex CLI (`.codex-plugin/`, `.agents/plugins/`), Cursor (`.cursor-plugin/`), Kimi (`.kimi-plugin/`), and Qoder (`.qoder-plugin/`), plus `assets/logo.svg` for Marketplace bundling.
+- Added `scripts/sync-plugin-skills.ts` (`--check` in CI) to mirror the root skill payload into `skills/senior-dev-blueprint/` without bloating the npm tarball.
+- Added plugin manifest & version-sync validation in `scripts/validate-skill.ts`.
+
 ## [1.20.0] - 2026-12-11
 
 ### Changed

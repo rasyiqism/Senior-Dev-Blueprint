@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "include": ["src", "scripts"],
+  "lineBudgets": [
+    { "glob": "src/client/components/**/*.vue", "max": 250, "label": "component" },
+    { "glob": "src/client/views/**/*.vue", "max": 300, "label": "view" },
+    { "glob": "src/client/composables/**/*.ts", "max": 200, "label": "composable" },
+    { "glob": "src/server/modules/**/routes.ts", "max": 150, "label": "route" },
+    { "glob": "src/server/modules/**/*.ts", "max": 300, "label": "module" },
+    { "glob": "src/server/core/**/*.ts", "max": 300, "label": "core" },
+    { "glob": "src/**/utils/**/*.ts", "max": 200, "label": "util" },
+    { "glob": "src/shared/**/*.ts", "max": 200, "label": "shared" },
+    { "glob": "scripts/**/*.ts", "max": 500, "label": "tooling" }
+  ],
+  "defaultBudget": 400,
+  "exempt": [
+    "**/*.test.ts",
+    "**/*.spec.ts",
+    "**/__tests__/**",
+    "**/*.d.ts",
+    "**/seed*.ts"
+  ],
+  "forbidBarrelFiles": true,
+  "maxExportsPerFile": 15,
+  "junkDrawerMaxExports": 8,
+  "moduleRoot": "src/server/modules",
+  "modulePublicFiles": ["routes.ts", "service.ts", "repository.ts", "schema.ts", "types.ts"],
+  "forbidCrossLayer": [
+    {
+      "from": "src/client/**",
+      "to": "src/server/**",
+      "message": "Client must not import server code (secrets & bundle leak)."
+    },
+    {
+      "from": "src/server/**",
+      "to": "src/client/**",
+      "message": "Server must not import client code (reversed dependency)."
+    },
+    {
+      "from": "src/shared/**",
+      "to": "src/{client,server}/**",
+      "message": "Shared must be free of client/server; only types, validation, and constants."
+    }
+  ],
+  "aliases": {
+    "@": "src"
+  }
+}

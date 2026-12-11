@@ -1,0 +1,19 @@
+{
+  "name": "senior-dev-blueprint",
+  "interface": {
+    "displayName": "Senior Dev Blueprint"
+  },
+  "plugins": [
+    {
+      "name": "senior-dev-blueprint",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE"
+      },
+      "category": "Productivity"
+    }
+  ]
+}
