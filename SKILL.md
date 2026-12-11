@@ -89,8 +89,8 @@ This skill is designed with progressive disclosure. For deep-dive specifications
 - **Desktop & Android Resource Optimization**:
   - **Desktop**: Prefer **Tauri v2** (Rust + native OS WebView, RAM ~30–50MB, binary <10MB). Avoid Electron (300MB–600MB+ RAM).
   - **Android**: Prefer **Kotlin + Jetpack Compose** (RAM <60–80MB, LMK-safe, 60/120 FPS render, WorkManager batched sync).
-- **Default Greenfield Runtime**: **Bun** (`bun run`, `bun test`, `bunx`, native Bun APIs) when starting from scratch; on existing Node/Python/Go/Rust repos, use the project's native runtime.
-- **Default Greenfield Frontend**: **Vue 3 with `<script setup lang="ts">`** or **Astro / Nuxt 3 SSG** for SEO-first content portals; on React/Next.js/Svelte/Solid repos, port the component contracts (`AppIcon`, `BottomSheet`, `AppToast`) idiomatically.
+- **Default Greenfield Runtime & Backend**: **Bun + Elysia / Hono** (`bun run`, `bun test`, native Bun APIs) for web/API services, and **Rust (Axum/Actix)** for CPU-bound hot paths or extreme memory/throughput needs; on existing Node/Python/Go/Rust repos, use the project's native runtime.
+- **Default Greenfield Frontend**: **Astro** (with **`@astrojs/vue` islands** for interactive sections) on SEO-first/public pages, and **Vue 3 with `<script setup lang="ts">`** (or Nuxt 3 SSG/SSR) for interactive SaaS/app surfaces; on React/Next.js/Svelte/Solid repos, port the component contracts (`AppIcon`, `BottomSheet`, `AppToast`) idiomatically.
 - **Styling**: **Tailwind CSS v4** & Design Tokens (or CSS custom properties in any CSS setup).
 - **Default Greenfield Database & ORM**: **Drizzle ORM** (Priority 1) with PostgreSQL or SQLite; on other ORMs/query builders, keep schemas strictly typed and execute multi-step mutations inside atomic transactions.
 - **No Database Foreign Keys (Application-Level Integrity)**: No FK constraints in DB (`.references()`, `FOREIGN KEY`). Use plain typed columns with explicit indexes, and manage referential integrity at the application layer inside atomic transactions. Prevents lock contention, eases sharding, and avoids accidental cascade deletes.

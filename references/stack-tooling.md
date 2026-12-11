@@ -484,10 +484,10 @@ Rule: **Rust enters only for services that genuinely need it**, called over HTTP
 
 | Need | Choice | Resource & SEO notes |
 | :--- | :--- | :--- |
-| Public pages, blogs, company profiles, catalogs that must be indexed | **Astro** (static/SSG + islands) | Finished HTML, initial JS near 0; Lighthouse 100 is easy. |
-| Public site + needs dynamic per-request data/SSR | **Nuxt 3 (SSR/ISR) / Astro SSR** | There is a server process; monitor RAM & cache. |
+| Public pages, blogs, company profiles, catalogs that must be indexed | **Astro** (static/SSG) + **`@astrojs/vue` islands** where interactive | Finished HTML, initial JS near 0 on static parts; hydrate Vue islands only with `client:visible` / `client:idle`. |
+| Public site + needs dynamic per-request data/SSR | **Nuxt 3 (SSR/ISR) / Astro SSR + `@astrojs/vue`** | There is a server process; monitor RAM & cache. |
 | SaaS/dashboard behind login | **Vue 3 + Vite (SPA)** | SEO is irrelevant; 150–250 KB gzip JS is still reasonable. |
-| Public + app in one product | **Astro for public pages + Vue SPA on app routes** | Two entries, one repo; do not force one mode for all routes. |
+| Public + app in one product | **Astro (`@astrojs/vue` islands) for public pages + Vue SPA on app routes** | Two entries, one repo; share UI tokens/components without forcing SPA on marketing pages. |
 | Native mobile | **Kotlin + Compose** (Android) / **SwiftUI** (iOS) | See [Android UI/UX Craft](./android-ui-ux-craft.md). |
 | Desktop | **Tauri v2** if OS access is needed; web/PWA if that is enough | Tauri uses the OS WebView; Electron only if absolute Chromium consistency is required. |
 
