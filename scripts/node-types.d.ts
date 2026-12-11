@@ -45,6 +45,7 @@ declare const process: {
 
 interface ImportMeta {
   readonly main: boolean
+  readonly dir: string
 }
 
 declare module 'bun:test' {

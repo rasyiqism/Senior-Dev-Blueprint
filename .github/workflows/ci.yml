@@ -24,6 +24,9 @@ jobs:
       - name: Run Script Unit Tests
         run: bun test scripts/ui-manifest.test.ts
 
+      - name: Verify Evals Suite
+        run: bun scripts/run-evals.ts
+
       - name: Check Shell Scripts Syntax
         run: |
           for script in scripts/*.sh; do
