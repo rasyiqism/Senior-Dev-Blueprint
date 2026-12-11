@@ -45,7 +45,7 @@ This repo is **not** an app template that runs by itself. It is a *rule + refere
 - **App-Like Mobile:** 390px full-edge, bottom sheet, thumb-zone actions.
 - **Atomic & Safe:** transactions, cache, webhook idempotency, anti-IDOR/SSRF.
 - **Deploy Safe:** prebuilt image (tag+digest), pull image on VPS, rollback by digest.
-- **Efficient:** Bun + Vue 3 + Tailwind v4 + Drizzle (lean runtime/resource).
+- **Stack-Adaptable & Efficient:** Works on any existing stack (React, Next.js, Svelte, Go, Python, Rust) using idiomatic equivalents, with **Bun + Vue 3 + Tailwind v4 + Drizzle** as the lean greenfield default.
 
 ---
 
@@ -54,7 +54,7 @@ This repo is **not** an app template that runs by itself. It is a *rule + refere
 | Pillar | Core Focus |
 | :--- | :--- |
 | **0. How the Work Is Done** | Read before write, smallest diff, checkpoint commits, honest verification. |
-| **I. Engineering & Architecture** | Bun, Vue 3, Tailwind v4, Drizzle. Small modular (<300-400 lines), no-FK (app-level integrity), seed-first. |
+| **I. Engineering & Architecture** | Stack-adaptable (default: Bun, Vue 3, Tailwind v4, Drizzle). Small modular (<300-400 lines), no-FK (app-level integrity), seed-first. |
 | **II. UI/UX (Anti-Slop)** | Open layout, mobile full-edge, consistent components (ui-manifest), `<AppIcon>`, meaningful micro-interactions. |
 | **III. Security (Zero Trust)** | Server-session identity, RBAC, anti-IDOR, anti-SSRF, HMAC webhook verify. |
 | **IV. Quality & Performance** | Testing pyramid, CI gates, Lighthouse/Core Web Vitals targets, observability. |

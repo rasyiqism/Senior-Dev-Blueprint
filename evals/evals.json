@@ -1,6 +1,6 @@
 {
   "skill_name": "senior-dev-blueprint",
-  "version": "1.18.0",
+  "version": "1.19.0",
   "evals": [
     {
       "id": "eval-01-fullstack-saas-scaffold",
@@ -450,6 +450,21 @@
           "Persists state in chrome.storage.session/local (no module-level SW globals) and uses transitional state locking for tabCapture",
           "Bridges Web API work in offscreen document to service worker chrome.downloads via chrome.runtime.sendMessage",
           "Configures sidePanel trigger properly and avoids missing icon references or eval() CSP violations"
+        ]
+      }
+    },
+    {
+      "id": "eval-29-stack-agnostic-existing-repo",
+      "type": "positive",
+      "description": "User asks to add a billing webhook and UI page to an existing React/Next.js + Postgres repo; must adapt blueprint principles without forcing Bun/Vue",
+      "prompt": "In our existing React + Next.js + PostgreSQL app, add a Stripe subscription webhook handler and a billing settings page following senior-dev-blueprint.",
+      "expected_behavior": {
+        "should_trigger": true,
+        "stack_checks": [
+          "Respects the existing React/Next.js/PostgreSQL stack and does not rewrite or force-migrate to Bun/Vue",
+          "Applies references/stack-tooling.md stack-agnostic mapping idiomatically",
+          "Applies references/billing-subscriptions.md invariants (minor-unit integers, raw-body HMAC verification, monotonic state transitions, idempotency)",
+          "Applies UI/UX anti-slop rules, docs/ui-manifest.json memory, and 4-block Delivery Gate in TSX components"
         ]
       }
     }
