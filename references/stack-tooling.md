@@ -84,15 +84,15 @@ Tailwind CSS v4 is used with CSS-first configuration and `@theme` directives.
 Drizzle provides end-to-end TypeScript safety with zero runtime code generation overhead.
 
 ### Schema Definition Standards:
-- Tempatkan schema inti/shared di `src/server/db/schema.ts`; tabel milik satu domain boleh hidup di `src/server/modules/<domain>/schema.ts`. Seed mengikuti aturan yang sama: orchestrator di `src/server/db/seed.ts` (lihat [Seed-First Data Law](./seed-first-law.md)).
-- Selalu pakai primary key UUID bertipe `text` dengan default `gen_random_uuid()` (atau `defaultRandom()`), konsisten dengan starter [`db-schema-starter.ts`](../assets/db-schema-starter.ts).
+- Place core/shared schemas in `src/server/db/schema.ts`; tables owned by a single domain may live in `src/server/modules/<domain>/schema.ts`. Seeding follows the same rule: the orchestrator is in `src/server/db/seed.ts` (see [Seed-First Data Law](./seed-first-law.md)).
+- Always use a UUID primary key typed as `text` with a `gen_random_uuid()` default (or `defaultRandom()`), consistent with the starter [`db-schema-starter.ts`](../assets/db-schema-starter.ts).
 - Explicitly define `created_at` and `updated_at` timestamps on all business entities.
 - Store monetary values as integers (e.g., IDR in full units, USD in cents) to prevent floating-point rounding errors.
 - **NO FOREIGN KEY CONSTRAINTS (Application-Level Integrity)**:
-  - **Do not memakai foreign key constraint di database** (`.references()`, `FOREIGN KEY ... REFERENCES`).
-  - Kolom relasi didefinisikan sebagai kolom biasa bertipe (misal `userId: text('user_id').notNull()`) dan diberi index eksplisit.
-  - Validasi keberadaan entitas relasi dan integritas data dikelola sepenuhnya di **Application Layer** dalam transaksi atomik (`db.transaction`).
-  - **Alasan**: Menghindari *lock contention* pada tabel rujukan saat traffic tinggi, memudahkan sharding/pemisahan database, mempercepat proses migrasi tanpa constraint locks, dan mencegah bencana `CASCADE DELETE` yang tidak sengaja menghapus data finansial penting.
+  - **Do not use foreign key constraints in the database** (`.references()`, `FOREIGN KEY ... REFERENCES`).
+  - Relation columns are defined as plain typed columns (e.g. `userId: text('user_id').notNull()`) with an explicit index.
+  - The existence of related entities and data integrity are managed entirely in the **Application Layer** inside atomic transactions (`db.transaction`).
+  - **Reason**: avoids *lock contention* on referenced tables under high traffic, makes sharding/database splitting easier, speeds up migrations without constraint locks, and prevents `CASCADE DELETE` disasters that silently delete critical financial data.
 
 ```typescript
 import { pgTable, text, timestamp, integer, boolean, index } from 'drizzle-orm/pg-core';
@@ -115,18 +115,18 @@ export const orders = pgTable('orders', {
 
 ## 5. Zero-Tolerance Quality Gates & Git Automation (Husky, Lint, Typecheck)
 
-Standar Rasyiqi adalah **Zero Tolerance**: Tidak ada kompromi terhadap peringatan TypeScript atau linter.
+The Rasyiqi standard is **Zero Tolerance**: no compromise on TypeScript warnings or linter findings.
 
 ### A. Strict Typecheck & Linting
-- **`tsc --noEmit` Must 0 Error**: Kompilasi TypeScript wajib lolos tanpa satu pun kesalahan tipe.
-- **Strict ESLint / Linter Must 0 Error**:
-  - ❌ **DILARANG KERAS `eslint-disable`**: Do not menggunakan komentar `// eslint-disable-next-line` atau `/* eslint-disable */` untuk menyembunyikan masalah!
-  - ❌ **DILARANG `@ts-ignore` / `@ts-nocheck`**: Do not membungkam compiler TypeScript.
-  - ❌ **DILARANG `any` Liar**: Do not memakai tipe `any` sembarangan sebagai jalan pintas.
-- **"Solve, Don't Hide"**: Selesaikan masalah hingga ke akar penyebabnya (*solve the root cause*), jangan pernah menyapu bug ke bawah karpet!
+- **`tsc --noEmit` Must Exit 0 Errors**: the TypeScript build must pass with not a single type error.
+- **Strict ESLint / Linter Must Exit 0 Errors**:
+  - ❌ **`eslint-disable` IS STRICTLY FORBIDDEN**: Do not use `// eslint-disable-next-line` or `/* eslint-disable */` comments to hide problems!
+  - ❌ **`@ts-ignore` / `@ts-nocheck` ARE FORBIDDEN**: Do not silence the TypeScript compiler.
+  - ❌ **WILD `any` IS FORBIDDEN**: Do not use the `any` type carelessly as a shortcut.
+- **"Solve, Don't Hide"**: fix the problem at its root cause, never sweep bugs under the rug!
 
-### B. Otomasi Git Hooks dengan Husky
-Gunakan **Husky** untuk mengunci komitmen kode berkualitas sebelum masuk ke repositori git:
+### B. Git Hook Automation with Husky
+Use **Husky** to lock quality code before it reaches the git repository:
 - **`pre-commit` Hook**:
   ```bash
   #!/usr/bin/env sh
@@ -144,512 +144,512 @@ Gunakan **Husky** untuk mengunci komitmen kode berkualitas sebelum masuk ke repo
   bun run test:unit
   ```
 
-Dengan hook ini, git commit otomatis ditolak jika ada satu pun tipe error atau pelanggaran linter.
+With these hooks, a git commit is automatically rejected if there is a single type error or linter violation.
 
 ### C. Fast Automated Unit Tests & Test Coverage Mandate
-- **Unit Test Komprehensif**: Seluruh logika bisnis kritis (kalkulasi finansial, kupon, verifikasi signature HMAC, middleware otorisasi, sanitasi input) wajib memiliki pengujian unit di `src/__tests__/unit/`. Piramida lengkap, test DB nyata, determinisme, dan kebijakan flaky test ada di [Testing Strategy](./testing-strategy.md).
+- **Comprehensive Unit Tests**: All critical business logic (financial calculations, coupons, HMAC signature verification, authorization middleware, input sanitization) must have unit tests in `src/__tests__/unit/`. The full pyramid, real DB tests, determinism, and flaky-test policy are in [Testing Strategy](./testing-strategy.md).
 - **Must Monitor Test Coverage**:
-  - Jalankan pengujian cakupan kode menggunakan `bun test --coverage`.
-  - Fokus cakupan utama:
-    - **Logic Coverage $\ge 85\%$** untuk modul kalkulasi finansial, kuota, dan state machine pesanan.
-    - **Security Coverage 100%** untuk fungsi verifikasi signature HMAC, validator URL anti-SSRF, dan tenant guard multi-tenant anti-IDOR.
-  - Setiap bug yang ditemukan wajib dibuatkan *regression test case* baru sebelum bug diperbaiki (*Test-Driven Bug Fixing*).
-- Pengujian dijalankan menggunakan `bun test` dengan target durasi eksekusi cepat di bawah 30 detik.
+  - Run coverage using `bun test --coverage`.
+  - Primary coverage focus:
+    - **Logic Coverage $\ge 85\%$** for financial calculation modules, quotas, and order state machines.
+    - **Security Coverage 100%** for HMAC signature verification functions, anti-SSRF URL validators, and multi-tenant anti-IDOR tenant guards.
+  - Every bug found requires a new *regression test case* before the bug is fixed (*Test-Driven Bug Fixing*).
+- Tests run with `bun test`, targeting fast execution under 30 seconds.
 
 ### D. End-to-End (E2E) Integration Testing
-Unit test terisolasi tidak cukup untuk menjamin keandalan sistem produksi. Must jalankan pengujian aliran penuh hulu-ke-hilir:
-- **E2E Test Suites**: Disimpan di `src/__tests__/e2e/`.
-- **Skenario Must Diuji**:
-  1. *Complete Checkout Flow*: Pembeli memilih produk $\to$ membuat pesanan $\to$ simulasi webhook pembayaran terverifikasi HMAC $\to$ settlement saldo merchant bertambah $\to$ akses produk digital terbuka.
-  2. *Authentication & Session Lifecycle*: Registrasi $\to$ login $\to$ proteksi rute terotentikasi $\to$ rotasi sesi $\to$ logout bersih.
-  3. *Tenant Isolation E2E*: Memastikan merchant A tidak pernah bisa membaca atau memanipulasi data milik merchant B melalui API.
-- Jalankan via `bun test src/__tests__/e2e/` sebelum rilis atau deployment produksi.
+Isolated unit tests are not enough to guarantee production reliability. Full upstream-to-downstream flow tests must run:
+- **E2E Test Suites**: Stored in `src/__tests__/e2e/`.
+- **Scenarios That Must Be Tested**:
+  1. *Complete Checkout Flow*: buyer selects a product $\to$ creates an order $\to$ simulated HMAC-verified payment webhook $\to$ merchant balance settlement increases $\to$ digital product access opens.
+  2. *Authentication & Session Lifecycle*: registration $\to$ login $\to$ authenticated route protection $\to$ session rotation $\to$ clean logout.
+  3. *Tenant Isolation E2E*: ensure merchant A can never read or manipulate merchant B's data through the API.
+- Run via `bun test src/__tests__/e2e/` before release or production deployment.
 
-### E. Catat Progres ke File Markdown (`.md`) Secara Persisten
-Pengembangan sistem profesional **dilarang berjalan tanpa jejak dokumentasi yang transparan**:
-- **Work Log & Progress File**: Setiap pengerjaan fitur besar, proses refactoring arsitektur, atau sesi perbaikan sistem wajib mencatat status dan pencapaiannya ke dalam file markdown terstruktur (misal `docs/progress.md`, `ROADMAP.md`, atau file rencana kerja di repositori).
-- **Format Catatan Progres Standar**:
-  1. **Tujuan & Ruang Lingkup**: Apa yang dikerjakan dan apa batasan masalahnya.
-  2. **Daftar Tugas (*Checklist*)**: `[x]` untuk yang selesai, `[ ]` untuk yang tertunda.
-  3. **Keputusan Rekayasa (*Architectural Decision Records - ADR*)**: Mengapa memilih solusi A dibanding solusi B.
-  4. **Hasil Pengujian**: Status unit test, test coverage, dan verifikasi typecheck.
-  5. **Next Steps**: Panduan jelas untuk langkah kerja berikutnya agar tidak terjadi disorientasi konteks.
+### E. Record Progress to Markdown (`.md`) Files Persistently
+Professional system development **is forbidden from running without a transparent documentation trail**:
+- **Work Log & Progress File**: every large feature effort, architecture refactor, or system fix session must record its status and achievements in a structured markdown file (e.g. `docs/progress.md`, `ROADMAP.md`, or a work-plan file in the repository).
+- **Standard Progress Note Format**:
+  1. **Goal & Scope**: what is being worked on and what the problem boundaries are.
+  2. **Task List (*Checklist*)**: `[x]` for done, `[ ]` for pending.
+  3. **Engineering Decisions (*Architectural Decision Records - ADR*)**: why solution A was chosen over solution B.
+  4. **Test Results**: unit test status, test coverage, and typecheck verification.
+  5. **Next Steps**: clear guidance for the next work step so context is not lost.
 
-### F. In-Stride Documentation Law: Dokumentasi Dibuat Berbarengan dengan Kode
-Dokumentasi teknis adalah **bagian integral dari kode itu sendiri (*first-class engineering deliverable*)**, bukan pekerjaan sampingan yang ditunda-tunda hingga akhir proyek:
-- ❌ **DILARANG Menunda Dokumentasi (*Documentation Debt*)**:
-  - Do not merilis modul atau endpoint API baru tanpa memperbarui dokumentasi teknisnya seketika. Menunda dokumentasi berakibat pada dokumentasi yang basi, tidak akurat, atau bahkan tidak pernah ditulis sama sekali.
-- ✅ **STANDAR WAJIB: Dokumentasi "Sambil Lalu" (Continuous In-Stride)**:
-  1. **In-Code Documentation (TSDoc)**: Setiap composable, fungsi helper, interface DTO, atau service method wajib memiliki komentar TSDoc ringkas saat fungsi tersebut ditulis, menerangkan maksud bisnis (*intent*), parameter penting, dan potensi side-effect.
-  2. **Technical Markdown Guides (`docs/`)**: Saat membuat fitur integrasi (misal: webhook payment gateway, modul tracking CAPI, sistem otorisasi multi-tenant), dokumen panduan di folder `docs/` wajib dibuat atau disinkronkan pada siklus pengerjaan yang sama.
-  3. **Prinsip "Show, Don't Tell"**: Dokumentasi teknis wajib menyertakan contoh kode nyata yang dapat disalin (*copy-pasteable examples*), skema payload JSON, dan alur eksekusi konkret, bukan sekadar paragraf narasi kosong.
+### F. In-Stride Documentation Law: Docs Are Written Alongside Code
+Technical documentation is **an integral part of the code itself (*first-class engineering deliverable*)**, not side work postponed to the end of the project:
+- ❌ **FORBIDDEN to Postpone Documentation (*Documentation Debt*)**:
+  - Do not ship a new module or API endpoint without updating its technical documentation immediately. Postponing documentation leads to docs that are stale, inaccurate, or never written at all.
+- ✅ **REQUIRED STANDARD: "In-Stride" Documentation (Continuous In-Stride)**:
+  1. **In-Code Documentation (TSDoc)**: every composable, helper function, DTO interface, or service method must carry a concise TSDoc comment written as the function is written, explaining the business intent (*intent*), important parameters, and potential side effects.
+  2. **Technical Markdown Guides (`docs/`)**: when building an integration feature (e.g. payment gateway webhooks, CAPI tracking modules, multi-tenant authorization systems), the guide document under `docs/` must be created or synced in the same work cycle.
+  3. **"Show, Don't Tell" Principle**: technical documentation must include real, copy-pasteable code examples, JSON payload schemas, and concrete execution flows—not empty narrative paragraphs.
 
 ---
 
-## 6. Higienitas Variabel Lingkungan & Anti-Polusi `.env` (Zero `.env` Bloat)
+## 6. Environment Variable Hygiene & Anti-`.env` Pollution (Zero `.env` Bloat)
 
-Prinsip tegas Rasyiqi: **"Jangan semuanya di-.env-kan! Hanya variabel yang benar-benar rahasia (secrets), mendesak (urgent), dan fundamental yang masuk ke `.env`."**
+The firm Rasyiqi principle: **"Don't put everything in `.env`! Only variables that are truly secret, urgent, and fundamental belong in `.env`."**
 
-> Setelah menentukan variabelnya, daftarkan di `config/env.manifest.json` dan jalankan `bun run env:check`. Jangan pernah memakai `.env.example` sebagai sumber kebenaran — lihat [Env Single-Source & Sync Law](./env-config-sync.md).
+> After defining the variables, register them in `config/env.manifest.json` and run `bun run env:check`. Never use `.env.example` as the source of truth — see [Env Single-Source & Sync Law](./env-config-sync.md).
 
-### A. Apa yang BOLEH Masuk ke `.env`? (Hanya yang Urgent & Fundamental)
-1. **Kredensial & Rahasia Kriptografis Sejati (*True Secrets*)**:
-   - String koneksi database privat (`DATABASE_URL`).
-   - Kunci enkripsi / rahasia sesi & token (`JWT_SECRET`, `SESSION_SECRET`).
-   - Kunci privat atau server key API pihak ketiga (payment gateway server secret, AWS S3 secret key, Resend API key).
-2. **Pembeda Lingkungan Produksi (*Core Environment Flags*)**:
-   - `NODE_ENV=production` atau `APP_ENV=production`.
+### A. What MAY Go Into `.env`? (Only What Is Urgent & Fundamental)
+1. **Credentials & True Cryptographic Secrets (*True Secrets*)**:
+   - Private database connection strings (`DATABASE_URL`).
+   - Encryption keys / session and token secrets (`JWT_SECRET`, `SESSION_SECRET`).
+   - Third-party private keys or server API keys (payment gateway server secret, AWS S3 secret key, Resend API key).
+2. **Production Environment Discriminators (*Core Environment Flags*)**:
+   - `NODE_ENV=production` or `APP_ENV=production`.
 
-### B. Apa yang DILARANG Masuk ke `.env`? (Anti-Polusi `.env`)
-- ❌ **DILARANG**: Memasukkan konfigurasi sepele seperti port (`PORT=3000`), URL default lokal (`APP_URL=http://localhost:3000`), atau rute internal.
-  - *Standar Wajib*: Gunakan **nilai bawaan yang masuk akal (*sensible in-code defaults*)**:
+### B. What Is FORBIDDEN From `.env`? (Anti-`.env` Pollution)
+- ❌ **FORBIDDEN**: putting trivial configuration such as a port (`PORT=3000`), a default local URL (`APP_URL=http://localhost:3000`), or internal routes.
+  - *Required Standard*: use **sensible in-code defaults**:
     ```typescript
-    // ✅ STANDAR RASYIQI: Nilai bawaan langsung di kode
+    // ✅ RASYIQI STANDARD: defaults directly in code
     const port = Number(process.env.PORT) || 3000;
     const baseUrl = process.env.APP_URL || 'http://localhost:3000';
     ```
-- ❌ **DILARANG**: Memasukkan batas waktu timeout, limit paginasi, parameter warna, label teks UI, atau toggle fitur minor ke dalam `.env`.
-- ❌ **DILARANG**: Memaksa developer menyalin puluhan baris variabel non-krusial di `.env.example` hanya untuk menjalankan server lokal. Proyek yang sehat harus bisa langsung berjalan dengan konfigurasi paling mendasar (`DATABASE_URL`).
+- ❌ **FORBIDDEN**: putting timeout limits, pagination limits, color parameters, UI text labels, or minor feature toggles into `.env`.
+- ❌ **FORBIDDEN**: forcing developers to copy dozens of lines of non-critical variables in `.env.example` just to run the server locally. A healthy project must run immediately with the most basic configuration (`DATABASE_URL`).
 
-### C. Konfigurasi Dinamis Menggunakan Database Setting
-Untuk konfigurasi operasional yang dapat berubah sewaktu-waktu di masa produksi (misal: toggle gateway pembayaran, batas kuota paket, template pengumuman, tag pelacakan analitik):
-- Simpan di tabel database terpusat (`systemSettings` berbasis JSON terstruktur), bukan mengotori file `.env` server yang memerlukan *restart process* atau deployment ulang setiap kali diubah.
+### C. Dynamic Configuration Using Database Settings
+For operational configuration that can change at any time in production (e.g. payment gateway toggles, plan quota limits, announcement templates, analytics tracking tags):
+- Store it in a centralized database table (`systemSettings` based on structured JSON), instead of polluting the server `.env` file, which requires a *process restart* or redeployment every time it changes.
 
-### D. Konvensi 4-File Env untuk Integrasi Sandbox & Production
-Ketika aplikasi berintegrasi dengan layanan pihak ketiga yang memiliki siklus Sandbox/Staging dan Production (misal: payment gateway, ekspedisi/logistik, perbankan, SMS/WhatsApp gateway), **WAJIB menerapkan konvensi 4-file environment**:
+### D. 4-File Env Convention for Sandbox & Production Integrations
+When the application integrates with third-party services that have Sandbox/Staging and Production lifecycles (e.g. payment gateways, couriers/logistics, banking, SMS/WhatsApp gateways), **the 4-file environment convention is REQUIRED**:
 
 ```text
-├── .env.example       # Template skema publik dengan nilai dummy/placeholder (dicomit ke git)
-├── .env.sandbox       # Konfigurasi & kredensial lengkap khusus lingkungan Sandbox / Uji Coba
-├── .env.production    # Konfigurasi & kredensial lengkap khusus lingkungan Live Production
-└── .env               # File aktif lokal saat ini (diabaikan oleh git / .gitignore)
+├── .env.example       # Public schema template with dummy/placeholder values (committed to git)
+├── .env.sandbox       # Complete configuration & credentials for the Sandbox / Test environment
+├── .env.production    # Complete configuration & credentials for the Live Production environment
+└── .env               # Current active local file (ignored by git / .gitignore)
 ```
 
-#### Aturan Pelaksanaan:
-1. **`.env.example` (Template Dokumentasi & CI/CD)**:
-   - Dicomit ke git sebagai sumber kebenaran (*source of truth*) seluruh variabel yang dibutuhkan sistem.
-   - **DILARANG menaruh rahasia asli**. Gunakan placeholder yang jelas (`REPLACE_WITH_SANDBOX_KEY`).
-2. **`.env.sandbox` (Isolasi Lingkungan Pengujian)**:
-   - Berisi kredensial sandbox, URL callback uji coba, dan simulator endpoints.
-   - Mengeliminasi risiko kepanikan akibat transaksi uang riil terpanggil di lingkungan development.
-3. **`.env.production` (Kredensial Produksi Riil)**:
-   - Berisi kunci privat produksi, URL webhook live, dan kredensial database utama.
-   - Dikelola melalui secret manager atau pipeline CI/CD produksi yang terlindungi.
+#### Implementation Rules:
+1. **`.env.example` (Documentation & CI/CD Template)**:
+   - Committed to git as the *source of truth* for every variable the system needs.
+   - **FORBIDDEN to put real secrets here**. Use obvious placeholders (`REPLACE_WITH_SANDBOX_KEY`).
+2. **`.env.sandbox` (Test Environment Isolation)**:
+   - Holds sandbox credentials, test callback URLs, and simulator endpoints.
+   - Eliminates the panic risk of real money transactions being triggered in the development environment.
+3. **`.env.production` (Real Production Credentials)**:
+   - Holds production private keys, live webhook URLs, and primary database credentials.
+   - Managed through a secret manager or a protected production CI/CD pipeline.
 4. **`.env` (Active Local Working Copy)**:
-   - File lingkungan aktif yang dibaca langsung oleh runtime saat proses startup default (`bun run dev`).
-   - Developer dapat menyalin langsung dari sandbox untuk kebutuhan lokal harian:
+   - The active environment file read directly by the runtime during default startup (`bun run dev`).
+   - Developers can copy directly from sandbox for daily local needs:
      ```bash
      cp .env.sandbox .env
      ```
-   - File `.env`, `.env.sandbox`, dan `.env.production` **wajib terdaftar di `.gitignore`** agar rahasia tidak pernah bocor ke repositori publik.
+   - The `.env`, `.env.sandbox`, and `.env.production` files **must be listed in `.gitignore`** so secrets never leak to a public repository.
 5. **Native Multi-Env Runner via Bun**:
-   - Bun menyediakan opsi native `--env-file` tanpa memerlukan paket `dotenv` eksternal:
+   - Bun provides the native `--env-file` option without an external `dotenv` package:
      ```bash
-     # Jalankan dengan profil sandbox
+     # Run with the sandbox profile
      bun --env-file=.env.sandbox run dev
 
-     # Jalankan dengan profil production
+     # Run with the production profile
      bun --env-file=.env.production run start
      ```
 
 ---
 
-## 7. Matriks Prioritas Tech Stack 1–10 (Berdasarkan Kualitas SEO & Efisiensi RAM/CPU VPS)
+## 7. Tech Stack Priority Matrix 1–10 (By SEO Quality & VPS RAM/CPU Efficiency)
 
-Dalam ekosistem rekayasa Rasyiqi, pemilihan teknologi **tidak dilakukan secara dogmatis buta**, melainkan disesuaikan dengan kebutuhan proyek nyata. Namun, setiap teknologi dinilai dan diranking secara ketat berdasarkan dua parameter non-negosiasi:
+In the Rasyiqi engineering ecosystem, technology choices **are not made blindly on dogma**, but tailored to the needs of the real project. Still, every technology is scored and ranked strictly on two non-negotiable parameters:
 
-1. **Kualitas SEO & Performa Web**: Kemampuan menghantarkan HTML instan untuk bot/crawler, TTFB (<50ms), Core Web Vitals (LCP < 1.2s, CLS = 0), dan kecepatan render browser.
-2. **Efisiensi RAM & CPU VPS**: Konsumsi memori minimal (bisa berjalan lancar di VPS murah $4/bulan dengan spesifikasi 1 vCPU & 1–2 GB RAM), *zero memory leak*, dan tidak memicu CPU spike saat idle maupun traffic tinggi.
+1. **SEO Quality & Web Performance**: the ability to deliver instant HTML to bots/crawlers, TTFB (<50ms), Core Web Vitals (LCP < 1.2s, CLS = 0), and browser render speed.
+2. **VPS RAM & CPU Efficiency**: minimal memory consumption (able to run smoothly on a cheap $4/month VPS with 1 vCPU & 1–2 GB RAM), *zero memory leaks*, and no CPU spikes at idle or under high traffic.
 
 ---
 
-### A. Tabel Peringkat Prioritas Stack (Tingkat 1 Hingga 10)
+### A. Stack Priority Ranking Table (Tiers 1 Through 10)
 
-| Peringkat | Layer & Teknologi | Skor SEO | Efisiensi RAM/CPU VPS | Alasan Rekayasa & Rekomendasi Kasus |
+| Rank | Layer & Technology | SEO Score | VPS RAM/CPU Efficiency | Engineering Rationale & Case Recommendation |
 | :---: | :--- | :---: | :---: | :--- |
-| **P-1** | **Drizzle ORM** (+ PostgreSQL / SQLite) | 10 / 10 | **10 / 10** (~0 MB ORM; +8–14 MiB saat pool DB aktif) | **Prioritas Utama Database**. Zero runtime overhead. Query builder murni yang menghasilkan raw SQL string. Mengeliminasi lock contention (no database foreign keys) dan tidak memakan RAM server. |
-| **P-1** | **Bun Runtime** | 10 / 10 | **10 / 10** (~9–17 MB idle; ~33 MB @100 rps dengan Postgres) | **Prioritas Utama Runtime**. Start instan, native TypeScript tanpa build step lambat, ±2× lebih hemat RAM dan ±2,5× throughput dibanding Node.js (§8.B.2–B.3). Menangani ribuan req/sec di VPS 1 vCPU. |
-| **P-1** | **Tailwind CSS v4** | 10 / 10 | **10 / 10** (0 MB runtime) | **Prioritas Utama Styling**. CSS-first compiler, menghasilkan bundle CSS mungil (<15KB) tanpa class tak terpakai, mengeliminasi render-blocking resource pada skor Lighthouse. |
-| **P-1** | **Vue 3 (Vite) + Bot Prerender** / **Astro** / **Nuxt 3 SSG** | **10 / 10** | **9.5 / 10** (~28 KB gzip SPA; 0 KB JS untuk halaman Astro statis) | **Prioritas Utama Frontend**. Untuk web publik/blog/landing gunakan Astro/Nuxt SSG (HTML murni di awal). Untuk SaaS interaktif gunakan Vue 3 Composition API dengan bot prerender middleware. |
-| **P-1** | **Elysia.js / Hono** (di atas Bun) | 10 / 10 | **10 / 10** (TTFB < 5ms) | **Prioritas Utama Web Framework**. Type-safe end-to-end, ultra-ringan, tidak membutuhkan reflection metadata yang membebani CPU. |
-| **P-2** | **Kysely (TypeScript SQL Builder)** | 9.5 / 10 | **9.5 / 10** (~0 MB runtime) | Sangat baik sebagai alternatif Drizzle jika proyek membutuhkan query builder SQL bertipe murni tanpa abstraksi schema-as-code. |
-| **P-3** | **Svelte 5 / SvelteKit** | 9.5 / 10 | 9.0 / 10 (~20 KB gzip) | Pilihan sangat baik untuk frontend web publik. Reaktif tanpa virtual DOM, bundle kecil, dan ramah SEO. |
-| **P-4** | **Node.js LTS + Fastify** | 8.5 / 10 | 7.6 / 10 (~18–33 MB idle; ~69 MB @100 rps dengan Postgres) | Pilihan alternatif jika VPS belum mendukung Bun dan terpaksa menggunakan ekosistem Node.js tradisional. |
-| **P-5** | **PostgreSQL Raw SQL (`postgres.js`)** | 9.5 / 10 | 9.5 / 10 (~5 MB RAM) | Sangat cepat dan efisien, namun developer harus mengelola migrasi dan type safety secara manual. |
-| **P-6** | **Prisma ORM** | 7.0 / 10 | **4.0 / 10** (~150–250 MB RAM) | **HINDARI di Low-Spec VPS**. Prisma menjalankan daemon Rust Engine terpisah yang rakus memori dan menambah query latency. Sering memicu OOM (*Out of Memory*) di VPS 1 GB. |
-| **P-7** | **Node.js + Express.js** | 7.0 / 10 | 5.0 / 10 (~90–150 MB RAM) | Arsitektur lama berbasis callback/promise yang lambat di bawah konkurensi tinggi, tidak type-safe secara native. |
-| **P-8** | **Next.js (React Server Components)** | 8.5 / 10 | **3.0 / 10** (~350–600 MB RAM) | Bagus untuk SEO, namun **sangat boros resource VPS**. Server Node.js Next.js rakus memori, build-time memicu 100% CPU spike, dan bundle React besar (~150KB+ gzip) memperlambat INP mobile. |
-| **P-9** | **TypeORM / MikroORM** | 6.0 / 10 | 3.5 / 10 (~180–300 MB RAM) | Berat, arsitektur OOP warisan dengan refleksi dekorator lambat, rawan memory leak pada long-running process. |
-| **P-10** | **NestJS Enterprise Monolith** | 6.0 / 10 | **2.0 / 10** (~250–500 MB RAM) | **HINDARI untuk Startup / Low-Spec VPS**. Terlalu banyak abstraksi Spring-like, dependensi refleksi raksasa, konsumsi RAM idle sangat tinggi bahkan sebelum ada traffic masuk. |
+| **P-1** | **Drizzle ORM** (+ PostgreSQL / SQLite) | 10 / 10 | **10 / 10** (~0 MB ORM; +8–14 MiB when the DB pool is active) | **Primary Database Priority**. Zero runtime overhead. A pure query builder that emits raw SQL strings. Eliminates lock contention (no database foreign keys) and does not consume server RAM. |
+| **P-1** | **Bun Runtime** | 10 / 10 | **10 / 10** (~9–17 MB idle; ~33 MB @100 rps with Postgres) | **Primary Runtime Priority**. Instant start, native TypeScript without a slow build step, ±2× less RAM and ±2.5× throughput vs Node.js (§8.B.2–B.3). Handles thousands of req/sec on a 1 vCPU VPS. |
+| **P-1** | **Tailwind CSS v4** | 10 / 10 | **10 / 10** (0 MB runtime) | **Primary Styling Priority**. CSS-first compiler, produces a tiny CSS bundle (<15KB) with no unused classes, eliminating render-blocking resources in Lighthouse scores. |
+| **P-1** | **Vue 3 (Vite) + Bot Prerender** / **Astro** / **Nuxt 3 SSG** | **10 / 10** | **9.5 / 10** (~28 KB gzip SPA; 0 KB JS for static Astro pages) | **Primary Frontend Priority**. For public sites/blogs/landing pages use Astro/Nuxt SSG (pure HTML up front). For interactive SaaS use Vue 3 Composition API with bot-prerender middleware. |
+| **P-1** | **Elysia.js / Hono** (on Bun) | 10 / 10 | **10 / 10** (TTFB < 5ms) | **Primary Web Framework Priority**. Type-safe end to end, ultra-light, no reflection metadata that burdens the CPU. |
+| **P-2** | **Kysely (TypeScript SQL Builder)** | 9.5 / 10 | **9.5 / 10** (~0 MB runtime) | Very good as a Drizzle alternative if the project needs a pure typed SQL query builder without schema-as-code abstraction. |
+| **P-3** | **Svelte 5 / SvelteKit** | 9.5 / 10 | 9.0 / 10 (~20 KB gzip) | Very good choice for public web frontends. Reactive without a virtual DOM, small bundle, SEO-friendly. |
+| **P-4** | **Node.js LTS + Fastify** | 8.5 / 10 | 7.6 / 10 (~18–33 MB idle; ~69 MB @100 rps with Postgres) | Alternative if the VPS does not yet support Bun and you are forced onto the traditional Node.js ecosystem. |
+| **P-5** | **PostgreSQL Raw SQL (`postgres.js`)** | 9.5 / 10 | 9.5 / 10 (~5 MB RAM) | Very fast and efficient, but developers must manage migrations and type safety manually. |
+| **P-6** | **Prisma ORM** | 7.0 / 10 | **4.0 / 10** (~150–250 MB RAM) | **AVOID on Low-Spec VPS**. Prisma runs a separate Rust Engine daemon that is memory-hungry and adds query latency. Often triggers OOM (*Out of Memory*) on a 1 GB VPS. |
+| **P-7** | **Node.js + Express.js** | 7.0 / 10 | 5.0 / 10 (~90–150 MB RAM) | Legacy callback/promise-based architecture that is slow under high concurrency, not natively type-safe. |
+| **P-8** | **Next.js (React Server Components)** | 8.5 / 10 | **3.0 / 10** (~350–600 MB RAM) | Good for SEO, but **very wasteful of VPS resources**. The Next.js Node.js server is memory-hungry, build time triggers 100% CPU spikes, and the large React bundle (~150KB+ gzip) slows mobile INP. |
+| **P-9** | **TypeORM / MikroORM** | 6.0 / 10 | 3.5 / 10 (~180–300 MB RAM) | Heavy, legacy OOP architecture with slow decorator reflection, prone to memory leaks in long-running processes. |
+| **P-10** | **NestJS Enterprise Monolith** | 6.0 / 10 | **2.0 / 10** (~250–500 MB RAM) | **AVOID for Startups / Low-Spec VPS**. Too many Spring-like abstractions, giant reflection dependencies, extremely high idle RAM consumption even before any traffic arrives. |
 
 ---
 
-### B. Pedoman Penyesuaian Stack Sesuai Kebutuhan Nyata
+### B. Stack Adjustment Guidelines for Real Needs
 
-Saat merancang proyek baru, pilih kombinasi stack dari **Tingkat Prioritas 1–3**:
+When designing a new project, choose a stack combination from **Priority Tiers 1–3**:
 
-1. **Skenario Web Publik, Portal Berita, atau Landing Page (SEO Adalah Segalanya)**:
-   - **Pilihan Utama**: **Astro** atau **Nuxt 3 (SSG Prerender)** + **Tailwind CSS v4** + **Drizzle ORM** (jika butuh data dinamis).
-   - **Hasil**: Skor Lighthouse 100/100, FCP < 0.5s, LCP < 0.8s, disajikan sebagai file statis dengan beban RAM server 0 MB.
-2. **Skenario Aplikasi SaaS, Dashboard Merchant, & Sistem Transaksi Tinggi (Hemat VPS & Real-Time UX)**:
-   - **Pilihan Utama**: **Bun** + **Elysia / Hono** + **Vue 3 Composition API** + **Drizzle ORM (Zero-FK)** + **SingleFlight SWR Cache**.
-   - **Hasil**: Satu VPS $4/bulan (1 vCPU, 1 GB RAM) mampu melayani jutaan transaksi per bulan dengan penggunaan RAM stabil di bawah 150 MB total. Bot crawler tetap terlayani secara instan via bot-prerender middleware.
-3. **Aturan Evaluasi Teknologi Baru**:
-   - Jika developer ingin mengusulkan pustaka atau framework baru ke dalam proyek, tanyakan 2 filter wajib:
-     1. *"Berapa megabyte RAM yang dibutuhkan saat idle dan traffic penuh?"* (Jika >100 MB untuk fitur sepele $\to$ TOLAK).
-     2. *"Bagaimana dampaknya terhadap Core Web Vitals (LCP, INP, CLS) dan crawler indexing?"* (Jika memperlambat browser $\to$ TOLAK).
+1. **Public Web, News Portal, or Landing Page (SEO Is Everything)**:
+   - **Primary Choice**: **Astro** or **Nuxt 3 (SSG Prerender)** + **Tailwind CSS v4** + **Drizzle ORM** (if dynamic data is needed).
+   - **Result**: Lighthouse score 100/100, FCP < 0.5s, LCP < 0.8s, served as static files with 0 MB server RAM load.
+2. **SaaS Applications, Merchant Dashboards, & High-Transaction Systems (VPS-Frugal & Real-Time UX)**:
+   - **Primary Choice**: **Bun** + **Elysia / Hono** + **Vue 3 Composition API** + **Drizzle ORM (Zero-FK)** + **SingleFlight SWR Cache**.
+   - **Result**: one $4/month VPS (1 vCPU, 1 GB RAM) can serve millions of transactions per month with total RAM usage stable under 150 MB. Bot crawlers are still served instantly via bot-prerender middleware.
+3. **New Technology Evaluation Rule**:
+   - If a developer wants to propose a new library or framework for the project, ask 2 mandatory filters:
+     1. *"How many megabytes of RAM does it need at idle and under full traffic?"* (If >100 MB for a trivial feature $\to$ REJECT).
+     2. *"What is its impact on Core Web Vitals (LCP, INP, CLS) and crawler indexing?"* (If it slows the browser $\to$ REJECT).
 
 ---
 
-### C. Matriks Prioritas Stack Desktop & Android (Efisiensi Resource Client)
+### C. Desktop & Android Stack Priority Matrix (Client Resource Efficiency)
 
-Tidak hanya backend dan web yang wajib hemat resource, aplikasi **Desktop dan Android** juga wajib mematuhi anggaran resource yang ketat:
+Not only backend and web must be resource-frugal; **Desktop and Android** applications must also obey strict resource budgets:
 
-#### 1. Prioritas Stack Desktop (Hemat RAM & Ukuran Installer):
-| Peringkat | Teknologi | Konsumsi RAM Idle | Ukuran Binary | Alasan Rekayasa |
+#### 1. Desktop Stack Priority (RAM-Frugal & Installer Size):
+| Rank | Technology | Idle RAM Consumption | Binary Size | Engineering Rationale |
 | :---: | :--- | :---: | :---: | :--- |
-| **D-1** | **Tauri v2 (Rust + Native OS WebView)** | **~30–50 MB** | **< 10 MB** | **Prioritas Utama Desktop**. Memanfaatkan WebView bawaan OS (WebKit di macOS, WebView2 di Windows) dan backend Rust. Start <200ms, tanpa overhead Chromium. |
-| **D-2** | **Flutter Desktop (C++ / Skia)** | ~60–80 MB | ~25–40 MB | Sangat konsisten antar platform, render GPU langsung tanpa webview, performa tinggi. |
-| **D-9** | **Electron (Node.js + Chromium)** | **350–600 MB+** | **120–200 MB+** | **HINDARI JIKA MEMUNGKINKAN**. Memaketkan browser Chromium penuh dan Node.js untuk aplikasi sederhana adalah pemborosan RAM dan baterai pengguna. |
+| **D-1** | **Tauri v2 (Rust + Native OS WebView)** | **~30–50 MB** | **< 10 MB** | **Primary Desktop Priority**. Uses the OS-native WebView (WebKit on macOS, WebView2 on Windows) and a Rust backend. Starts in <200ms, no Chromium overhead. |
+| **D-2** | **Flutter Desktop (C++ / Skia)** | ~60–80 MB | ~25–40 MB | Very consistent across platforms, direct GPU rendering without a webview, high performance. |
+| **D-9** | **Electron (Node.js + Chromium)** | **350–600 MB+** | **120–200 MB+** | **AVOID IF POSSIBLE**. Bundling a full Chromium browser and Node.js for a simple app wastes user RAM and battery. |
 
-#### 2. Prioritas Stack Android (Hemat Baterai, Anti-LMK, 60/120 FPS):
-| Peringkat | Teknologi | Konsumsi RAM Idle | FPS & Responsivitas | Alasan Rekayasa |
+#### 2. Android Stack Priority (Battery-Frugal, Anti-LMK, 60/120 FPS):
+| Rank | Technology | Idle RAM Consumption | FPS & Responsiveness | Engineering Rationale |
 | :---: | :--- | :---: | :---: | :--- |
-| **A-1** | **Kotlin + Jetpack Compose** | **~40–60 MB** | **60/120 FPS Flawless** | **Prioritas Utama Android**. UI deklaratif native modern, kontrol memori penuh, bebas overhead bridge, proteksi LMK terbaik di low-end devices. Lihat [Panduan Android UI/UX Craft](./android-ui-ux-craft.md). |
-| **A-2** | **Flutter (Dart AOT + Impeller)** | ~65–85 MB | 60/120 FPS | Kompilasi Ahead-of-Time langsung ke mesin ARM, performa rendering konsisten, ekosistem UI matang. |
-| **A-4** | **React Native (Hermes Engine)** | ~90–130 MB | 60 FPS (Tergantung JSI bridge) | Cukup baik dengan engine Hermes, namun jejak RAM lebih tinggi dan bundle JS lebih besar. |
-| **A-8** | **Capacitor / Cordova WebView Wrapper** | ~140–200 MB+ | Sering Jank / Frame Drop | **HINDARI untuk Core App**. Terasa lambat dan lag di Android murah, gesture tidak responsif, animasi sering tersendat. |
+| **A-1** | **Kotlin + Jetpack Compose** | **~40–60 MB** | **60/120 FPS Flawless** | **Primary Android Priority**. Modern native declarative UI, full memory control, no bridge overhead, best LMK protection on low-end devices. See [Android UI/UX Craft Guide](./android-ui-ux-craft.md). |
+| **A-2** | **Flutter (Dart AOT + Impeller)** | ~65–85 MB | 60/120 FPS | Ahead-of-Time compilation straight to the ARM engine, consistent rendering performance, mature UI ecosystem. |
+| **A-4** | **React Native (Hermes Engine)** | ~90–130 MB | 60 FPS (Depends on JSI bridge) | Good enough with the Hermes engine, but a higher RAM footprint and larger JS bundle. |
+| **A-8** | **Capacitor / Cordova WebView Wrapper** | ~140–200 MB+ | Frequent Jank / Frame Drop | **AVOID for Core Apps**. Feels slow and lags on cheap Android devices, unresponsive gestures, frequently stuttering animations. |
 
 ---
 
-## 8. Prosedur Pemilihan Stack: Irit Resource Dulu, Baru Selera
+## 8. Stack Selection Procedure: Frugal First, Taste Second
 
-Peringkat di §7 adalah bahan mentah. Keputusan stack yang benar lahir dari **batasan proyek**, bukan dari framework yang sedang ramai. Urutannya selalu: batasan → topologi → runtime → framework → ukur.
+The rankings in §7 are raw material. The right stack decision is born from **project constraints**, not from whichever framework is currently trendy. The order is always: constraints → topology → runtime → framework → measure.
 
-### A. Lima Langkah Must Sebelum Mengetik Kode
+### A. Five Mandatory Steps Before Typing Code
 
-1. **Kumpulkan batasan** (tulis di `docs/progress.md`):
-   - Apakah halaman publik harus terindeks mesin pencari? (SEO ya/tidak/sebagian)
-   - Apakah mayoritas layar di balik login? (app vs situs publik)
-   - Butuh desktop/offline? Butuh mobile native? Butuh realtime?
-   - Perkiraan traffic (req/hari, konkurensi puncak) dan anggaran VPS bulanan.
-   - Ukuran tim, kemampuan ops, tenggat rilis, dan siapa yang akan merawat 6 bulan lagi.
-   - Kewajiban kepatuhan (data residency, audit, PCI) yang mengunci pilihan.
-2. **Tentukan topologi** dulu (§9): satu container, FE statis + API, monolith + worker, atau microservice. Topologi yang salah tidak bisa diselamatkan framework.
-3. **Pilih runtime** (§8.C): default **Bun**; turun ke Node hanya bila ada dependensi native yang belum kompatibel.
-4. **Pilih framework frontend sesuai kebutuhan render** (§8.D): statis/SEO → Astro; Vue dengan SSR/SSG → Nuxt; app login → Vue 3 + Vite.
-5. **Validasi dengan anggaran** (§8.B) dan **ukur**. Jangan mengklaim "irit" tanpa angka `docker stats`/`hyperfine`/Lighthouse.
+1. **Gather constraints** (write them in `docs/progress.md`):
+   - Do public pages need to be indexed by search engines? (SEO yes/no/partial)
+   - Is the majority of the screen behind login? (app vs public site)
+   - Desktop/offline needed? Native mobile needed? Realtime needed?
+   - Estimated traffic (req/day, peak concurrency) and monthly VPS budget.
+   - Team size, ops capability, release deadline, and who will maintain it 6 months from now.
+   - Compliance obligations (data residency, audit, PCI) that lock the choice.
+2. **Decide the topology first** (§9): one container, static FE + API, monolith + worker, or microservices. The wrong topology cannot be saved by a framework.
+3. **Choose the runtime** (§8.C): default **Bun**; drop to Node only when a native dependency is not yet compatible.
+4. **Choose the frontend framework based on render needs** (§8.D): static/SEO → Astro; Vue with SSR/SSG → Nuxt; login app → Vue 3 + Vite.
+5. **Validate against budgets** (§8.B) and **measure**. Do not claim "frugal" without `docker stats`/`hyperfine`/Lighthouse numbers.
 
-### B. Anggaran Resource Acuan (VPS 1 vCPU / 1 GB)
+### B. Reference Resource Budgets (VPS 1 vCPU / 1 GB)
 
-Angka ini adalah **target awal** untuk satu instance produksi kecil, bukan janji vendor. Ukur ulang pada beban nyata.
+These numbers are **starting targets** for one small production instance, not vendor promises. Re-measure under real load.
 
-| Metrik | Anggaran | Cara mengukur |
+| Metric | Budget | How to measure |
 | :--- | :--- | :--- |
-| RSS idle (seluruh container) | ≤ 120 MB | `docker stats --no-stream` setelah 5 menit idle |
-| RSS pada 100 req/s | ≤ 250 MB | `oha`/`k6` 60 detik + `docker stats` |
-| Cold start sampai siap | ≤ 300 ms (Bun) / ≤ 500 ms (Node) | `ready_ms` internal atau log `listen` − waktu start proses, **bukan** durasi `docker run` |
-| Ukuran image produksi | ≤ 250 MB dengan base alpine; ≤ 100 MB bila binari terkompilasi | `docker image ls` |
-| Peak RAM saat build | ≤ 1 GB | `docker build` + `time -v` |
-| JS awal (halaman publik) | ≤ 100 KB gzip | `lighthouse` / bundle analyzer |
-| JS awal (app login) | ≤ 250 KB gzip | idem |
-| TTFB p75 | ≤ 200 ms | akses log / APM |
-| LCP p75 / INP p75 / CLS | < 1.2s / < 100ms / 0 | Lighthouse + Web Vitals lapangan |
-| RAM server DB terpisah | ≤ 256 MB | `docker stats` / penyedia terkelola |
+| RSS idle (whole container) | ≤ 120 MB | `docker stats --no-stream` after 5 minutes idle |
+| RSS at 100 req/s | ≤ 250 MB | `oha`/`k6` 60 seconds + `docker stats` |
+| Cold start until ready | ≤ 300 ms (Bun) / ≤ 500 ms (Node) | internal `ready_ms` or `listen` log − process start time, **not** `docker run` duration |
+| Production image size | ≤ 250 MB with alpine base; ≤ 100 MB when compiled to a binary | `docker image ls` |
+| Peak RAM during build | ≤ 1 GB | `docker build` + `time -v` |
+| Initial JS (public page) | ≤ 100 KB gzip | `lighthouse` / bundle analyzer |
+| Initial JS (login app) | ≤ 250 KB gzip | same as above |
+| TTFB p75 | ≤ 200 ms | access log / APM |
+| LCP p75 / INP p75 / CLS | < 1.2s / < 100ms / 0 | Lighthouse + field Web Vitals |
+| Separate DB server RAM | ≤ 256 MB | `docker stats` / managed provider |
 
-Jika sebuah pilihan melewati anggaran, ia harus membawa manfaat yang **terukur** (bukan "DX lebih enak") atau ditolak.
+If a choice exceeds budget, it must bring a **measurable** benefit (not "better DX") or it is rejected.
 
-### B.2 Endpoint JSON Murni, Tanpa DB (6 Desember 2026)
+### B.2 Pure JSON Endpoint, No DB (December 6, 2026)
 
-Angka di tabel ini bukan target lagi—sudah diukur. Perlakukan sebagai pembanding, bukan janji: mesin dan workload berbeda akan menghasilkan angka berbeda. Ini **lantai biaya**, bukan perkiraan aplikasi nyata; versi ber-DB dan ber-render ada di §8.B.3–B.4.
+The numbers in this table are no longer targets—they have been measured. Treat them as a comparison, not a promise: different machines and workloads produce different numbers. This is a **cost floor**, not an estimate for a real application; DB-backed and render versions are in §8.B.3–B.4.
 
-**Setup ukur:**
+**Measurement setup:**
 
-- Workload identik pada kedua runtime: `GET /api/products` (20 objek JSON, ±1.3 KB) + `GET /healthz`.
-- Elysia 1.4 + Bun 1.4.2 vs Fastify 5 + Node 24.21.0; Dockerfile multi-stage, base `-alpine`, hanya dependency produksi.
-- Batas container `--cpus=1 --memory=1g --memory-swap=1g` di Docker 29.10.1 (host 6 vCPU, 16 GB RAM), untuk meniru VPS 1 vCPU / 1 GB.
-- Beban dengan `oha`: rate 100 rps (`-z 60s -q 100 -c 20`), throughput (`-z 30s -c 50`), RSS disampel `docker stats --no-stream` di tengah beban, idle disampel setelah 300 detik tanpa trafik.
+- Identical workload on both runtimes: `GET /api/products` (20 JSON objects, ±1.3 KB) + `GET /healthz`.
+- Elysia 1.4 + Bun 1.4.2 vs Fastify 5 + Node 24.21.0; multi-stage Dockerfile, `-alpine` base, production dependencies only.
+- Container limits `--cpus=1 --memory=1g --memory-swap=1g` on Docker 29.10.1 (host 6 vCPU, 16 GB RAM), to mimic a 1 vCPU / 1 GB VPS.
+- Load with `oha`: rate 100 rps (`-z 60s -q 100 -c 20`), throughput (`-z 30s -c 50`), RSS sampled with `docker stats --no-stream` mid-load, idle sampled after 300 seconds with no traffic.
 
-| Metrik | Anggaran | Bun + Elysia | Node + Fastify | Vonis |
+| Metric | Budget | Bun + Elysia | Node + Fastify | Verdict |
 | :--- | :--- | :--- | :--- | :--- |
-| RSS idle (300 detik) | ≤ 120 MB | **8.8 MiB** | **18.2 MiB** | Lolos keduanya |
-| RSS pada 100 rps | ≤ 250 MB | **11.1 MiB** | **38.1 MiB** | Lolos keduanya |
-| CPU pada 100 rps | — | 3.0% dari 1 core | 4.7% dari 1 core | Beban ringan |
-| TTFB p75 pada 100 rps | ≤ 200 ms | **0.84 ms** | **1.04 ms** | Lolos (loopback) |
-| Throughput maksimum | — | **47.0k rps** | **21.8k rps** | Bun ±2.2× |
-| Latensi p75 pada throughput maks | — | 1.0 ms | 2.2 ms | Stabil |
-| Cold start `ready_ms` (5 run) | ≤ 300 / 500 ms | **9–17 ms** | **106–358 ms** | Bun lolos; Node lewat batas di 2 dari 5 run |
-| Image alpine + prod deps | ≤ 250 MB | **183 MB** | **262 MB** | Bun lolos; Node lewat 12 MB |
-| Image binari terkompilasi | ≤ 100 MB | **78 MB** (`bun build --compile`) | belum diuji | Lolos, siap 8.8 ms |
+| RSS idle (300 seconds) | ≤ 120 MB | **8.8 MiB** | **18.2 MiB** | Both pass |
+| RSS at 100 rps | ≤ 250 MB | **11.1 MiB** | **38.1 MiB** | Both pass |
+| CPU at 100 rps | — | 3.0% of 1 core | 4.7% of 1 core | Light load |
+| TTFB p75 at 100 rps | ≤ 200 ms | **0.84 ms** | **1.04 ms** | Pass (loopback) |
+| Maximum throughput | — | **47.0k rps** | **21.8k rps** | Bun ±2.2× |
+| p75 latency at max throughput | — | 1.0 ms | 2.2 ms | Stable |
+| Cold start `ready_ms` (5 runs) | ≤ 300 / 500 ms | **9–17 ms** | **106–358 ms** | Bun passes; Node exceeded the limit in 2 of 5 runs |
+| Alpine image + prod deps | ≤ 250 MB | **183 MB** | **262 MB** | Bun passes; Node over by 12 MB |
+| Compiled binary image | ≤ 100 MB | **78 MB** (`bun build --compile`) | not tested | Passes, ready in 8.8 ms |
 
-**Yang diajarkan pengukuran ini:**
+**What this measurement teaches:**
 
-1. **Endpoint JSON murni sangat murah di keduanya.** Selisih RAM 2× (8.8 vs 18.2 MiB) nyata, tapi keduanya jauh di bawah anggaran. Jangan pakai angka ini untuk aplikasi nyata: driver Postgres, ORM, session store, dan render HTML menaikkan RSS ke puluhan MB (terukur di §8.B.3). Ukur ulang aplikasi Anda sendiri.
-2. **`docker run` sampai HTTP 200 bukan cold start.** Rerata 5.8 detik dengan simpangan baku 3.9 detik—didominasi daemon/overlay Docker, bukan runtime. Yang sah: `ready_ms` internal dari log, atau selisih waktu proses sampai log `listen`.
-3. **Anggaran image 150 MB sebelumnya tidak realistis** dengan base alpine: image produksi Bun 183 MB dan Node 262 MB. Pilihannya: naikkan anggaran ke 250 MB, atau kompilasi (`bun build --compile` → 78 MB, siap dalam 8.8 ms) lalu taruh di base distroless/scratch. Untuk Node, padanannya adalah SEA atau bundling + base ramping.
-4. **Node kadang masih di bawah 300 ms, tapi tidak bisa diandalkan.** Dua dari lima start melewati 300 ms (321, 358, 353 ms) pada 1 vCPU; karena itu sel cold start sekarang memisahkan batas Bun (300 ms) dan Node (500 ms).
-5. **TTFB loopback bukan angka produksi.** 1 ms di localhost tidak berarti apa-apa setelah TLS, reverse proxy, dan query DB. Tambahkan lapisan itu sebelum menyimpulkan pengalaman pengguna.
+1. **Pure JSON endpoints are very cheap on both.** The 2× RAM gap (8.8 vs 18.2 MiB) is real, but both are far under budget. Do not use these numbers for a real application: Postgres driver, ORM, session store, and HTML rendering push RSS into the tens of MB (measured in §8.B.3). Measure your own application.
+2. **`docker run` until HTTP 200 is not cold start.** Mean 5.8 seconds with a standard deviation of 3.9 seconds—dominated by the Docker daemon/overlay, not the runtime. What counts: the internal `ready_ms` from the logs, or the time from process start to the `listen` log.
+3. **The previous 150 MB image budget was unrealistic** with an alpine base: the Bun production image is 183 MB and Node is 262 MB. The choice: raise the budget to 250 MB, or compile (`bun build --compile` → 78 MB, ready in 8.8 ms) and put it on a distroless/scratch base. For Node, the equivalent is SEA or bundling + a slim base.
+4. **Node is sometimes still under 300 ms, but it cannot be relied on.** Two of five starts exceeded 300 ms (321, 358, 353 ms) on 1 vCPU; that is why the cold start cell now separates the Bun limit (300 ms) and the Node limit (500 ms).
+5. **Loopback TTFB is not a production number.** 1 ms on localhost means nothing once TLS, reverse proxy, and DB queries are added. Add those layers before concluding anything about user experience.
 
-**Belum divalidasi, jangan diklaim:** LCP/INP/CLS lapangan (lab Lighthouse ada di §8.B.4 dan itu bukan data lapangan), konkurensi di atas 50 koneksi, endpoint yang menulis data dalam transaksi, dan perilaku saat memori 1 GB benar-benar habis (OOM kill).
+**Not yet validated, do not claim:** field LCP/INP/CLS (lab Lighthouse is in §8.B.4 and that is not field data), concurrency above 50 connections, endpoints that write data inside transactions, and behavior when 1 GB of memory is genuinely exhausted (OOM kill).
 
-### B.3 Aplikasi Ber-DB: Postgres 17 + Drizzle (6 Desember 2026)
+### B.3 DB-Backed Application: Postgres 17 + Drizzle (December 6, 2026)
 
-§8.B.2 terlalu murah karena tidak menyentuh database. Di sini workload ditambah `GET /api/products` yang benar-benar query lewat Drizzle: `select ... limit 20` dari 500 baris ter-index, pool 10 koneksi.
+§8.B.2 is too cheap because it does not touch the database. Here the workload adds a `GET /api/products` that actually queries through Drizzle: `select ... limit 20` from 500 indexed rows, pool of 10 connections.
 
-**Setup ukur:**
+**Measurement setup:**
 
-- Elysia 1.4 + Bun 1.4.2 vs Fastify 5 + Node 24.21.0; Drizzle 0.44 + driver `postgres.js`.
-- Postgres 17-alpine di container terpisah (data 500 baris, `--cpus=1 --memory=512m`), app di `--cpus=1 --memory=1g --memory-swap=1g`.
-- `ready_ms` dihitung setelah `select 1` berhasil, jadi sudah termasuk handshake DB—bukan hanya `listen`.
-- Beban `oha` sama seperti §8.B.2: 100 rps (`-z 60s -q 100 -c 20`) dan maksimum (`-z 30s -c 50`).
+- Elysia 1.4 + Bun 1.4.2 vs Fastify 5 + Node 24.21.0; Drizzle 0.44 + `postgres.js` driver.
+- Postgres 17-alpine in a separate container (500 rows of data, `--cpus=1 --memory=512m`), app at `--cpus=1 --memory=1g --memory-swap=1g`.
+- `ready_ms` is counted after a successful `select 1`, so it already includes the DB handshake—not just `listen`.
+- Same `oha` load as §8.B.2: 100 rps (`-z 60s -q 100 -c 20`) and maximum (`-z 30s -c 50`).
 
-| Metrik | Anggaran | Bun + Elysia + Drizzle | Node + Fastify + Drizzle | Vonis |
+| Metric | Budget | Bun + Elysia + Drizzle | Node + Fastify + Drizzle | Verdict |
 | :--- | :--- | :--- | :--- | :--- |
-| RSS idle (300 detik) | ≤ 120 MB | **17.1 MiB** | **32.6 MiB** | Lolos keduanya |
-| RSS pada 100 rps | ≤ 250 MB | **33.0 MiB** | **69.1 MiB** | Lolos keduanya |
-| CPU pada 100 rps | — | 14.7% dari 1 core | 28.0% dari 1 core | Masih lega |
-| Latensi p75 / p99 pada 100 rps | TTFB p75 ≤ 200 ms | **3.4 / 5.1 ms** | **3.7 / 8.3 ms** | Lolos (loopback) |
-| Throughput maksimum | — | **4.708 rps** | **1.840 rps** | Bun ±2,6× |
-| Latensi p75 pada throughput maks | — | 30 ms | 73 ms | Node mulai antre |
-| RSS puncak saat throughput maks | ≤ 250 MB | **44.2 MiB** | **76.9 MiB** | Lolos keduanya |
-| Cold start `ready_ms` (5 run) | ≤ 300 / 500 ms | **29–82 ms** (median 36) | **91–459 ms** (median 117) | Lolos; Node 1 run 459 ms |
-| Image alpine + prod deps | ≤ 250 MB | **159 MB** | **281 MB** | Bun lolos; Node lewat 31 MB |
-| RSS Postgres (container terpisah) | ≤ 256 MB | 31.5 MiB idle / **58.8 MiB** saat beban | — | Lolos |
-| CPU Postgres saat Bun di 4.7k rps | — | 74% dari 1 core | — | DB ikut jadi batas |
+| RSS idle (300 seconds) | ≤ 120 MB | **17.1 MiB** | **32.6 MiB** | Both pass |
+| RSS at 100 rps | ≤ 250 MB | **33.0 MiB** | **69.1 MiB** | Both pass |
+| CPU at 100 rps | — | 14.7% of 1 core | 28.0% of 1 core | Still comfortable |
+| p75 / p99 latency at 100 rps | TTFB p75 ≤ 200 ms | **3.4 / 5.1 ms** | **3.7 / 8.3 ms** | Pass (loopback) |
+| Maximum throughput | — | **4,708 rps** | **1,840 rps** | Bun ±2.6× |
+| p75 latency at max throughput | — | 30 ms | 73 ms | Node starts queueing |
+| Peak RSS at max throughput | ≤ 250 MB | **44.2 MiB** | **76.9 MiB** | Both pass |
+| Cold start `ready_ms` (5 runs) | ≤ 300 / 500 ms | **29–82 ms** (median 36) | **91–459 ms** (median 117) | Pass; Node 1 run 459 ms |
+| Alpine image + prod deps | ≤ 250 MB | **159 MB** | **281 MB** | Bun passes; Node over by 31 MB |
+| Postgres RSS (separate container) | ≤ 256 MB | 31.5 MiB idle / **58.8 MiB** under load | — | Pass |
+| Postgres CPU when Bun at 4.7k rps | — | 74% of 1 core | — | DB becomes the limit too |
 
-**Yang diajarkan pengukuran ini:**
+**What this measurement teaches:**
 
-1. **Driver + ORM menaikkan RSS nyata.** Dibanding endpoint JSON murni: +8 MiB (Bun) / +14 MiB (Node) saat idle, +22 / +31 MiB pada 100 rps. Angka §8.B.2 tetap berguna sebagai lantai, bukan perkiraan aplikasi.
-2. **Selisih runtime melebar di beban.** 2,1× RSS dan 2,6× throughput. Node juga mencatat spike latensi 392 ms pada 100 rps—ekor yang tidak muncul di Bun.
-3. **Di 100 rps keduanya memakai < 30% satu core.** Anggaran 1 vCPU baru terasa di ±1.8k rps (Node) dan ±4.7k rps (Bun).
-4. **4,7k rps adalah batas DB + pool, bukan batas Bun.** Saat Bun melayani 4,7k rps, Postgres sendiri memakai 74% satu core. Menambah koneksi tanpa index dan `limit` hanya memindahkan antrean.
-5. **Cold start ber-DB didominasi handshake.** Bun 29–82 ms, Node 91–459 ms. Jangan menjanjikan "< 10 ms" untuk aplikasi yang menyentuh DB.
+1. **Driver + ORM raise real RSS.** Compared with the pure JSON endpoint: +8 MiB (Bun) / +14 MiB (Node) at idle, +22 / +31 MiB at 100 rps. The §8.B.2 numbers remain useful as a floor, not an application estimate.
+2. **The runtime gap widens under load.** 2.1× RSS and 2.6× throughput. Node also recorded a 392 ms latency spike at 100 rps—a tail that does not appear on Bun.
+3. **At 100 rps both use < 30% of one core.** The 1 vCPU budget only starts to bite at ±1.8k rps (Node) and ±4.7k rps (Bun).
+4. **4.7k rps is the DB + pool limit, not the Bun limit.** When Bun serves 4.7k rps, Postgres itself uses 74% of one core. Adding connections without indexes and `limit` only moves the queue.
+5. **DB-backed cold start is dominated by the handshake.** Bun 29–82 ms, Node 91–459 ms. Do not promise "< 10 ms" for an application that touches the DB.
 
-### B.4 Frontend: Astro Statis vs Vue SPA (6 Desember 2026)
+### B.4 Frontend: Static Astro vs Vue SPA (December 6, 2026)
 
-**Setup ukur:** satu halaman landing identik (hero, 6 kartu fitur, 3 paket harga, footer, menu mobile) dibangun dua kali: Astro 5 `output: static` vs Vue 3.5 + Vite 7 SPA. Lighthouse 13.7 CLI, emulasi mobile default (throttle 4× CPU + jaringan lambat), 3 run diambil median, disajikan server lokal tanpa CDN/Brotli.
+**Measurement setup:** one identical landing page (hero, 6 feature cards, 3 pricing plans, footer, mobile menu) built twice: Astro 5 `output: static` vs Vue 3.5 + Vite 7 SPA. Lighthouse 13.7 CLI, default mobile emulation (4× CPU throttling + slow network), 3 runs with the median taken, served by a local server without CDN/Brotli.
 
-| Metrik | Anggaran | Astro statis | Vue 3 SPA |
+| Metric | Budget | Static Astro | Vue 3 SPA |
 | :--- | :--- | :--- | :--- |
-| JS awal (gzip) | ≤ 100 KB | **0 KB** | **27.5 KB** |
+| Initial JS (gzip) | ≤ 100 KB | **0 KB** | **27.5 KB** |
 | CSS (gzip) | — | 1.2 KB | 1.1 KB |
 | HTML (gzip) | — | 1.6 KB | 0.4 KB |
-| Total transfer awal | — | **±2.8 KB** | **±29 KB** |
+| Total initial transfer | — | **±2.8 KB** | **±29 KB** |
 | LCP p75 (lab, mobile) | < 1.2 s | **0.75 s** | **1.30 s** |
 | TBT (lab, mobile) | < 100 ms | 66 ms | 48 ms |
 | CLS | 0 | **0** | **0** |
 | Performance | 98+ | **100** | **100** |
 | Accessibility / Best Practices | 100 | 100 / 100 | 100 / 100 |
 | SEO | 100 | 92* | 92* |
-| Unused JS di muat pertama | — | 0 B | 38.3 KB |
+| Unused JS on first load | — | 0 B | 38.3 KB |
 
-\*SEO 92 pada kedua build karena server benchmark tidak menyediakan `robots.txt`—artefak alat ukur, bukan perbedaan stack.
+\*SEO 92 on both builds because the benchmark server did not provide `robots.txt`—a measurement tool artifact, not a stack difference.
 
-**Yang diajarkan pengukuran ini:**
+**What this measurement teaches:**
 
-1. **Skor Performance tidak membedakan keduanya** (100 vs 100) karena LCP 1.3 s masih di bawah ambang 2.5 s. Yang membedakan LCP (0.75 vs 1.30 s) dan byte (±2.8 vs ±29 KB). Jangan pakai skor sebagai satu-satunya gerbang.
-2. **27.5 KB gzip masih jauh di bawah anggaran 100 KB**, jadi ukuran bundle bukan masalah di sini. Masalah SPA adalah HTML kosong: LCP menunggu JS dieksekusi. Untuk halaman publik, 0 KB JS mengalahkan bundle yang "masih kecil".
-3. **38.3 KB dari bundle Vue tidak terpakai di muat pertama.** Bundle dibayar penuh meski fiturnya belum dipakai.
-4. **Anggaran "JS awal ≤ 100 KB gzip" adalah batas atas, bukan target.** Halaman pemasaran yang butuh framework hanya untuk merender teks sudah kalah sebelum diukur.
-5. **TBT lebih rendah di Vue (48 vs 66 ms) dan itu derau run-to-run** (rentang Astro 3.6–77.4 ms). Jangan menyimpulkan dari selisih < 20 ms.
+1. **The Performance score does not distinguish the two** (100 vs 100) because LCP 1.3 s is still under the 2.5 s threshold. What distinguishes them is LCP (0.75 vs 1.30 s) and bytes (±2.8 vs ±29 KB). Do not use the score as the only gate.
+2. **27.5 KB gzip is still far under the 100 KB budget**, so bundle size is not the problem here. The SPA problem is empty HTML: LCP waits for JS to execute. For public pages, 0 KB JS beats a bundle that is "still small".
+3. **38.3 KB of the Vue bundle is unused on first load.** The bundle is paid in full even though its features are not used yet.
+4. **The "initial JS ≤ 100 KB gzip" budget is an upper bound, not a target.** A marketing page that needs a framework just to render text has already lost before it is measured.
+5. **TBT is lower on Vue (48 vs 66 ms) and that is run-to-run noise** (Astro range 3.6–77.4 ms). Do not draw conclusions from a difference < 20 ms.
 
-### C. Hirarki Runtime & Bahasa Backend
+### C. Backend Runtime & Language Hierarchy
 
-| Pilihan | Kapan menang | Biaya yang jujur |
+| Option | When it wins | Honest cost |
 | :--- | :--- | :--- |
-| **Bun + Elysia/Hono** | **Default semua proyek web/API**. Startup instan, TS native, TTFB rendah, RAM idle kecil. | Ekosistem lebih muda; sebagian library Node perlu diuji. |
-| **Node.js LTS + Fastify/Hono** | Ada dependensi native yang belum jalan di Bun, atau tim sudah sangat paham Node. | RSS ±2× Bun, startup lebih lambat. |
-| **Rust (Axum/Actix)** | Hot path CPU-bound: pemrosesan gambar/PDF, kriptografi berat, gateway throughput sangat tinggi, atau batas memori ekstrem. | Biaya pengembangan & compile jauh lebih tinggi; binari besar; iterasi lambat. **Bukan default CRUD.** |
-| **Go** | Tim sudah Go, butuh binari tunggal + konkurensi mudah, deploy sederhana. | RSS rendah, tetapi ekosistem tipe/ORM lebih kaku dan CRUD butuh lebih banyak kode; bukan pilihan untuk tim JS. |
-| **Python/JVM/.NET** | Must karena integrasi perusahaan, ML, atau tim yang ada. | RSS & waktu start tertinggi di kelas ini; jalankan sebagai service terpisah, bukan default. |
+| **Bun + Elysia/Hono** | **Default for all web/API projects**. Instant startup, native TS, low TTFB, small idle RAM. | Younger ecosystem; some Node libraries need testing. |
+| **Node.js LTS + Fastify/Hono** | A native dependency does not yet run on Bun, or the team knows Node very well. | RSS ±2× Bun, slower startup. |
+| **Rust (Axum/Actix)** | CPU-bound hot paths: image/PDF processing, heavy cryptography, very high-throughput gateways, or extreme memory limits. | Much higher development & compile cost; large binaries; slow iteration. **Not a CRUD default.** |
+| **Go** | The team already uses Go, needs a single binary + easy concurrency, simple deployment. | Low RSS, but a stiffer type/ORM ecosystem and CRUD needs more code; not a choice for JS teams. |
+| **Python/JVM/.NET** | Required by enterprise integration, ML, or an existing team. | Highest RSS & startup time in this class; run as a separate service, not a default. |
 
-Aturan: **Rust masuk hanya untuk service yang memang butuh**, dipanggil lewat HTTP/queue dari monolith Bun—bukan menulis ulang seluruh aplikasi CRUD di Rust.
+Rule: **Rust enters only for services that genuinely need it**, called over HTTP/queue from the Bun monolith—not a rewrite of the entire CRUD application in Rust.
 
-### D. Frontend: Pilih Berdasarkan Kebutuhan Render, Bukan Rasa
+### D. Frontend: Choose by Render Needs, Not Taste
 
-| Kebutuhan | Pilihan | Catatan resource & SEO |
+| Need | Choice | Resource & SEO notes |
 | :--- | :--- | :--- |
-| Halaman publik, blog, company profile, katalog yang harus terindeks | **Astro** (static/SSG + island) | HTML jadi, JS awal mendekati 0; Lighthouse mudah 100. |
-| Situs publik + butuh data dinamis/SSR per request | **Nuxt 3 (SSR/ISR) / Astro SSR** | Ada proses server; pantau RAM & cache. |
-| SaaS/dashboard di balik login | **Vue 3 + Vite (SPA)** | SEO tidak relevan; JS 150–250 KB gzip masih wajar. |
-| Publik + app dalam satu produk | **Astro untuk halaman publik + Vue SPA di rute app** | Dua entry, satu repo; jangan memaksa satu mode untuk semua rute. |
-| Mobile native | **Kotlin + Compose** (Android) / **SwiftUI** (iOS) | Lihat [Android UI/UX Craft](./android-ui-ux-craft.md). |
-| Desktop | **Tauri v2** bila butuh akses OS; web/PWA bila cukup | Tauri memakai WebView OS; Electron hanya bila butuh konsistensi Chromium mutlak. |
+| Public pages, blogs, company profiles, catalogs that must be indexed | **Astro** (static/SSG + islands) | Finished HTML, initial JS near 0; Lighthouse 100 is easy. |
+| Public site + needs dynamic per-request data/SSR | **Nuxt 3 (SSR/ISR) / Astro SSR** | There is a server process; monitor RAM & cache. |
+| SaaS/dashboard behind login | **Vue 3 + Vite (SPA)** | SEO is irrelevant; 150–250 KB gzip JS is still reasonable. |
+| Public + app in one product | **Astro for public pages + Vue SPA on app routes** | Two entries, one repo; do not force one mode for all routes. |
+| Native mobile | **Kotlin + Compose** (Android) / **SwiftUI** (iOS) | See [Android UI/UX Craft](./android-ui-ux-craft.md). |
+| Desktop | **Tauri v2** if OS access is needed; web/PWA if that is enough | Tauri uses the OS WebView; Electron only if absolute Chromium consistency is required. |
 
-Larangan: memakai SPA untuk halaman yang harus ranking tanpa prerender/SSR; memakai SSR berat untuk dashboard internal yang tidak diindeks.
+Prohibitions: using an SPA for pages that must rank without prerender/SSR; using heavy SSR for an internal dashboard that is not indexed.
 
-### E. SEO: Yang Benar-Benar Mempengaruhi Peringkat
+### E. SEO: What Actually Affects Ranking
 
-| Faktor | Stack yang mendukung | Stack yang berisiko |
+| Factor | Supporting stack | Risky stack |
 | :--- | :--- | :--- |
-| HTML awal berisi konten | Astro, Nuxt SSR/SSG, Hono/Elysia SSR | SPA tanpa prerender |
-| Meta & OG terbaca crawler sosial | SSR/SSG + `head` server-side | Meta di-inject JS (OG tidak dieksekusi banyak crawler) |
-| TTFB & LCP | Edge/CDN statis, Bun, cache SWR | Proses SSR berat, N+1 query, Node besar |
-| Struktur & canonical | Rute server-rendered, sitemap statis | Hash routing, konten hanya di modal |
-| INP | JS awal kecil, island hydration | Bundle React/Next besar di perangkat murah |
+| Initial HTML contains content | Astro, Nuxt SSR/SSG, Hono/Elysia SSR | SPA without prerender |
+| Meta & OG readable by social crawlers | SSR/SSG + server-side `head` | Meta injected by JS (OG is not executed by many crawlers) |
+| TTFB & LCP | Static edge/CDN, Bun, SWR cache | Heavy SSR process, N+1 queries, large Node |
+| Structure & canonical | Server-rendered routes, static sitemap | Hash routing, content only in modals |
+| INP | Small initial JS, island hydration | Large React/Next bundle on cheap devices |
 
-Catatan jujur: Google dapat merender JS, tetapi masuk **antrean render** dan tidak menjamin cepat; Bing dan crawler lain kurang konsisten. Untuk halaman yang nilainya berasal dari pencarian/berbagi, **sajikan HTML**. Untuk aplikasi di balik login, SEO bukan faktor penentu—jangan mengorbankan kesederhanaan demi SSR yang tidak dipakai.
+Honest note: Google can render JS, but it enters a **render queue** and is not guaranteed to be fast; Bing and other crawlers are less consistent. For pages whose value comes from search/sharing, **serve HTML**. For applications behind login, SEO is not a deciding factor—do not sacrifice simplicity for SSR that is never used.
 
-### F. Biaya API & Batas Resource Runtime
+### F. API Cost & Runtime Resource Limits
 
-Resource murah di VPS bukan izin membuang CPU, memori, atau tagihan API:
+Cheap resources on a VPS are not permission to waste CPU, memory, or API bills:
 
-- **Upload & payload**: batasi ukuran file/body, tipe MIME, jumlah item per request, dan baris export; tolak sebelum parsing/transformasi mahal.
-- **API berbayar**: dilarang memanggil per item di dalam loop tanpa batching; wajib cache/dedupe, concurrency cap, timeout, retry budget, dan circuit breaker.
-- **Query & analitik**: agregasi di SQL/job terjadwal; jangan menarik ribuan baris ke aplikasi untuk dihitung. Periksa `EXPLAIN` untuk query panas.
-- **Memori**: streaming file besar, pagination, dan batas konkurensi—jangan memuat seluruh dataset ke RAM.
-- **Observability biaya**: catat jumlah panggilan/kuota per provider, alert anggaran, dan rate limit endpoint publik yang mahal.
+- **Uploads & payloads**: limit file/body size, MIME type, items per request, and export rows; reject before expensive parsing/transformation.
+- **Paid APIs**: forbidden to call per item inside a loop without batching; require cache/dedupe, concurrency cap, timeout, retry budget, and circuit breaker.
+- **Queries & analytics**: aggregate in SQL/scheduled jobs; do not pull thousands of rows into the application to compute. Check `EXPLAIN` for hot queries.
+- **Memory**: stream large files, paginate, and cap concurrency—do not load the whole dataset into RAM.
+- **Cost observability**: record call counts/quota per provider, budget alerts, and rate-limit expensive public endpoints.
 
-Detail perilaku & keputusan: [Senior Engineer Operating Model](./engineering-judgment.md) §10.
+Behavior & decision details: [Senior Engineer Operating Model](./engineering-judgment.md) §10.
 
 ---
 
-## 9. Topologi: Satu Container, FE/BE Dipisah, atau Microservice?
+## 9. Topology: One Container, Split FE/BE, or Microservices?
 
-### A. Default: Modular Monolith, Satu Container
+### A. Default: Modular Monolith, One Container
 
-Untuk hampir semua proyek baru di profil ini (tim 1–5 orang, VPS kecil, SaaS/commerce), default-nya adalah:
+For almost every new project in this profile (team of 1–5, small VPS, SaaS/commerce), the default is:
 
 ```text
-[1 container Bun/Elysia]
-  ├─ /api/*        modul domain (auth, orders, billing)
-  ├─ /assets/*     hasil build frontend (statis)
-  ├─ SSR/prerender halaman publik (bila ada)
+[1 Bun/Elysia container]
+  ├─ /api/*        domain modules (auth, orders, billing)
+  ├─ /assets/*     frontend build output (static)
+  ├─ SSR/prerender public pages (if any)
   └─ /healthz /readyz
         │
-        └─ DB terkelola / container DB terpisah
+        └─ managed DB / separate DB container
 ```
 
-Satu container bukan berarti satu file. Batas modul tetap ditegakkan lewat [Codebase Structure & Modularity Law](./codebase-structure-modularity.md), dan job berat tetap keluar ke worker/queue.
+One container does not mean one file. Module boundaries are still enforced via [Codebase Structure & Modularity Law](./codebase-structure-modularity.md), and heavy jobs still move out to workers/queues.
 
-### B. Empat Topologi dan Sinyal Perpindahannya
+### B. Four Topologies and Their Migration Signals
 
-| Topologi | Cocok untuk | Kelebihan | Biaya nyata | Pindah bila… |
+| Topology | Fits | Strengths | Real cost | Move when… |
 | :--- | :--- | :--- | :--- | :--- |
-| **Monolith 1 container** | 0–1 juta request/hari, tim kecil, satu domain bisnis | Deploy 1 artefak, debug mudah, RAM paling rendah | Skala vertikal saja; satu bug bisa menjatuhkan semua | Butuh skala/keamanan yang berbeda per bagian |
-| **FE statis (CDN) + API container** | Situs publik SEO + app; traffic baca besar | FE gratis di CDN, API ringan, deploy independen | Dua pipeline, CORS/kontrak API harus dijaga | FE & BE dirilis berbeda tim/irama |
-| **Monolith + worker container** | Ada email, impor, PDF, webhook, cron | Request path tetap cepat; job bisa di-retry | Butuh queue + observability job | Job > 10 detik atau butuh isolasi CPU |
-| **Microservices** | Organisasi > ~20 engineer, domain dengan skala/regulasi berbeda | Skala & ownership independen, isolasi kegagalan | Network hop, tracing, versioning kontrak, on-call, biaya infra 3–10× | **Hampir tidak pernah** untuk proyek baru kecil |
-| **Serverless/edge** | Traffic spiky, tugas event, endpoint ringan | Nol biaya saat idle | Cold start, batas runtime, vendor lock-in, debugging sulit | Beban idle sangat rendah & tim siap |
+| **1-container monolith** | 0–1 million requests/day, small team, one business domain | Deploy 1 artifact, easy debugging, lowest RAM | Vertical scaling only; one bug can bring everything down | Different scaling/security needs per part |
+| **Static FE (CDN) + API container** | SEO public site + app; large read traffic | FE free on CDN, light API, independent deploys | Two pipelines, CORS/API contract must be maintained | FE & BE released by different teams/cadence |
+| **Monolith + worker container** | Has email, imports, PDF, webhooks, cron | Request path stays fast; jobs can be retried | Needs a queue + job observability | Jobs > 10 seconds or need CPU isolation |
+| **Microservices** | Organization > ~20 engineers, domains with different scale/regulation | Independent scaling & ownership, failure isolation | Network hops, tracing, contract versioning, on-call, 3–10× infra cost | **Almost never** for a small new project |
+| **Serverless/edge** | Spiky traffic, event tasks, light endpoints | Zero cost at idle | Cold start, runtime limits, vendor lock-in, hard debugging | Very low idle load & team is ready |
 
-### C. Pohon Keputusan
+### C. Decision Tree
 
 ```text
-Apakah ada halaman publik yang harus terindeks?
-├─ ya, dan mayoritas konten → FE statis/SSG (CDN) + API tipis
-├─ ya, sebagian kecil (marketing) → 1 container (API + aset) atau Astro terpisah
-└─ tidak (semua di balik login) → SPA + API
+Are there public pages that must be indexed?
+├─ yes, and most of the content → static FE/SSG (CDN) + thin API
+├─ yes, a small part (marketing) → 1 container (API + assets) or a separate Astro
+└─ no (everything behind login) → SPA + API
 
-Apakah ada pekerjaan > 10 detik / berat CPU?
-├─ ya → tambah worker + queue (outbox, idempotent)
-└─ tidak → tetap 1 container
+Is there work > 10 seconds / CPU-heavy?
+├─ yes → add a worker + queue (outbox, idempotent)
+└─ no → keep 1 container
 
-Apakah bagian sistem perlu skala/regulasi berbeda secara nyata?
-├─ ya, dan tim punya kapasitas ops → pecah SATU service itu saja
-└─ tidak → tetap modular monolith
+Does part of the system genuinely need different scale/regulation?
+├─ yes, and the team has ops capacity → split THAT ONE service only
+└─ no → keep the modular monolith
 ```
 
-**Microservice bukan hadiah untuk arsitektur yang "rapi".** Ia adalah biaya operasional yang harus dibayar setiap hari. Pecah hanya jika ada alasan yang bisa diukur: kebutuhan CPU/RAM berbeda drastis, isolasi data sensitif, atau tim yang benar-benar terpisah.
+**Microservices are not a reward for a "tidy" architecture.** They are an operational cost paid every day. Split only when there is a measurable reason: drastically different CPU/RAM needs, sensitive data isolation, or genuinely separate teams.
 
-### D. Batas yang Tetap Must Walau Satu Container
+### D. Boundaries That Remain Mandatory Even With One Container
 
-- Modul domain dengan arah dependensi satu arah; tidak ada import melingkar.
-- Query DB hanya dari layer server; frontend tidak pernah menyentuh DB.
-- Job berat, email, dan webhook keluar lewat queue—bukan `await` di request handler.
-- DB sebagai layanan terpisah (kecuali SQLite untuk aplikasi kecil dengan backup teruji).
-- `healthz`/`readyz`, graceful shutdown, migrasi dengan lock ([Deployment & CI/CD](./deployment-cicd.md)).
-- Satu image immutable, konfigurasi lewat env manifest ([Env Sync](./env-config-sync.md)).
+- Domain modules with one-way dependency direction; no circular imports.
+- DB queries only from the server layer; the frontend never touches the DB.
+- Heavy jobs, email, and outgoing webhooks go through the queue—not `await` in the request handler.
+- DB as a separate service (except SQLite for small applications with tested backups).
+- `healthz`/`readyz`, graceful shutdown, migrations with locks ([Deployment & CI/CD](./deployment-cicd.md)).
+- One immutable image, configuration via the env manifest ([Env Sync](./env-config-sync.md)).
 
-### E. Checklist Sebelum Memecah Service
+### E. Checklist Before Splitting a Service
 
-- [ ] Ada metrik yang menunjukkan satu bagian butuh resource/scale berbeda.
-- [ ] Ada kontrak API/event berversi dan idempoten.
-- [ ] Ada tracing `requestId` lintas service dan dashboard kegagalan.
-- [ ] Ada strategi data: DB terpisah atau skema terisolasi, tanpa join lintas service.
-- [ ] Ada on-call/runbook untuk setiap service baru.
-- [ ] Biaya infra tambahan sudah dihitung dan diterima.
+- [ ] There is a metric showing one part needs different resources/scale.
+- [ ] There is a versioned, idempotent API/event contract.
+- [ ] There is cross-service `requestId` tracing and a failure dashboard.
+- [ ] There is a data strategy: separate DB or isolated schema, no cross-service joins.
+- [ ] There is an on-call/runbook for each new service.
+- [ ] The additional infra cost has been calculated and accepted.
 
-Jika satu pun belum ada, tetaplah monolith modular.
+If any of these is missing, stay with a modular monolith.
 
 ---
 
-## 10. Kecocokan Stack per Jenis Produk
+## 10. Stack Fit by Product Type
 
-| Jenis produk | Frontend | Backend | Data | Catatan pemilihan |
+| Product type | Frontend | Backend | Data | Selection notes |
 | :--- | :--- | :--- | :--- | :--- |
-| **Landing/company profile** | Astro statis | Tidak perlu API (form → email/webhook) | — | SEO maksimal, biaya ~0; jangan bawa framework app. |
-| **Blog/portal berita** | Astro/Nuxt SSG | API baca ringan | Postgres/SQLite | Konten HTML, sitemap, cache CDN. |
-| **Toko online/katalog (SEO)** | Astro/Nuxt SSR untuk katalog + Vue SPA untuk checkout | Bun + Elysia | Postgres + Drizzle | Katalog harus HTML; keranjang boleh SPA. |
-| **SaaS dashboard** | Vue 3 + Vite SPA | Bun + Elysia monolith | Postgres + Drizzle | SEO tidak relevan; fokus INP & RAM. |
-| **Produk dengan marketing + app** | Astro (publik) + Vue (app) | Satu API | Satu DB | Pisahkan entry, bukan dua codebase acak. |
-| **API/webhook saja** | — | Bun + Elysia/Hono; Rust hanya untuk hot path | Postgres + queue | Kontrak OpenAPI, idempotency, observability. |
-| **Realtime/kolaborasi** | Vue + WebSocket/SSE | Bun (WebSocket native) | Postgres + Redis (opsional) | Uji koneksi lambat & reconnect. |
-| **Desktop offline** | Tauri v2 (UI web) | Logika lokal Rust/TS | SQLite lokal + sync | Hanya bila benar-benar butuh akses filesystem/OS. |
-| **Aplikasi Android** | Kotlin + Compose | API Bun | Postgres | Anggaran RAM < 80 MB ([Android Craft](./android-ui-ux-craft.md)). |
-| **Internal tool** | Vue SPA | Bun + Elysia | Postgres/SQLite | Prioritaskan waktu rilis; jangan SSR. |
+| **Landing/company profile** | Static Astro | No API needed (form → email/webhook) | — | Maximum SEO, ~0 cost; do not bring an app framework. |
+| **Blog/news portal** | Astro/Nuxt SSG | Light read API | Postgres/SQLite | HTML content, sitemap, CDN cache. |
+| **Online store/catalog (SEO)** | Astro/Nuxt SSR for catalog + Vue SPA for checkout | Bun + Elysia | Postgres + Drizzle | Catalog must be HTML; cart may be SPA. |
+| **SaaS dashboard** | Vue 3 + Vite SPA | Bun + Elysia monolith | Postgres + Drizzle | SEO irrelevant; focus on INP & RAM. |
+| **Product with marketing + app** | Astro (public) + Vue (app) | One API | One DB | Separate entries, not two random codebases. |
+| **API/webhook only** | — | Bun + Elysia/Hono; Rust only for hot paths | Postgres + queue | OpenAPI contract, idempotency, observability. |
+| **Realtime/collaboration** | Vue + WebSocket/SSE | Bun (native WebSocket) | Postgres + Redis (optional) | Test slow connections & reconnect. |
+| **Offline desktop** | Tauri v2 (web UI) | Local Rust/TS logic | Local SQLite + sync | Only if filesystem/OS access is genuinely needed. |
+| **Android app** | Kotlin + Compose | Bun API | Postgres | RAM budget < 80 MB ([Android Craft](./android-ui-ux-craft.md)). |
+| **Internal tool** | Vue SPA | Bun + Elysia | Postgres/SQLite | Prioritize release time; no SSR. |
 
 ---
 
-## 11. Menyampaikan Pertimbangan ke User
+## 11. Communicating Trade-offs to the User
 
-Permintaan "pilih stack" adalah keputusan arsitektural yang mahal dibalik. Tugas agen bukan memilih diam-diam lalu berharap user setuju, dan bukan pula melempar sepuluh opsi tanpa rekomendasi.
+A "choose a stack" request hides an expensive architectural decision. The agent's job is not to choose silently and hope the user agrees, nor to dump ten options without a recommendation.
 
-### A. Kapan Memutuskan Sendiri vs Menyodorkan Pilihan
+### A. When to Decide Alone vs Present Options
 
-| Situasi | Perilaku benar |
+| Situation | Correct behavior |
 | :--- | :--- |
-| Repo sudah punya stack jelas | **Ikuti.** Jangan menawarkan migrasi kecuali diminta. |
-| Proyek baru, batasan jelas (mis. "landing page SEO") | **Putuskan** pilihan paling irit yang memenuhi batasan, sebut alasannya. |
-| Proyek baru, batasan saling bertentangan / berdampak besar (native vs web, biaya infra, tim) | **Sodorkan 2–3 opsi** dengan tradeoff dan rekomendasi default. |
-| Keputusan ireversibel (migrasi DB, ganti bahasa backend, rilis mobile) | **Tanya dulu** sebelum eksekusi. |
-| User menyebut teknologi tertentu | **Hormati**, tetapi sebut satu risiko nyata bila ada (tanpa mendebat selera). |
+| Repo already has a clear stack | **Follow it.** Do not offer migrations unless asked. |
+| New project, clear constraints (e.g. "SEO landing page") | **Decide** the most frugal option that meets the constraints, state the reason. |
+| New project, conflicting constraints / large impact (native vs web, infra cost, team) | **Present 2–3 options** with trade-offs and a default recommendation. |
+| Irreversible decision (DB migration, backend language swap, mobile release) | **Ask first** before executing. |
+| User names a specific technology | **Respect it**, but state one real risk if any (without arguing taste). |
 
-### B. Format Rekomendasi (maksimal 3 opsi)
+### B. Recommendation Format (maximum 3 options)
 
-Setiap opsi wajib memuat enam baris ini—tanpa tabel benchmark palsu:
+Every option must contain these six lines—no fake benchmark tables:
 
-1. **Cocok bila** — satu kalimat batasan yang dipenuhi.
-2. **Perkiraan resource** — RAM idle/container, ukuran image, JS awal (kasar, sebut "perkiraan").
-3. **SEO** — HTML awal? butuh SSR? tidak relevan?
-4. **Waktu & risiko rilis** — lebih cepat/lambat, dependensi matang atau muda.
-5. **Biaya operasional** — VPS/DB/CDN kasar per bulan, siapa yang merawat.
-6. **Alasan tidak memilih** — kenapa opsi lain kalah untuk kasus ini.
+1. **Fits when** — one sentence on the constraint it satisfies.
+2. **Estimated resources** — idle/container RAM, image size, initial JS (rough, say "estimate").
+3. **SEO** — initial HTML? needs SSR? irrelevant?
+4. **Release time & risk** — faster/slower, mature or young dependencies.
+5. **Operational cost** — rough VPS/DB/CDN per month, who maintains it.
+6. **Why not choose it** — why the other options lose for this case.
 
-Lalu tutup dengan **satu rekomendasi default** dan **satu pertanyaan** hanya jika ada keputusan yang benar-benar di tangan user (anggaran, target platform, tenggat).
+Then close with **one default recommendation** and **one question** only if there is a decision genuinely in the user's hands (budget, target platform, deadline).
 
-### C. Template Jawaban Singkat
+### C. Short Answer Template
 
 ```text
-Rekomendasi: Bun + Elysia + Vue 3 (SPA) + Postgres/Drizzle, satu container.
-Alasan: mayoritas layar di balik login (SEO tidak relevan), traffic awal < 50k/hari,
-tim kecil. Perkiraan: RSS idle 20–40 MB tanpa DB / 40–80 MB dengan DB, image ≤ 250 MB alpine (≤ 100 MB bila binari dikompilasi), JS awal ~28 KB gzip untuk SPA.
-Alternatif: Astro + API tipis bila nanti perlu halaman publik terindeks;
-Rust hanya jika ada pemrosesan CPU berat—bukan untuk CRUD.
-Risiko: database tetap layanan terpisah; worker perlu ditambah saat ada job > 10 detik.
+Recommendation: Bun + Elysia + Vue 3 (SPA) + Postgres/Drizzle, one container.
+Reason: most of the screen is behind login (SEO irrelevant), initial traffic < 50k/day,
+small team. Estimate: RSS idle 20–40 MB without DB / 40–80 MB with DB, image ≤ 250 MB alpine (≤ 100 MB when the binary is compiled), initial JS ~28 KB gzip for the SPA.
+Alternative: Astro + thin API if indexed public pages are needed later;
+Rust only if there is heavy CPU processing—not for CRUD.
+Risk: the database stays a separate service; a worker must be added when jobs > 10 seconds appear.
 ```
 
-### D. Larangan
+### D. Prohibitions
 
-| Larangan | Akibat |
+| Prohibition | Consequence |
 | :--- | :--- |
-| Menyebut "X lebih cepat 10×" tanpa sumber/pengukuran | Klaim palsu, keputusan salah |
-| Menawarkan 6+ opsi tanpa rekomendasi | User lumpuh memilih |
-| Memilih microservice untuk proyek 1 orang | Biaya ops tanpa manfaat |
-| Memaksakan Rust/Next.js ke VPS 1 GB tanpa peringatan | OOM di produksi |
-| Menyarankan migrasi stack pada repo yang sudah jalan | Scope creep & risiko regresi |
-| Menyamakan "populer" dengan "cocok" | Stack hype, bukan stack kebutuhan |
+| Saying "X is 10× faster" without a source/measurement | False claim, wrong decision |
+| Offering 6+ options without a recommendation | User paralyzed with choice |
+| Choosing microservices for a one-person project | Ops cost without benefit |
+| Forcing Rust/Next.js onto a 1 GB VPS without warning | OOM in production |
+| Suggesting a stack migration on a repo that already works | Scope creep & regression risk |
+| Equating "popular" with "fits" | Hype stack, not a needs stack |
 
 ---
 
-## 12. Checklist Keputusan Stack
+## 12. Stack Decision Checklist
 
-- [ ] Batasan proyek tertulis: SEO publik ya/tidak/sebagian, login-walled, desktop/mobile, traffic, anggaran, tim, tenggat.
-- [ ] Topologi dipilih eksplisit (1 container / FE statis + API / + worker / microservice) dengan alasan.
-- [ ] Runtime default Bun; penyimpangan punya alasan teknis (kompatibilitas, CPU-bound).
-- [ ] Frontend dipilih berdasarkan kebutuhan render, bukan selera.
-- [ ] Halaman yang harus terindeks disajikan sebagai HTML (SSG/SSR), bukan SPA tanpa prerender.
-- [ ] Anggaran resource (§8.B) disepakati dan diukur setelah implementasi.
-- [ ] Tidak ada microservice tanpa metrik, kontrak, tracing, dan runbook.
-- [ ] Job > 10 detik keluar dari request path ke worker/queue.
-- [ ] Rekomendasi ke user memuat 6 baris tradeoff + satu default + satu pertanyaan (bila perlu).
-- [ ] Klaim performa disertai angka pengukuran, bukan perkiraan yang dipresentasikan sebagai fakta.
+- [ ] Project constraints written down: public SEO yes/no/partial, login-walled, desktop/mobile, traffic, budget, team, deadline.
+- [ ] Topology chosen explicitly (1 container / static FE + API / + worker / microservices) with a reason.
+- [ ] Default runtime Bun; deviations have a technical reason (compatibility, CPU-bound).
+- [ ] Frontend chosen by render needs, not taste.
+- [ ] Pages that must be indexed are served as HTML (SSG/SSR), not an SPA without prerender.
+- [ ] Resource budget (§8.B) agreed and measured after implementation.
+- [ ] No microservices without metrics, contracts, tracing, and runbooks.
+- [ ] Jobs > 10 seconds leave the request path to a worker/queue.
+- [ ] The recommendation to the user contains 6 trade-off lines + one default + one question (if needed).
+- [ ] Performance claims backed by measurement numbers, not estimates presented as fact.

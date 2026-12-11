@@ -1,240 +1,240 @@
 # UX Interaction Design: Task Flow, Interaction States, Accessibility & Onboarding
 
-Antarmuka gagal bukan karena warnanya salah. Ia gagal karena empat hal yang tidak terlihat di mockup:
+Interfaces fail not because the color is wrong. They fail because of four things that are invisible in a mockup:
 
-1. **Alurnya tidak jelas** — pengguna tidak tahu harus mulai dari mana, apa langkah berikutnya, atau bagaimana kembali.
-2. **Umpan baliknya bohong atau hilang** — tombol tidak bereaksi, aksi berhasil tanpa konfirmasi, loading tak berujung, error tanpa jalan keluar.
-3. **Tidak bisa dipakai sebagian orang** — keyboard tidak bisa menjangkau, fokus hilang, pembaca layar tidak tahu apa yang berubah, kontras dan target sentuh di bawah ambang.
-4. **Onboarding memblokir, bukan membantu** — tur wajib, modal berlapis, dan data contoh palsu yang harus dibersihkan sendiri.
+1. **The flow is unclear** — users do not know where to start, what the next step is, or how to go back.
+2. **The feedback lies or is missing** — buttons do not react, actions succeed without confirmation, loading never ends, errors with no way out.
+3. **It cannot be used by some people** — the keyboard cannot reach things, focus is lost, screen readers do not know what changed, contrast and touch targets are below threshold.
+4. **Onboarding blocks instead of helping** — mandatory tours, stacked modals, and fake sample data users must clean up themselves.
 
-Dokumen ini menetapkan **alur tugas, ritme umpan balik, kontrak aksesibilitas, dan first-run**—bukan warna, layout, atau token. Aturan visual ada di [UI/UX & Design Craft](./ui-ux-craft.md), layout di [Open Layout & Mobile-First](./open-layout-mobile-first.md), token di [Design System](./design-system.md), kepemilikan state dan form di [Frontend Architecture](./frontend-architecture.md), dan daftar komponen di [UI Consistency & Memory Law](./ui-consistency-memory.md).
+This document defines **task flow, feedback rhythm, accessibility contract, and first-run**—not color, layout, or tokens. Visual rules are in [UI/UX & Design Craft](./ui-ux-craft.md), layout in [Open Layout & Mobile-First](./open-layout-mobile-first.md), tokens in [Design System](./design-system.md), state and form ownership in [Frontend Architecture](./frontend-architecture.md), and the component list in [UI Consistency & Memory Law](./ui-consistency-memory.md).
 
 ---
 
-## 1. Hukum Inti
+## 1. Core Laws
 
-1. **Satu layar, satu pekerjaan.** Setiap halaman menjawab satu pertanyaan: "apa yang bisa saya selesaikan di sini?" Jika ada dua tujuan setara, pecah jadi dua rute.
-2. **Aksi primer terlihat tanpa scroll.** Di 390px, aksi utama harus muncul sebelum lipatan pertama atau di thumb zone yang tetap terlihat.
-3. **Setiap aksi punya konsekuensi yang terlihat.** Klik → perubahan instan, atau status pending yang jelas, atau alasan kenapa tidak bisa.
-4. **Jangan menebak niat pengguna.** Label tombol menyebut hasilnya ("Simpan", "Kirim", "Hapus"), bukan mekanismenya ("OK", "Proses", "Lanjutkan").
-5. **Recognition over recall.** Pilihan yang relevan ditampilkan di tempat keputusan dibuat; pengguna tidak perlu mengingat kode, ID, atau langkah sebelumnya.
-6. **Reversibel > konfirmasi.** Aksi yang bisa dibatalkan dieksekusi langsung + `Urungkan`. Konfirmasi hanya untuk yang permanen dan mahal.
-7. **Kegagalan harus punya jalan keluar.** Setiap error menyebut apa yang gagal, apa yang harus dilakukan, dan menyediakan tombol untuk melakukannya.
-8. **Kecepatan terasa, bukan diukur di dashboard.** Umpan balik < 100ms terasa instan; di atas 1 detik wajib ada progres; di atas 10 detik wajib bisa ditinggal.
-9. **Aksesibilitas adalah bentuk interaksi, bukan tambahan.** Keyboard, fokus, label, kontras, dan target sentuh adalah bagian dari state komponen—bukan tugas terpisah di akhir.
-10. **Onboarding adalah pekerjaan pertama yang berhasil**, bukan tur yang harus dilewati. Empty state dan data seed adalah onboarding yang sebenarnya.
-11. **Jangan meminta izin sebelum perlu.** Izin notifikasi, lokasi, atau kamera diminta saat aksinya dipakai, disertai alasan satu baris.
-12. **Setiap alur punya jalan pulang.** `Esc`, tombol kembali, breadcrumb (desktop), dan URL yang benar—pengguna tidak boleh terperangkap di layar tanpa keluar.
+1. **One screen, one job.** Every page answers one question: "what can I finish here?" If there are two equal goals, split them into two routes.
+2. **Primary action visible without scrolling.** At 390px, the main action must appear before the first fold or in a persistent thumb zone.
+3. **Every action has a visible consequence.** Click → instant change, or a clear pending state, or the reason it cannot happen.
+4. **Do not guess the user's intent.** Button labels name the outcome ("Save", "Send", "Delete"), not the mechanism ("OK", "Process", "Continue").
+5. **Recognition over recall.** Relevant choices are shown where the decision is made; users do not need to remember codes, IDs, or previous steps.
+6. **Reversible > confirm.** Actions that can be undone execute immediately + `Undo`. Confirmation only for permanent and expensive ones.
+7. **Failure must have a way out.** Every error states what failed, what to do, and provides a button to do it.
+8. **Speed is felt, not measured in a dashboard.** Feedback < 100ms feels instant; above 1 second there must be progress; above 10 seconds it must be leave-able.
+9. **Accessibility is a form of interaction, not an add-on.** Keyboard, focus, labels, contrast, and touch targets are part of component state—not a separate task at the end.
+10. **Onboarding is the first successful job**, not a tour to skip. Empty states and seed data are the real onboarding.
+11. **Do not ask for permission before needed.** Notification, location, or camera permission is requested when the action is used, with a one-line reason.
+12. **Every flow has a way home.** `Esc`, back button, breadcrumb (desktop), and correct URL—users must not be trapped on a screen with no exit.
 
 ---
 
 ## 2. Task Flow & Information Architecture
 
-### 2.1 Rumus tugas
+### 2.1 Task formula
 
-Sebelum membuat komponen, tulis satu kalimat:
+Before building a component, write one sentence:
 
-> **"Sebagai <peran>, saya ingin <hasil> supaya <alasan>, dan saya selesai ketika <bukti>."**
+> **"As a <role>, I want <outcome> so that <reason>, and I am done when <proof>."**
 
-Contoh:
+Examples:
 
-- ❌ "Halaman pesanan dengan tabel dan filter."
-- ✅ "Sebagai admin, saya ingin menandai pesanan sudah dibayar supaya stok berkurang, dan saya selesai ketika status berubah dan stok terbarui."
+- ❌ "An orders page with a table and filters."
+- ✅ "As an admin, I want to mark an order as paid so that stock decreases, and I am done when the status changes and stock updates."
 
-"Bukti selesai" menentukan kriteria uji. Tanpa itu, UI hanya kumpulan field.
+"Proof of done" determines the test criteria. Without it, the UI is just a collection of fields.
 
-### 2.2 Kerangka alur wajib
+### 2.2 Mandatory flow skeleton
 
-Setiap alur tugas harus bisa digambar dalam lima simpul. Jika ada simpul yang hilang, alurnya belum selesai:
+Every task flow must be drawable in five nodes. If a node is missing, the flow is not finished:
 
 ```text
-Masuk (entry)
-   │  dari mana pengguna datang? (nav, link, notifikasi, deep link, URL)
+Entry
+   │  where does the user come from? (nav, link, notification, deep link, URL)
    ▼
-Orientasi (orient)
-   │  di mana saya? apa yang bisa dilakukan di sini? (judul, konteks, state)
+Orient
+   │  where am I? what can I do here? (title, context, state)
    ▼
-Aksi (act)
-   │  satu aksi primer; field sesedikit mungkin; prefill dari konteks
+Act
+   │  one primary action; as few fields as possible; prefill from context
    ▼
-Umpan balik (feedback)
-   │  pending → sukses/gagal, dengan bukti nyata (baris baru, status, nomor)
+Feedback
+   │  pending → success/failure, with real proof (new row, status, number)
    ▼
-Keluar / Pemulihan (exit)
-      kembali ke daftar, lihat hasil, atau perbaiki error tanpa kehilangan input
+Exit / Recovery
+      back to the list, see the result, or fix the error without losing input
 ```
 
-Aturan per simpul:
+Rules per node:
 
-| Simpul | Must ada | Do not |
+| Node | Must have | Do not |
 | :--- | :--- | :--- |
-| **Entry** | Judul halaman + satu aksi jelas; deep link yang membuka konteks yang sama | Layar kosong tanpa petunjuk, atau dashboard yang menuntut scroll untuk menemukan tugas |
-| **Orientasi** | Nama entitas/konteks aktif; state saat ini (status, langkah ke berapa) | Breadcrumb bertumpuk di mobile; judul duplikat di header dan badan |
-| **Aksi** | Field minimum, prefill dari konteks, validasi inline | Menanyakan ulang data yang sudah diketahui sistem |
-| **Umpan balik** | Status pending, hasil sukses yang spesifik, error yang solutif | Toast "Berhasil" tanpa menyebut apa yang berhasil |
-| **Keluar** | Jalan kembali yang jelas; hasil tetap terlihat | Redirect ke halaman netral tanpa penjelasan |
+| **Entry** | Page title + one clear action; a deep link that opens the same context | Empty screen with no hint, or a dashboard that demands scrolling to find the task |
+| **Orient** | Active entity/context name; current state (status, which step) | Stacked breadcrumbs on mobile; duplicate title in header and body |
+| **Act** | Minimum fields, prefill from context, inline validation | Re-asking for data the system already knows |
+| **Feedback** | Pending state, specific success result, solutive error | A "Success" toast without saying what succeeded |
+| **Exit** | Clear way back; result stays visible | Redirect to a neutral page with no explanation |
 
-### 2.3 Peta alur (isi sebelum menulis UI)
+### 2.3 Flow map (fill in before writing UI)
 
-Untuk setiap fitur, isi tabel ini di file map ([Codebase Structure & Modularity Law](./codebase-structure-modularity.md) §2):
+For each feature, fill in this table in the map file ([Codebase Structure & Modularity Law](./codebase-structure-modularity.md) §2):
 
-| Kolom | Isi |
+| Column | Content |
 | :--- | :--- |
-| **Tugas** | Satu kalimat rumus tugas di §2.1 |
-| **Entry** | Rute + elemen pemicu (nav, tombol, tautan, notifikasi) |
-| **Langkah** | Maksimal 3 langkah sebelum aksi utama; lebih dari itu, pecah alurnya |
-| **Aksi primer** | Satu label, satu tombol |
-| **Bukti sukses** | Apa yang berubah di layar (baris, status, angka, nomor referensi) |
-| **Kegagalan** | Error yang mungkin + cara pulih (retry, edit, hubungi admin) |
-| **Waktu** | Target waktu penyelesaian (mis. < 20 detik untuk tandai lunas) |
-| **Ukuran** | Event yang dicatat (lihat §7) |
+| **Task** | One sentence of the task formula in §2.1 |
+| **Entry** | Route + trigger element (nav, button, link, notification) |
+| **Steps** | Maximum 3 steps before the primary action; beyond that, split the flow |
+| **Primary action** | One label, one button |
+| **Proof of success** | What changes on screen (row, status, number, reference number) |
+| **Failure** | Possible errors + how to recover (retry, edit, contact admin) |
+| **Time** | Target completion time (e.g. < 20 seconds to mark paid) |
+| **Size** | Event recorded (see §7) |
 
-Jika kolom "Bukti sukses" tidak bisa diisi, fitur itu belum punya definisi selesai.
+If the "Proof of success" column cannot be filled, the feature has no definition of done.
 
-### 2.4 Navigasi & information architecture
+### 2.4 Navigation & information architecture
 
-- **Maksimal 5 tujuan utama** di nav primer (mobile bottom bar 5, sidebar 5–7 dengan pengelompokan). Lebih dari itu, kelompokkan atau pindahkan ke pencarian/pengaturan.
-- **Label navigasi = kata benda yang dicari pengguna** ("Pesanan", "Produk", "Laporan"), bukan struktur internal ("Modul Transaksi").
-- **Satu rute, satu tugas.** Jangan menumpuk beberapa domain ke satu halaman scroll raksasa ([UI/UX Craft](./ui-ux-craft.md) §3.0).
-- **Tab = state di URL**, bukan `ref` lokal. Tab yang tidak bisa dibagikan adalah tab yang akan dilaporkan sebagai bug.
-- **Kedalaman maksimal 3 level** dari nav utama. Level ke-4 berarti IA perlu diratakan.
-- **Kembali harus aman.** Tombol back tidak boleh membuang draft tanpa peringatan, dan tidak boleh mengarah ke halaman yang sudah tidak relevan (mis. setelah submit).
-- **Pencarian mengalahkan menu dalam.** Jika pengguna tahu nama objeknya, sediakan pencarian langsung (`Cmd+K` / ikon cari) daripada memaksa menelusuri hierarki.
+- **Maximum 5 primary destinations** in the primary nav (mobile bottom bar 5, sidebar 5–7 with grouping). Beyond that, group them or move them to search/settings.
+- **Navigation label = the noun users look for** ("Orders", "Products", "Reports"), not internal structure ("Transaction Module").
+- **One route, one task.** Do not stack several domains onto one giant scroll page ([UI/UX Craft](./ui-ux-craft.md) §3.0).
+- **Tab = state in the URL**, not a local `ref`. A tab that cannot be shared is a tab that will be reported as a bug.
+- **Maximum depth 3 levels** from the main nav. A 4th level means the IA needs flattening.
+- **Back must be safe.** The back button must not discard a draft without warning, and must not point to a page that is no longer relevant (e.g. after submit).
+- **Search beats deep menus.** If users know the object's name, provide direct search (`Cmd+K` / search icon) instead of forcing them through a hierarchy.
 
-### 2.5 Anggaran friksi
+### 2.5 Friction budget
 
-Friksi bukan selalu buruk. Tempatkan hanya di titik berisiko:
+Friction is not always bad. Place it only at risky points:
 
-| Situasi | Friksi yang benar | Friksi yang salah |
+| Situation | Correct friction | Wrong friction |
 | :--- | :--- | :--- |
-| Hapus data permanen | Dialog konfirmasi + ketik nama entitas | Modal "Yakin?" untuk setiap klik |
-| Kirim uang / bayar | Ringkasan nominal + konfirmasi | Form 3 langkah untuk nominal yang sudah dipilih |
-| Ubah pengaturan langka | Form terpisah / modal | Wizard multi-langkah dengan progres |
-| Aksi reversibel | Langsung + `Urungkan` | Konfirmasi pop-up |
-| Isi form panjang | Simpan draft otomatis | Peringatan "perubahan akan hilang" setiap navigasi |
+| Delete data permanently | Confirmation dialog + type the entity name | A "Are you sure?" modal for every click |
+| Send money / pay | Amount summary + confirmation | A 3-step form for an already-selected amount |
+| Change a rare setting | Separate form / modal | A multi-step wizard with progress |
+| Reversible action | Immediate + `Undo` | Pop-up confirmation |
+| Fill a long form | Auto-save draft | "Changes will be lost" warning on every navigation |
 
-Aturan: **friksi ditambahkan untuk mencegah kerugian, bukan untuk menunjukkan bahwa sistem serius.**
+Rule: **friction is added to prevent loss, not to show that the system is serious.**
 
 ---
 
 ## 3. Interaction States & Feedback Lifecycle
 
-Matriks state per komponen ada di [UI Consistency & Memory Law](./ui-consistency-memory.md) §7. Bagian ini mengatur **transisi antar-state dan ritme umpan balik**—hal yang membuat state terasa benar, bukan sekadar ada.
+The per-component state matrix is in [UI Consistency & Memory Law](./ui-consistency-memory.md) §7. This section governs **transitions between states and the feedback rhythm**—what makes a state feel right, not just present.
 
-### 3.1 Tiga pertanyaan pengguna setiap aksi
+### 3.1 The user's three questions for every action
 
-Setelah setiap interaksi, pengguna harus bisa menjawab tanpa menebak:
+After every interaction, the user must be able to answer without guessing:
 
-1. **Apa yang baru saja terjadi?** (klik terdaftar)
-2. **Apakah berhasil?** (bukti, bukan asumsi)
-3. **Apa berikutnya?** (jalan lanjut atau pulih)
+1. **What just happened?** (the click registered)
+2. **Did it succeed?** (proof, not assumption)
+3. **What next?** (continue or recover)
 
-Jika salah satu tidak terjawab dalam 1 detik, state-nya belum lengkap.
+If any of these is unanswered within 1 second, the state is not complete.
 
-### 3.2 Anggaran waktu umpan balik
+### 3.2 Feedback time budget
 
-| Durasi | Persepsi | Yang wajib ada |
+| Duration | Perception | What must be there |
 | :--- | :--- | :--- |
-| **0–100ms** | Instan | Perubahan visual langsung: `active:scale`, highlight baris, checkbox tercentang |
-| **100–300ms** | Cepat | Optimistic update atau indikator halus (spinner di tombol, bukan overlay layar) |
-| **300ms–1s** | Terasa | Status pending eksplisit: tombol `Menyimpan…` + nonaktif, skeleton di area data |
-| **1–10s** | Lama | Progres yang bisa dibaca (persentase, langkah, jumlah item), tetap bisa dibatalkan |
-| **>10s** | Sangat lama | Jadikan background job + notifikasi hasil; jangan tahan pengguna di layar ([Background Jobs](./background-jobs-queue.md)) |
+| **0–100ms** | Instant | Immediate visual change: `active:scale`, row highlight, checked checkbox |
+| **100–300ms** | Fast | Optimistic update or a subtle indicator (spinner in the button, not a screen overlay) |
+| **300ms–1s** | Noticeable | Explicit pending state: `Saving…` button + disabled, skeleton in the data area |
+| **1–10s** | Long | Readable progress (percentage, step, item count), still cancellable |
+| **>10s** | Very long | Make it a background job + result notification; do not hold the user on the screen ([Background Jobs](./background-jobs-queue.md)) |
 
-Aturan tambahan:
+Additional rules:
 
-- **Jangan tampilkan spinner di bawah 300ms**—kilatan spinner lebih buruk daripada tidak ada.
-- **Jangan pernah menampilkan progress palsu** (bar yang berhenti di 90%). Jika tidak tahu progres, pakai indikator tak tentu + teks tahap.
-- **Indikator harus proporsional dengan area yang berubah.** Muat ulang satu baris bukan alasan memblokir seluruh halaman.
+- **Do not show a spinner below 300ms**—a spinner flash is worse than none.
+- **Never show fake progress** (a bar that stops at 90%). If progress is unknown, use an indeterminate indicator + stage text.
+- **The indicator must be proportional to the area that changes.** Reloading one row is no reason to block the whole page.
 
-### 3.3 Siklus aksi async
+### 3.3 Async action cycle
 
 ```text
-idle ──klik──▶ pending ──sukses──▶ success ──▶ (kembali ke idle / pindah konteks)
+idle ──click──▶ pending ──success──▶ success ──▶ (back to idle / move context)
                  │
-                 └──gagal──▶ error ──retry──▶ pending
-                              └──edit──▶ idle (input dipertahankan)
+                 └──failure──▶ error ──retry──▶ pending
+                              └──edit──▶ idle (input preserved)
 ```
 
-Kontrak per state:
+Contract per state:
 
-| State | Yang tampil | Yang dikunci | Yang diumumkan |
+| State | What shows | What is locked | What is announced |
 | :--- | :--- | :--- | :--- |
-| `idle` | Aksi aktif | — | — |
-| `pending` | Label progres (`Menyimpan…`), spinner kecil, `aria-busy="true"` | Tombol yang sama (guard klik ganda), bukan seluruh form | `aria-live="polite"` bila > 1s |
-| `success` | Bukti spesifik: baris baru, status berubah, nomor referensi, toast singkat | — | `role="status"` |
-| `error` | Pesan di konteks + aksi pulih (Coba lagi / Perbaiki) | Hanya aksi yang gagal; input tetap | `role="alert"` |
+| `idle` | Action active | — | — |
+| `pending` | Progress label (`Saving…`), small spinner, `aria-busy="true"` | The same button (double-click guard), not the whole form | `aria-live="polite"` if > 1s |
+| `success` | Specific proof: new row, changed status, reference number, brief toast | — | `role="status"` |
+| `error` | In-context message + recovery action (Try again / Fix) | Only the failed action; input preserved | `role="alert"` |
 
-Implementasi guard double-submit dan state machine form ada di [Frontend Architecture](./frontend-architecture.md) §6.3.
+Double-submit guard and form state machine implementation are in [Frontend Architecture](./frontend-architecture.md) §6.3.
 
-### 3.4 Skeleton, spinner, atau progres?
+### 3.4 Skeleton, spinner, or progress?
 
-| Situasi | Pilihan benar | Alasan |
+| Situation | Correct choice | Reason |
 | :--- | :--- | :--- |
-| Muat data pertama kali, layout diketahui | **Skeleton** dengan aspek rasio sama | Menjaga layout, mencegah CLS |
-| Muat ulang data yang sudah tampil | Indikator halus di header/tombol (`refresh` berputar) | Jangan hapus konten yang sudah berguna |
-| Aksi singkat (< 1s) | State pada tombol | Area lain tidak boleh berkedip |
-| Proses panjang berlapis (upload, impor) | **Progres + tahap** ("Mengunggah 3/12") | Pengguna tahu masih berjalan |
-| Pencarian saat mengetik | Hasil lama meredup + indikator kecil | Jangan skeleton di setiap ketikan |
+| First data load, layout known | **Skeleton** with the same aspect ratio | Preserves layout, prevents CLS |
+| Reloading data already shown | Subtle indicator in the header/button (spinning `refresh`) | Do not remove content that is already useful |
+| Short action (< 1s) | State on the button | Other areas must not flicker |
+| Long multi-stage process (upload, import) | **Progress + stage** ("Uploading 3/12") | Users know it is still running |
+| Search-as-you-type | Dim old results + a small indicator | No skeleton on every keystroke |
 
-Skeleton wajib **menyerupai bentuk akhir** (jumlah baris, tinggi, lebar kolom). Skeleton generik yang berbeda dari konten asli justru menambah lompatan layout.
+Skeletons must **resemble the final shape** (row count, height, column width). A generic skeleton that differs from the real content only adds layout jumping.
 
-### 3.5 Disabled, read-only, atau disembunyikan?
+### 3.5 Disabled, read-only, or hidden?
 
-| Kondisi | Perlakuan | Catatan |
+| Condition | Treatment | Notes |
 | :--- | :--- | :--- |
-| Aksi belum valid (form belum lengkap) | **Disabled** + alasan terlihat (field yang kurang, bukan tooltip misterius) | Jangan disable tanpa menjelaskan |
-| Aksi tidak diizinkan peran | **Sembunyikan** jika memang bukan tugasnya; **disabled + alasan** jika keberadaannya penting untuk dipahami | Keamanan tetap di server ([Auth & RBAC](./auth-rbac-session.md)) |
-| Data milik sistem | **Read-only** dengan tampilan jelas (bukan input abu-abu) | Read-only ≠ disabled |
-| Aksi sedang berjalan | **Disabled sementara** dengan label progres | Bukan menghilang |
-| Fitur belum ada | **Jangan tampilkan** | Dead affordance dilarang ([UI/UX Craft](./ui-ux-craft.md) §2.13) |
+| Action not yet valid (form incomplete) | **Disabled** + visible reason (missing field, not a mysterious tooltip) | Do not disable without explaining |
+| Action not allowed by role | **Hide** if it truly is not their job; **disabled + reason** if its existence is important to understand | Security stays on the server ([Auth & RBAC](./auth-rbac-session.md)) |
+| System-owned data | **Read-only** with a clear presentation (not a gray input) | Read-only ≠ disabled |
+| Action in progress | **Temporarily disabled** with a progress label | Not disappearing |
+| Feature not yet available | **Do not show** | Dead affordances are banned ([UI/UX Craft](./ui-ux-craft.md) §2.13) |
 
-### 3.6 Aksi destruktif & reversibel
+### 3.6 Destructive & reversible actions
 
-- **Reversibel** (arsip, sembunyikan, pindahkan): eksekusi langsung, tampilkan `Urungkan` selama 5–8 detik, dan beri jalan yang sama di tempat lain setelah toast hilang.
-- **Permanen** (hapus akun, hapus data bertransaksi): konfirmasi yang menyebut **objeknya** ("Hapus 3 pesanan?"), bukan "Apakah Anda yakin?"; minta konfirmasi tambahan hanya untuk kerugian besar (ketik nama, centang pernyataan).
-- **Berisiko finansial**: tampilkan ringkasan sebelum eksekusi, tanpa optimistic update ([Frontend Architecture](./frontend-architecture.md) §3.2).
-- **Jangan memakai `window.confirm`/`alert`** untuk apa pun yang menjadi bagian alur utama—tidak bisa digayakan, tidak bisa diakses dengan baik, dan memblokir seluruh tab.
+- **Reversible** (archive, hide, move): execute immediately, show `Undo` for 5–8 seconds, and provide the same path elsewhere once the toast disappears.
+- **Permanent** (delete account, delete transactional data): confirmation that names **the object** ("Delete 3 orders?"), not "Are you sure?"; request extra confirmation only for major loss (type the name, check a statement).
+- **Financially risky**: show a summary before executing, without optimistic update ([Frontend Architecture](./frontend-architecture.md) §3.2).
+- **Do not use `window.confirm`/`alert`** for anything that is part of the main flow—it cannot be styled, cannot be accessed well, and blocks the entire tab.
 
-### 3.7 Overlay, fokus, dan blocking
+### 3.7 Overlay, focus, and blocking
 
-- **Loading tidak memblokir** kecuali aksi memang tidak boleh didahului (pembayaran). Blokir dengan overlay hanya jika ada risiko duplikasi.
-- **Modal/sheet wajib**: `role="dialog"`, `aria-modal="true"`, label dari judul, fokus masuk ke elemen pertama yang bermakna, `Esc` menutup (kecuali proses destruktif berjalan), fokus kembali ke pemicu saat ditutup.
-- **Jangan menumpuk overlay** (dialog di atas dialog di atas toast). Jika butuh dua tingkat, desainnya salah.
-- **Toast tidak boleh jadi satu-satunya sumber informasi penting.** Error yang butuh tindakan harus menetap di konteks.
+- **Loading does not block** unless the action truly must not be preceded (payment). Block with an overlay only if there is a risk of duplication.
+- **Modal/sheet must have**: `role="dialog"`, `aria-modal="true"`, label from the title, focus moved to the first meaningful element, `Esc` closes (unless a destructive process is running), focus returns to the trigger on close.
+- **Do not stack overlays** (dialog on top of dialog on top of toast). If you need two levels, the design is wrong.
+- **A toast must not be the only source of important information.** Errors that need action must stay in context.
 
 ---
 
-## 4. Accessibility Operasional
+## 4. Operational Accessibility
 
-Target minimum: **WCAG 2.2 AA**. Aksesibilitas di sini bersifat operasional—hal yang harus ditulis di kode, bukan pernyataan niat.
+Minimum target: **WCAG 2.2 AA**. Accessibility here is operational—things that must be written in code, not statements of intent.
 
-### 4.1 Keyboard: jalur lengkap tanpa mouse
+### 4.1 Keyboard: a complete path without a mouse
 
-Setiap alur yang bisa diselesaikan dengan mouse harus bisa diselesaikan dengan keyboard:
+Every flow that can be completed with a mouse must be completable with a keyboard:
 
-- **Urutan tab mengikuti urutan visual dan makna.** Jangan memakai `tabindex` positif; atur urutan dengan struktur DOM.
-- **Fokus selalu terlihat.** `focus-visible:outline-2 focus-visible:outline-offset-2`; dilarang `outline: none` tanpa pengganti.
-- **Fokus tidak boleh tersembunyi di balik sticky header/bottom bar** (WCAG 2.4.11). Beri `scroll-margin-top` setinggi header.
-- **`Esc` menutup** dialog, sheet, dropdown, dan mode seleksi.
-- **Shortcut hanya dengan modifier** (`Cmd/Ctrl+K`, `Cmd+S`), tidak pernah satu huruf telanjang saat fokus di input.
-- **Skip link** ke konten utama sebagai elemen pertama yang difokus.
-- **Komponen komposit** (tab, menu, toolbar) memakai satu titik tab + panah (`roving tabindex`), bukan setiap item jadi tab stop.
+- **Tab order follows visual order and meaning.** Do not use positive `tabindex`; set the order with the DOM structure.
+- **Focus is always visible.** `focus-visible:outline-2 focus-visible:outline-offset-2`; `outline: none` without a replacement is forbidden.
+- **Focus must not be hidden behind a sticky header/bottom bar** (WCAG 2.4.11). Set `scroll-margin-top` to the header height.
+- **`Esc` closes** dialogs, sheets, dropdowns, and selection modes.
+- **Shortcuts only with modifiers** (`Cmd/Ctrl+K`, `Cmd+S`), never a bare letter while focus is in an input.
+- **Skip link** to the main content as the first focusable element.
+- **Composite components** (tabs, menus, toolbars) use one tab stop + arrows (`roving tabindex`), not every item as a tab stop.
 
 ```html
-<!-- Skip link: terlihat saat fokus, bukan disembunyikan permanen -->
+<!-- Skip link: visible on focus, not permanently hidden -->
 <a
   href="#main"
   class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50
          focus:rounded-md focus:bg-slate-950 focus:px-4 focus:py-2 focus:text-sm focus:text-white"
 >
-  Lompat ke konten
+  Skip to content
 </a>
 <main id="main" tabindex="-1">…</main>
 ```
 
 ```ts
-// Dialog: simpan pemicu, pindahkan fokus, kembalikan saat tutup
+// Dialog: store the trigger, move focus, restore on close
 const previouslyFocused = document.activeElement as HTMLElement | null
 
 function openDialog(el: HTMLElement) {
@@ -247,299 +247,299 @@ function closeDialog() {
 }
 ```
 
-### 4.2 Semantik sebelum ARIA
+### 4.2 Semantics before ARIA
 
-| Kebutuhan | Elemen benar | Do not |
+| Need | Correct element | Do not |
 | :--- | :--- | :--- |
-| Navigasi | `<a href>` | `<div onclick>` |
-| Aksi | `<button type="button">` | `<a href="#">` untuk aksi |
-| Form | `<form>` + `<label for>` | Placeholder sebagai label |
-| Judul seksi | `<h2>`/`<h3>` berurutan | `<div class="text-xl font-bold">` |
-| Tabel data | `<table>` + `<th scope>` + `<caption>` | Grid `div` untuk data tabular |
-| Status | `role="status"` / `role="alert"` | Warna saja |
+| Navigation | `<a href>` | `<div onclick>` |
+| Action | `<button type="button">` | `<a href="#">` for an action |
+| Form | `<form>` + `<label for>` | Placeholder as a label |
+| Section heading | `<h2>`/`<h3>` in order | `<div class="text-xl font-bold">` |
+| Data table | `<table>` + `<th scope>` + `<caption>` | A `div` grid for tabular data |
+| Status | `role="status"` / `role="alert"` | Color alone |
 
-Aturan: **ARIA hanya untuk hal yang tidak bisa diungkapkan HTML.** `role="button"` pada `div` tanpa handler keyboard adalah bug, bukan aksesibilitas.
+Rule: **ARIA only for what HTML cannot express.** `role="button"` on a `div` without a keyboard handler is a bug, not accessibility.
 
-### 4.3 Pengumuman pembaca layar
+### 4.3 Screen reader announcements
 
-- **Perubahan dinamis** (toast, hasil simpan, error form) diumumkan lewat live region: `role="status"` untuk info, `role="alert"` untuk error.
-- **Satu live region per halaman** untuk pesan sistem; jangan membuat live region baru setiap notifikasi.
-- **`aria-busy="true"`** pada area yang memuat ulang, dan hapus setelah selesai.
-- **Ikon dekoratif** `aria-hidden="true"`; ikon yang menjadi satu-satunya label tombol wajib punya `aria-label`.
-- **Error form**: `aria-invalid="true"` + `aria-describedby` ke pesan error, dan fokus pindah ke field invalid pertama ([Frontend Architecture](./frontend-architecture.md) §6.4).
-- **Gambar konten** punya `alt` yang menjelaskan tujuan, bukan nama file; gambar dekoratif `alt=""`.
+- **Dynamic changes** (toast, save result, form error) are announced via a live region: `role="status"` for info, `role="alert"` for errors.
+- **One live region per page** for system messages; do not create a new live region for every notification.
+- **`aria-busy="true"`** on the area that is reloading, and remove it when done.
+- **Decorative icons** `aria-hidden="true"`; an icon that is the only button label must have an `aria-label`.
+- **Form errors**: `aria-invalid="true"` + `aria-describedby` to the error message, and focus moves to the first invalid field ([Frontend Architecture](./frontend-architecture.md) §6.4).
+- **Content images** have `alt` that explains the purpose, not the file name; decorative images `alt=""`.
 
 ```html
-<!-- Toast: satu live region, pesan diganti, bukan ditumpuk -->
+<!-- Toast: one live region, message replaced, not stacked -->
 <div role="status" aria-live="polite" class="sr-only" data-toast-region></div>
 ```
 
-### 4.4 Kontras, ukuran target, dan zoom
+### 4.4 Contrast, target size, and zoom
 
-| Aturan | Ambang | Catatan |
+| Rule | Threshold | Notes |
 | :--- | :--- | :--- |
-| Teks normal | ≥ 4.5:1 | Termasuk placeholder dan teks sekunder |
-| Teks besar (≥ 24px atau 18.66px bold) | ≥ 3:1 | — |
-| Batas komponen & ikon fungsional | ≥ 3:1 | Terhadap latar bersebelahan |
-| Fokus | ≥ 3:1 terhadap sekitarnya | Harus terlihat di light & dark |
-| Target sentuh (web) | ≥ 24×24px (WCAG 2.2), **standar kita 44×44px** | Jarak antar-target ≥ 8px |
-| Jarak target kecil | Boleh < 24px jika ada jarak ≥ 24px ke target lain | Kebijakan exception 2.5.8 |
-| Zoom teks 200% | Tanpa kehilangan konten/fungsi | Uji di 390px + zoom |
-| Reflow 320px | Tanpa scroll horizontal | Kecuali tabel/rail yang disengaja |
+| Normal text | ≥ 4.5:1 | Including placeholder and secondary text |
+| Large text (≥ 24px or 18.66px bold) | ≥ 3:1 | — |
+| Component borders & functional icons | ≥ 3:1 | Against the adjacent background |
+| Focus | ≥ 3:1 against the surroundings | Must be visible in light & dark |
+| Touch target (web) | ≥ 24×24px (WCAG 2.2), **our standard 44×44px** | Spacing between targets ≥ 8px |
+| Small target spacing | May be < 24px if there is ≥ 24px spacing to other targets | Exception policy 2.5.8 |
+| Text zoom 200% | Without losing content/function | Test at 390px + zoom |
+| Reflow 320px | Without horizontal scroll | Except intentional tables/rails |
 
-Kontras diukur, bukan dikira. Periksa pasangan token yang benar-benar dipakai di [Design System](./design-system.md), termasuk teks di atas tint dan tombol disabled (disabled dikecualikan dari WCAG, tetapi tetap harus terbaca sebagai "tidak aktif", bukan tak terlihat).
+Contrast is measured, not guessed. Check the token pairs actually used in [Design System](./design-system.md), including text on tint and disabled buttons (disabled is exempt from WCAG, but must still read as "inactive", not invisible).
 
-### 4.5 Gerak, waktu, dan sensorik
+### 4.5 Motion, time, and sensory
 
-- Hormati `prefers-reduced-motion`: matikan parallax, marquee, dan animasi masuk; sisakan transisi opasitas singkat.
-- Tidak ada konten yang berkedip > 3 kali per detik.
-- Tidak ada batas waktu yang tidak bisa diperpanjang untuk tugas inti (sesi habis harus memberi peringatan + opsi lanjut).
-- **Drag & drop wajib punya alternatif tombol** (WCAG 2.5.7)—mis. "Pindahkan ke atas" di menu item.
-- Autentikasi tidak boleh mengandalkan tes kognitif/ingatan (WCAG 3.3.8)—dukung password manager, jangan blokir paste.
+- Respect `prefers-reduced-motion`: turn off parallax, marquee, and entrance animations; leave short opacity transitions.
+- No content that flashes > 3 times per second.
+- No non-extendable time limit for core tasks (an expiring session must warn + offer to continue).
+- **Drag & drop must have a button alternative** (WCAG 2.5.7)—e.g. "Move up" in the item menu.
+- Authentication must not rely on cognitive/memory tests (WCAG 3.3.8)—support password managers, do not block paste.
 
-### 4.6 Larangan aksesibilitas
+### 4.6 Accessibility prohibitions
 
-| Larangan | Akibat |
+| Prohibition | Consequence |
 | :--- | :--- |
-| `outline: none` tanpa pengganti | Pengguna keyboard kehilangan posisi |
-| `onclick` pada `div` tanpa `role`/keyboard | Tidak bisa dioperasikan |
-| Placeholder sebagai satu-satunya label | Hilang saat mengetik, tidak dibaca dengan baik |
-| Error hanya warna merah | Tidak terbaca buta warna/pembaca layar |
-| `aria-label` menimpa teks yang sudah jelas | Label ganda membingungkan |
-| Live region untuk setiap update kecil | Pembaca layar dibanjiri |
-| Modal tanpa focus trap & restore | Fokus kabur ke belakang layar |
-| Autofocus pada halaman penuh | Melewati konteks; hanya untuk dialog/field pertama form pendek |
-| Teks dalam gambar | Tidak bisa di-zoom/dibaca |
-| `user-scalable=no` | Melanggar zoom |
+| `outline: none` without a replacement | Keyboard users lose their position |
+| `onclick` on a `div` without `role`/keyboard | Cannot be operated |
+| Placeholder as the only label | Disappears when typing, not read well |
+| Error shown only in red | Unreadable for color blindness/screen readers |
+| `aria-label` overriding already-clear text | Duplicate labels confuse |
+| A live region for every tiny update | Screen readers get flooded |
+| Modal without focus trap & restore | Focus escapes behind the screen |
+| Autofocus on a full page | Skips context; only for dialogs/first field of short forms |
+| Text inside images | Cannot be zoomed/read |
+| `user-scalable=no` | Violates zoom |
 
 ---
 
 ## 5. Onboarding & First-Run
 
-### 5.1 Prinsip
+### 5.1 Principles
 
-Onboarding yang baik adalah **pekerjaan pertama yang berhasil**, bukan penjelasan sebelum bekerja. Urutan prioritas:
+Good onboarding is **the first successful job**, not an explanation before work. Priority order:
 
-1. **Kosong yang mengarahkan** — empty state menjelaskan nilai + satu aksi.
-2. **Data nyata yang cukup** — seed demo yang bisa dihapus, bukan data palsu di komponen.
-3. **Panduan di tempat** — tooltip/help satu baris saat field membingungkan.
-4. **Tur opsional** — hanya jika produk benar-benar tidak bisa dipahami dari layar; selalu bisa dilewati dan tidak muncul lagi.
+1. **An empty state that guides** — the empty state explains the value + one action.
+2. **Enough real data** — seed demo data that can be deleted, not fake data in components.
+3. **In-place guidance** — one-line tooltip/help when a field is confusing.
+4. **Optional tour** — only if the product truly cannot be understood from the screen; always skippable and never shown again.
 
-### 5.2 Empty state sebagai onboarding
+### 5.2 Empty state as onboarding
 
-Empty state bukan hiasan. Ia harus menjawab: apa ini, kenapa kosong, dan apa langkah pertama.
+An empty state is not decoration. It must answer: what is this, why is it empty, and what is the first step.
 
-| Bagian | Isi | Contoh |
+| Part | Content | Example |
 | :--- | :--- | :--- |
-| Judul | Keadaan, bukan maaf | "Belum ada pesanan" |
-| Penjelasan | Satu kalimat sebab/akibat | "Pesanan dari toko Anda akan muncul di sini." |
-| Aksi primer | Satu langkah yang bisa langsung dilakukan | "Buat pesanan" / "Hubungkan toko" |
-| Aksi sekunder | Dokumentasi/contoh, maksimal satu | "Lihat contoh" |
-| Ilustrasi | Opsional, netral, tanpa karakter merengek | Ikon garis tunggal |
+| Title | The state, not an apology | "No orders yet" |
+| Explanation | One sentence of cause/effect | "Orders from your store will appear here." |
+| Primary action | One step that can be done immediately | "Create order" / "Connect store" |
+| Secondary action | Documentation/example, at most one | "See example" |
+| Illustration | Optional, neutral, no pleading character | A single line icon |
 
-Bedakan tiga keadaan yang sering dicampur:
+Distinguish three states that are often mixed up:
 
-| Keadaan | Penyebab | Pesan | Aksi |
+| State | Cause | Message | Action |
 | :--- | :--- | :--- | :--- |
-| **Empty** | Belum ada data | "Belum ada produk" | Buat produk pertama |
-| **No result** | Filter/pencarian tidak cocok | "Tidak ada hasil untuk \"kaos\"" | Hapus filter / ubah kata kunci |
-| **Error** | Gagal memuat | "Produk gagal dimuat" | Coba lagi / hubungi admin |
+| **Empty** | No data yet | "No products yet" | Create the first product |
+| **No result** | Filter/search does not match | "No results for \"shirt\"" | Clear filter / change keyword |
+| **Error** | Failed to load | "Products failed to load" | Try again / contact admin |
 
-Menampilkan empty state saat request gagal adalah kebohongan yang membuat pengguna membuat data duplikat.
+Showing an empty state when a request fails is a lie that makes users create duplicate data.
 
 ### 5.3 Progressive disclosure
 
-- Tampilkan **field wajib** dulu; field lanjutan di balik "Opsi lain" yang bisa dibuka.
-- Jangan menyembunyikan informasi yang mengubah keputusan (harga, biaya, tenggat).
-- Pengaturan langka dipindah ke modal/halaman terpisah ([UI/UX Craft](./ui-ux-craft.md) §8.B), bukan ditumpuk di atas tabel kerja.
-- Setiap kali menyembunyikan sesuatu, pastikan ada jalur yang bisa ditemukan tanpa menebak.
+- Show **required fields** first; advanced fields behind an expandable "More options".
+- Do not hide information that changes a decision (price, fees, deadline).
+- Rare settings move to a modal/separate page ([UI/UX Craft](./ui-ux-craft.md) §8.B), not stacked on top of the working table.
+- Every time you hide something, make sure there is a discoverable path without guessing.
 
 ### 5.4 Permission priming
 
-- Minta izin **saat fitur dipakai**, bukan saat aplikasi dibuka.
-- Jelaskan manfaat satu baris sebelum prompt browser: "Aktifkan notifikasi agar pesanan baru langsung terlihat."
-- Jika ditolak, jangan mengulang prompt; sediakan pengaturan manual dan tetap bisa bekerja.
-- Jangan meminta izin yang tidak dipakai alur saat itu.
+- Request permission **when the feature is used**, not when the app opens.
+- Explain the benefit in one line before the browser prompt: "Enable notifications so new orders show up immediately."
+- If denied, do not repeat the prompt; provide manual settings and keep working.
+- Do not request permissions the current flow does not use.
 
-### 5.5 Data contoh & seed
+### 5.5 Sample data & seeds
 
-- Data demo **hanya dari skrip seed**, deterministik dan bisa dihapus ([Seed-First Data Law](./seed-first-law.md)).
-- Do not `items.length ? items : DEMO` sebagai pengganti empty state.
-- Jika menyediakan "isi contoh", beri label jelas dan tombol hapus; jangan mencampur dengan data pengguna.
-- Setelah pengguna punya data nyata, onboarding checklist hilang dengan sendirinya—bukan menetap sebagai dekorasi.
+- Demo data **only from the seed script**, deterministic and deletable ([Seed-First Data Law](./seed-first-law.md)).
+- Do not use `items.length ? items : DEMO` as a substitute for an empty state.
+- If you provide "sample content", label it clearly and give a delete button; do not mix it with user data.
+- Once users have real data, the onboarding checklist disappears by itself—not lingering as decoration.
 
-### 5.6 Checklist adopsi (opsional, non-blocking)
+### 5.6 Adoption checklist (optional, non-blocking)
 
-Jika produk butuh beberapa langkah untuk "aktif", tampilkan checklist ringkas di beranda:
+If the product needs several steps to become "active", show a brief checklist on the home page:
 
-- Maksimal 4 langkah, masing-masing satu aksi.
-- Menunjukkan progres nyata (dihitung dari data, bukan `localStorage` yang bisa basi).
-- Bisa ditutup permanen; tidak muncul kembali setelah selesai.
-- Do not menjadi modal yang memblokir pekerjaan.
+- Maximum 4 steps, each one action.
+- Shows real progress (computed from data, not a `localStorage` value that can go stale).
+- Can be permanently dismissed; does not reappear after completion.
+- Do not make it a modal that blocks work.
 
-### 5.7 Anti-pattern onboarding
+### 5.7 Onboarding anti-patterns
 
-| Anti-pattern | Akibat | Ganti dengan |
+| Anti-pattern | Consequence | Replace with |
 | :--- | :--- | :--- |
-| Tur 5 langkah wajib sebelum bisa klik | Pengguna kabur | Empty state + tooltip kontekstual |
-| Modal "Selamat datang" di setiap login | Mengganggu | Tampilkan sekali, bisa ditutup |
-| Data palsu yang tidak bisa dihapus | Merusak laporan | Seed berlabel + tombol reset |
-| Meminta 6 izin saat aplikasi dibuka | Ditolak semua | Priming saat fitur dipakai |
-| Video onboarding sebagai satu-satunya panduan | Tidak bisa dipindai | Teks 3 baris + tautan |
-| Menyembunyikan fitur inti di balik tur | Tidak ditemukan | Nav jelas + pencarian |
+| A mandatory 5-step tour before you can click | Users bounce | Empty state + contextual tooltips |
+| A "Welcome" modal on every login | Annoying | Show once, dismissible |
+| Fake data that cannot be deleted | Corrupts reports | Labeled seed + reset button |
+| Asking for 6 permissions on app open | All denied | Priming when the feature is used |
+| Onboarding video as the only guide | Cannot be skimmed | 3 lines of text + a link |
+| Hiding core features behind a tour | Never found | Clear nav + search |
 
 ---
 
-## 6. Pesan Sistem: Empty, Error, Sukses, Konfirmasi
+## 6. System Messages: Empty, Error, Success, Confirmation
 
-Standar ringkas kata ada di [UI/UX Craft](./ui-ux-craft.md) §5. Bagian ini mengatur **isi pesannya**.
+Concise wording standards are in [UI/UX Craft](./ui-ux-craft.md) §5. This section governs **message content**.
 
-### 6.1 Formula pesan error
+### 6.1 Error message formula
 
-> **Apa yang gagal + kenapa (jika diketahui) + apa yang harus dilakukan.**
+> **What failed + why (if known) + what to do.**
 
-| ❌ Buruk | ✅ Baik |
+| ❌ Bad | ✅ Good |
 | :--- | :--- |
-| "Terjadi kesalahan" | "Pesanan gagal disimpan. Koneksi terputus—periksa jaringan lalu coba lagi." |
-| "Invalid input" | "Email belum lengkap. Contoh: nama@toko.id" |
-| "Error 500" (mentah ke pengguna) | "Server sedang bermasalah. Coba lagi dalam beberapa menit. Kode: 500." |
-| "Unauthorized" | "Sesi Anda berakhir. Masuk lagi untuk melanjutkan." |
-| "Stok tidak cukup" | "Stok tersisa 2, Anda meminta 5. Kurangi jumlah atau pilih varian lain." |
+| "Something went wrong" | "Order failed to save. The connection dropped—check your network and try again." |
+| "Invalid input" | "Email is incomplete. Example: name@store.id" |
+| "Error 500" (raw to the user) | "The server is having trouble. Try again in a few minutes. Code: 500." |
+| "Unauthorized" | "Your session ended. Log in again to continue." |
+| "Insufficient stock" | "Only 2 left in stock, you requested 5. Reduce the quantity or pick another variant." |
 
-Aturan:
+Rules:
 
-- Sebut **objek dan aksinya**, bukan kode internal.
-- Jangan menyalahkan pengguna ("Anda salah mengisi"); sebutkan apa yang dibutuhkan.
-- Sertakan kode/`requestId` untuk error tak terduga agar bisa dilaporkan ([Observability](./observability.md)).
-- Jangan pernah menampilkan stack trace, SQL, atau pesan internal.
-- Error yang bisa diperbaiki di tempat harus menyediakan kontrolnya (field, tombol, tautan).
+- Name **the object and the action**, not internal codes.
+- Do not blame the user ("You filled it in wrong"); state what is needed.
+- Include a code/`requestId` for unexpected errors so they can be reported ([Observability](./observability.md)).
+- Never show stack traces, SQL, or internal messages.
+- An error that can be fixed in place must provide the control (field, button, link).
 
-### 6.2 Pesan sukses
+### 6.2 Success messages
 
-- Sebut hasil spesifik: "Pesanan #1042 ditandai lunas", bukan "Berhasil".
-- Jika ada langkah berikutnya yang wajar, tawarkan sekali (lihat pesanan / buat lagi), jangan memaksa.
-- Sukses yang terlihat di layar (status berubah) tidak perlu toast tambahan—hindari konfirmasi ganda.
+- Name the specific result: "Order #1042 marked paid", not "Success".
+- If there is a natural next step, offer it once (view the order / create another), do not force it.
+- Success visible on screen (status changed) needs no extra toast—avoid double confirmation.
 
-### 6.3 Konfirmasi
+### 6.3 Confirmation
 
-- Judul = pertanyaan spesifik dengan objek: "Hapus 3 pesanan?"
-- Badan = konsekuensi nyata: "Riwayat pembayaran tetap tersimpan. Tindakan ini tidak bisa dibatalkan."
-- Tombol = kata kerja yang sama dengan judul ("Hapus"), bukan "Ya"/"OK".
-- Tombol destruktif berwarna rose dan **bukan** default fokus untuk aksi berisiko.
-- Untuk aksi reversibel, jangan pakai konfirmasi—pakai undo.
+- Title = a specific question with the object: "Delete 3 orders?"
+- Body = the real consequence: "Payment history is kept. This action cannot be undone."
+- Button = the same verb as the title ("Delete"), not "Yes"/"OK".
+- The destructive button is rose-colored and **not** the default focus for a risky action.
+- For reversible actions, do not use confirmation—use undo.
 
-### 6.4 Nada bicara
+### 6.4 Tone of voice
 
-- Tenang, langsung, tanpa bersalah dan tanpa bercanda.
-- Bahasa pengguna, bukan bahasa database (`tagihan`, bukan `invoice_record`).
-- Konsisten: satu istilah untuk satu konsep di seluruh aplikasi dan locale ([Modular i18n](./modular-i18n.md)).
-- Jangan memakai tanda seru, huruf kapital penuh, atau emoji di pesan sistem.
-
----
-
-## 7. Review & Pengukuran UX
-
-### 7.1 Heuristic walkthrough (sebelum rilis)
-
-Jalankan alur utama sebagai pengguna baru, di 390px dan desktop, dengan keyboard saja:
-
-| # | Pertanyaan | Lulus jika |
-| :--- | :--- | :--- |
-| 1 | Bisakah tugas utama diselesaikan tanpa scroll mencari tombol? | Aksi primer terlihat |
-| 2 | Apakah jelas apa yang terjadi setelah setiap klik? | Ada umpan balik < 300ms |
-| 3 | Bisakah seluruh alur diselesaikan dengan keyboard? | Fokus terlihat, urutan masuk akal, `Esc` bekerja |
-| 4 | Apakah error menyebut langkah perbaikan? | Ada aksi pulih di layar |
-| 5 | Apakah data kosong, kosong-karena-filter, dan gagal dibedakan? | Tiga tampilan berbeda |
-| 6 | Apakah pengguna bisa membatalkan aksi yang salah? | Undo atau konfirmasi sesuai risiko |
-| 7 | Apakah draft hilang saat navigasi/refresh? | Ada peringatan atau draft tersimpan |
-| 8 | Apakah izin diminta saat dibutuhkan? | Prompt kontekstual |
-| 9 | Apakah teks tetap terbaca saat zoom 200%? | Tidak ada konten terpotong |
-| 10 | Apakah pengguna tahu harus ke mana setelah selesai? | Ada langkah berikutnya/jalan kembali |
-
-### 7.2 Metrik yang layak dicatat
-
-Catat event di batas tugas, bukan setiap klik:
-
-| Metrik | Definisi | Kenapa |
-| :--- | :--- | :--- |
-| **Task completion** | Persentase alur yang mencapai bukti sukses | Mengukur kegagalan nyata |
-| **Time to complete** | Median waktu dari entry ke sukses | Menemukan langkah berlebih |
-| **Error rate per langkah** | Error validasi/server per field | Menemukan label/validasi membingungkan |
-| **Abandonment** | Keluar sebelum sukses | Menemukan friksi |
-| **Retry rate** | Percobaan ulang setelah gagal | Mengukur kualitas pesan error |
-| **Empty-state action rate** | Klik aksi dari layar kosong | Mengukur onboarding |
-
-Aturan: **jangan mengukur tanpa tindakan.** Setiap metrik punya pemilik dan ambang; jika tidak, hapus event-nya. Jangan mencatat PII di event ([Observability](./observability.md)).
-
-### 7.3 Uji dengan pengguna nyata (ringan)
-
-- 3–5 orang per putaran cukup untuk menemukan masalah besar.
-- Beri tugas, bukan instruksi: "Tandai pesanan ini lunas", bukan "klik tombol di kanan atas".
-- Catat di mana mereka berhenti, bukan pendapat mereka tentang warna.
-- Perbaiki satu masalah terbesar, ulangi—jangan menampung 30 temuan lalu tidak mengubah apa pun.
+- Calm, direct, without blame and without jokes.
+- User language, not database language (`bill`, not `invoice_record`).
+- Consistent: one term for one concept across the app and locale ([Modular i18n](./modular-i18n.md)).
+- No exclamation marks, all-caps, or emojis in system messages.
 
 ---
 
-## 8. Anti-Pattern
+## 7. UX Review & Measurement
 
-| Anti-pattern | Akibat | Ganti dengan |
+### 7.1 Heuristic walkthrough (before release)
+
+Run the main flow as a new user, at 390px and desktop, with keyboard only:
+
+| # | Question | Pass if |
 | :--- | :--- | :--- |
-| Aksi primer di bawah lipatan / tersembunyi di menu | Tugas tidak ditemukan | Aksi di header/thumb zone |
-| Tombol tanpa state pending | Double submit, data ganda | `isSubmitting` + guard |
-| Toast "Berhasil" tanpa objek | Pengguna tidak yakin | Sebut hasil spesifik |
-| Empty state saat request gagal | Pengguna membuat data duplikat | Bedakan empty/no-result/error |
-| Spinner seluruh layar untuk aksi kecil | Terasa lambat dan memblokir | State pada tombol/area terkait |
-| Konfirmasi untuk setiap aksi | Pengguna jadi klik "Ya" otomatis | Undo untuk aksi reversibel |
-| Tur wajib sebelum bisa bekerja | Pengguna kabur | Empty state + bantuan kontekstual |
-| Izin diminta di awal | Ditolak massal | Priming saat fitur dipakai |
-| `div` klik-able tanpa keyboard | Tidak bisa diakses | `<button>`/`<a>` |
-| Error hanya toast | Hilang sebelum dibaca | Error menetap per field + banner |
-| Filter di `ref` lokal | Tidak bisa dishare/refresh | URL state |
-| Wizard 5 langkah untuk form 4 field | Friksi tanpa manfaat | Satu halaman + section |
-| Fokus hilang setelah modal tutup | Keyboard user tersesat | Restore fokus ke pemicu |
-| Label tombol "OK"/"Proses" | Tidak jelas hasilnya | Kata kerja hasil ("Simpan") |
-| Data contoh palsu permanen | Laporan dan kepercayaan rusak | Seed berlabel + reset |
+| 1 | Can the main task be completed without scrolling to find a button? | The primary action is visible |
+| 2 | Is it clear what happened after every click? | There is feedback < 300ms |
+| 3 | Can the entire flow be completed with the keyboard? | Focus visible, order sensible, `Esc` works |
+| 4 | Does the error name the fix step? | There is a recovery action on screen |
+| 5 | Are empty, empty-because-filtered, and failed distinguished? | Three different views |
+| 6 | Can users cancel a wrong action? | Undo or confirmation matching the risk |
+| 7 | Is the draft lost on navigation/refresh? | There is a warning or a saved draft |
+| 8 | Are permissions requested when needed? | Contextual prompt |
+| 9 | Is the text still readable at 200% zoom? | No content is clipped |
+| 10 | Do users know where to go after finishing? | There is a next step / way back |
+
+### 7.2 Metrics worth recording
+
+Record events at task boundaries, not every click:
+
+| Metric | Definition | Why |
+| :--- | :--- | :--- |
+| **Task completion** | Percentage of flows that reach proof of success | Measures real failure |
+| **Time to complete** | Median time from entry to success | Finds extra steps |
+| **Error rate per step** | Validation/server errors per field | Finds confusing labels/validation |
+| **Abandonment** | Exit before success | Finds friction |
+| **Retry rate** | Retries after failure | Measures error message quality |
+| **Empty-state action rate** | Clicks on an action from the empty screen | Measures onboarding |
+
+Rule: **do not measure without action.** Every metric has an owner and a threshold; if not, delete the event. Do not record PII in events ([Observability](./observability.md)).
+
+### 7.3 Test with real users (lightweight)
+
+- 3–5 people per round is enough to find major problems.
+- Give a task, not instructions: "Mark this order as paid", not "click the button in the top right".
+- Record where they stop, not their opinion on colors.
+- Fix the single biggest problem, repeat—do not collect 30 findings and change nothing.
 
 ---
 
-## 9. Checklist Definition of Done
+## 8. Anti-Patterns
 
-**Alur**
+| Anti-pattern | Consequence | Replace with |
+| :--- | :--- | :--- |
+| Primary action below the fold / hidden in a menu | Task not found | Action in the header/thumb zone |
+| Button without a pending state | Double submit, duplicate data | `isSubmitting` + guard |
+| "Success" toast without the object | Users are unsure | Name the specific result |
+| Empty state on a failed request | Users create duplicate data | Distinguish empty/no-result/error |
+| Full-screen spinner for a small action | Feels slow and blocks | State on the button/related area |
+| Confirmation for every action | Users auto-click "Yes" | Undo for reversible actions |
+| Mandatory tour before you can work | Users bounce | Empty state + contextual help |
+| Permissions requested up front | Mass denial | Priming when the feature is used |
+| Clickable `div` without keyboard | Inaccessible | `<button>`/`<a>` |
+| Errors only in a toast | Gone before it is read | Error stays per field + banner |
+| Filters in a local `ref` | Cannot be shared/refreshed | URL state |
+| 5-step wizard for a 4-field form | Friction without benefit | One page + sections |
+| Focus lost after a modal closes | Keyboard users are lost | Restore focus to the trigger |
+| "OK"/"Process" button labels | Outcome unclear | Outcome verb ("Save") |
+| Permanent fake sample data | Reports and trust break | Labeled seed + reset |
 
-- [ ] Tugas ditulis dalam satu kalimat + bukti selesai.
-- [ ] Peta alur terisi: entry, langkah (≤3), aksi primer, bukti sukses, jalur gagal.
-- [ ] Aksi primer terlihat di 390px tanpa scroll mencari.
-- [ ] Ada jalan kembali/pulang yang jelas; back tidak membuang draft tanpa peringatan.
+---
 
-**State & umpan balik**
+## 9. Definition of Done Checklist
 
-- [ ] Setiap aksi async punya `idle → pending → success | error` dan guard klik ganda.
-- [ ] Loading, empty, no-result, error, unauthorized, dan success dibedakan dan diuji.
-- [ ] Umpan balik < 300ms untuk aksi cepat; progres untuk > 1s; background job untuk > 10s.
-- [ ] Skeleton menyerupai bentuk akhir; tanpa spinner kilat < 300ms.
-- [ ] Aksi reversibel memakai undo; aksi permanen memakai konfirmasi spesifik.
-- [ ] Disabled selalu punya alasan terlihat; fitur belum jadi tidak ditampilkan.
+**Flow**
 
-**Aksesibilitas**
+- [ ] Task written in one sentence + proof of done.
+- [ ] Flow map filled: entry, steps (≤3), primary action, proof of success, failure path.
+- [ ] Primary action visible at 390px without scrolling to search.
+- [ ] There is a clear way back/home; back does not discard a draft without warning.
 
-- [ ] Seluruh alur selesai dengan keyboard; fokus terlihat dan tidak tertutup sticky bar.
-- [ ] Elemen interaktif memakai elemen semantik yang benar (bukan `div onclick`).
-- [ ] Form: label terhubung, `aria-invalid` + `aria-describedby`, fokus ke error pertama.
-- [ ] Dialog/sheet: `role="dialog"`, fokus masuk, `Esc`, fokus kembali ke pemicu.
-- [ ] Perubahan dinamis diumumkan lewat satu live region; ikon dekoratif `aria-hidden`.
-- [ ] Kontras teks ≥ 4.5:1, batas/ikon ≥ 3:1, target sentuh ≥ 44px (jarak ≥ 8px).
-- [ ] Teks tetap terbaca pada zoom 200% dan tanpa scroll horizontal di 320px.
-- [ ] `prefers-reduced-motion` dihormati; tidak ada batas waktu tak berperpanjang; paste tidak diblokir.
+**State & feedback**
+
+- [ ] Every async action has `idle → pending → success | error` and a double-click guard.
+- [ ] Loading, empty, no-result, error, unauthorized, and success are distinguished and tested.
+- [ ] Feedback < 300ms for fast actions; progress for > 1s; background job for > 10s.
+- [ ] Skeletons resemble the final shape; no spinner flash < 300ms.
+- [ ] Reversible actions use undo; permanent actions use a specific confirmation.
+- [ ] Disabled always has a visible reason; unfinished features are not shown.
+
+**Accessibility**
+
+- [ ] The entire flow completes with the keyboard; focus is visible and not covered by a sticky bar.
+- [ ] Interactive elements use the correct semantic element (not `div onclick`).
+- [ ] Forms: connected labels, `aria-invalid` + `aria-describedby`, focus to the first error.
+- [ ] Dialog/sheet: `role="dialog"`, focus enters, `Esc`, focus returns to the trigger.
+- [ ] Dynamic changes are announced through one live region; decorative icons `aria-hidden`.
+- [ ] Text contrast ≥ 4.5:1, borders/icons ≥ 3:1, touch targets ≥ 44px (spacing ≥ 8px).
+- [ ] Text stays readable at 200% zoom and without horizontal scroll at 320px.
+- [ ] `prefers-reduced-motion` respected; no non-extendable time limits; paste is not blocked.
 
 **Onboarding**
 
-- [ ] Empty state menjelaskan nilai + satu aksi; bukan data palsu.
-- [ ] Data demo hanya dari seed berlabel, bisa dihapus.
-- [ ] Izin diminta saat fitur dipakai, dengan alasan; penolakan tidak memblokir.
-- [ ] Tidak ada tur/modal pembuka yang memblokir pekerjaan; panduan bisa dilewati.
-- [ ] Checklist adopsi (bila ada) berbasis data nyata, bisa ditutup, hilang saat selesai.
+- [ ] Empty state explains the value + one action; not fake data.
+- [ ] Demo data only from a labeled seed, deletable.
+- [ ] Permissions requested when the feature is used, with a reason; denial does not block.
+- [ ] No tour/opening modal that blocks work; guidance is skippable.
+- [ ] Adoption checklist (if any) is based on real data, dismissible, disappears when complete.
 
-**Verifikasi**
+**Verification**
 
-- [ ] Walkthrough 10 pertanyaan §7.1 dijalankan di 390px + desktop, keyboard saja.
-- [ ] Tampilan kosong/error/gagal diuji dengan jaringan dimatikan dan filter tanpa hasil.
+- [ ] The 10-question walkthrough in §7.1 runs at 390px + desktop, keyboard only.
+- [ ] Empty/error/failed views are tested with the network off and a filter that returns no results.

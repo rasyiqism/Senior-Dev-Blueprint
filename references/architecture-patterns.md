@@ -152,97 +152,97 @@ sequenceDiagram
 ### Golden Rules:
 1. **Raw Body Only**: HMAC verification must always use the raw unparsed request body string (never `JSON.stringify(req.body)`, which alters key order and spacing).
 2. **Immediate 200 on Duplicate**: If an idempotency key exists and was already resolved, return `200 OK` immediately so the external service stops retrying.
-3. **Out-of-Order & Terminal State**: Event dapat datang terlambat atau mendahului event lain. Simpan `event_id`, `occurred_at`, dan sequence provider; terapkan lewat state machine monoton. Event lama **tidak boleh** menimpa state yang lebih baru atau menurunkan status terminal; catat sebagai audit. Status terminal hanya berpindah lewat aturan bisnis eksplisit.
-4. **Reconciliation, Bukan Kepercayaan Buta**: Webhook adalah notifikasi, bukan satu-satunya sumber kebenaran. Sediakan job rekonsiliasi berkala dengan provider untuk event yang hilang/terlambat, dan jangan menandai selesai hanya karena satu event diterima.
+3. **Out-of-Order & Terminal State**: Events can arrive late or ahead of other events. Store `event_id`, `occurred_at`, and the provider sequence; apply them through a monotonic state machine. An older event **must not** overwrite a newer state or demote a terminal status; record it as an audit entry. Terminal status only moves through explicit business rules.
+4. **Reconciliation, Not Blind Trust**: Webhooks are notifications, not the single source of truth. Provide a periodic reconciliation job with the provider for missing/late events, and do not mark something complete just because one event was received.
 
 ---
 
 ## 5. Clean Engineering Standards (Code Quality & Modularity Law)
 
-Prinsip kode di Rasyiqi: **Bersih, modular, tanpa data palsu di UI, tanpa barrel file, tanpa ketergantungan sirkular, dan anti-file raksasa.**
+The code principles at Rasyiqi: **Clean, modular, no fake data in the UI, no barrel files, no circular dependencies, and no giant files.**
 
 ### A. Anti-Hardcoded Demo Data $\to$ Seed-First Philosophy
-- ❌ **DILARANG**: Menaruh array data dummy / mock hardcoded langsung di dalam komponen Vue, composable, atau controller API:
+- ❌ **FORBIDDEN**: Placing hardcoded dummy / mock data arrays directly inside Vue components, composables, or API controllers:
   ```typescript
-  // ❌ DILARANG: Dummy data palsu yang mengotori komponen
+  // ❌ FORBIDDEN: Fake dummy data polluting the component
   const mockProducts = [
-    { id: '1', name: 'Produk A', price: 100000 },
-    { id: '2', name: 'Produk B', price: 200000 }
+    { id: '1', name: 'Product A', price: 100000 },
+    { id: '2', name: 'Product B', price: 200000 }
   ];
   ```
-- ❌ **DILARANG juga**: fallback demo saat data kosong (`items.length ? items : DEMO`), statistik/testimoni/logo karangan, dan fixture inline sebagai pengganti DB di test integration/E2E.
-- ✅ **STANDAR WAJIB**:
-  - Sediakan skrip database seed yang **deterministik**, **idempoten**, **environment-gated**, dan transaksional (`bun run db:seed` di `src/server/db/seed.ts`). Starter: [`seed-starter.ts`](../assets/seed-starter.ts).
-  - Komponen UI wajib mengonsumsi data nyata dari API terverifikasi atau state reaktif bertipe lengkap, dan wajib punya empty/loading/error state yang nyata.
-  - Detail hukum, struktur `seeds/`, guard produksi, dan audit pola pelanggaran: [Seed-First Data Law](./seed-first-law.md).
+- ❌ **ALSO FORBIDDEN**: demo fallbacks when data is empty (`items.length ? items : DEMO`), fabricated statistics/testimonials/logos, and inline fixtures as a substitute for the DB in integration/E2E tests.
+- ✅ **REQUIRED STANDARD**:
+  - Provide a database seed script that is **deterministic**, **idempotent**, **environment-gated**, and transactional (`bun run db:seed` in `src/server/db/seed.ts`). Starter: [`seed-starter.ts`](../assets/seed-starter.ts).
+  - UI components must consume real data from a verified API or fully typed reactive state, and must have real empty/loading/error states.
+  - Legal details, `seeds/` structure, production guards, and violation-pattern audits: [Seed-First Data Law](./seed-first-law.md).
 
 ### B. Anti-God Files & One-Pass Modularity
-- ❌ **DILARANG**: Menulis satu file monolitik raksasa (500–1.000 baris) yang mencampuradukkan template, state management, form validation, dan routing, lalu berjanji "nanti dipecah".
-- ✅ **STANDAR WAJIB**:
-  - **Tulis dalam bentuk final sejak awal**: buat file map sebelum mengetik. Satu file, satu peran.
-  - Batas baris (ditegakkan `structure:check`): komponen 250, view 300, composable 200, route 150, modul/core 300, util 200, default 400. Test bebas.
-  - **Pecah Komponen UI**: kartu ringkasan, dialog, baris tabel, dan form editor menjadi sub-komponen fokus di `components/<domain>/`.
-  - **Pecah Logika ke Composable**: state, fetch, cache, dan kalkulasi ke `composables/useX.ts`.
-  - **Pemisahan Lapisan Server**: `routes.ts` (validasi + panggil service) → `service.ts` (aturan bisnis + transaksi) → `repository.ts` (query tenant-scoped) → `schema.ts` (tabel DB). Do not route berisi SQL.
-  - **Util per kategori**: `utils/currency.ts`, `date.ts`, `string.ts`. Do not `utils.ts` sebagai gudang 30 fungsi.
-  - Hukum lengkap, blueprint folder, dan checker: [Codebase Structure & Modularity Law](./codebase-structure-modularity.md). Struktur folder mengikuti [§5G](#g-struktur-folder-presisi-the-1-file-rule--sibling-grouping-law).
-- ❌ **DILARANG juga**: barrel file (`index.ts` re-export), circular dependency, deep import ke internal modul lain, `client` mengimpor `server` (atau sebaliknya), dan `shared` mengimpor keduanya.
+- ❌ **FORBIDDEN**: Writing one giant monolithic file (500–1,000 lines) that mixes template, state management, form validation, and routing, then promising "we'll split it later".
+- ✅ **REQUIRED STANDARD**:
+  - **Write in final form from the start**: create the file map before typing. One file, one role.
+  - Line limits (enforced by `structure:check`): component 250, view 300, composable 200, route 150, module/core 300, util 200, default 400. Tests are exempt.
+  - **Split UI Components**: summary cards, dialogs, table rows, and editor forms into focused sub-components under `components/<domain>/`.
+  - **Split Logic into Composables**: state, fetch, cache, and calculations into `composables/useX.ts`.
+  - **Server Layer Separation**: `routes.ts` (validation + call service) → `service.ts` (business rules + transactions) → `repository.ts` (tenant-scoped queries) → `schema.ts` (DB tables). Do not put SQL in routes.
+  - **Utils by category**: `utils/currency.ts`, `date.ts`, `string.ts`. Do not make `utils.ts` a dumping ground for 30 functions.
+  - Full law, folder blueprint, and checker: [Codebase Structure & Modularity Law](./codebase-structure-modularity.md). Folder structure follows [§5G](#g-precise-folder-structure-the-1-file-rule--sibling-grouping-law).
+- ❌ **ALSO FORBIDDEN**: barrel files (`index.ts` re-exports), circular dependencies, deep imports into another module's internals, `client` importing `server` (or vice versa), and `shared` importing both.
 
 ### C. DRY (Don't Repeat Yourself) & Pure Utility Functions
-- ❌ **DILARANG**: Menyalin-tempel formula perhitungan (pajak, komisi, diskon kupon, format rupiah, formatting tanggal) di 5 tempat berbeda, atau menulis ulang tipe/schema yang sama di client dan server.
-- ✅ **STANDAR WAJIB**:
-  - **DRY untuk pengetahuan**: aturan bisnis, format, konstanta, atau tipe yang **sama** dan muncul di 2 tempat → ekstrak sekarang ke fungsi murni/konstanta/schema bersama dan beri test.
-  - **Rule of Three untuk bentuk**: dua fungsi yang kebetulan mirip strukturnya tetapi mewakili konsep berbeda → tunggu pemakaian ketiga sebelum diabstraksi (hindari abstraksi prematur).
-  - Tipe diturunkan dari satu schema validasi (`z.infer`), bukan interface tulis ulang.
-  - Setiap util wajib punya unit test; util tanpa test dianggap belum selesai.
-  - Detail: [Codebase Structure & Modularity Law](./codebase-structure-modularity.md) §6.
+- ❌ **FORBIDDEN**: Copy-pasting calculation formulas (tax, commission, coupon discount, rupiah format, date formatting) in 5 different places, or rewriting the same type/schema on client and server.
+- ✅ **REQUIRED STANDARD**:
+  - **DRY for knowledge**: business rules, formats, constants, or types that are **the same** and appear in 2 places → extract now into a shared pure function/constant/schema and add tests.
+  - **Rule of Three for shape**: two functions that happen to look structurally similar but represent different concepts → wait for a third use before abstracting (avoid premature abstraction).
+  - Types are derived from a single validation schema (`z.infer`), not rewritten interfaces.
+  - Every util must have a unit test; a util without a test is considered unfinished.
+  - Details: [Codebase Structure & Modularity Law](./codebase-structure-modularity.md) §6.
 
 ### D. Anti-Barrel Files: Direct & Explicit Imports Only
-- ❌ **DILARANG KERAS**: Menggunakan *barrel files* (file `index.ts` yang hanya berisi deretan `export * from './...'`):
+- ❌ **STRICTLY FORBIDDEN**: Using *barrel files* (an `index.ts` file that only contains a series of `export * from './...'`):
   ```typescript
-  // ❌ DILARANG: Re-export barrel file yang memperlambat bundler dan merusak tree-shaking
+  // ❌ FORBIDDEN: Re-export barrel file that slows the bundler and breaks tree-shaking
   // src/utils/index.ts
   export * from './currency';
   export * from './dates';
   export * from './strings';
   export * from './math';
   ```
-- **Mengapa Barrel Files Diharamkan?**
-  1. **Tree-Shaking Rusak**: Saat mengimpor satu helper kecil, Vite/Rollup terpaksa memuat seluruh modul di dalam folder tersebut.
-  2. **Biang Kerok Circular Dependencies**: Modul A mengimpor dari barrel, barrel mengimpor B, dan B mengimpor kembali modul A.
-  3. **Mengaburkan Asal Usul Modul**: Developer tidak bisa melihat secara transparan file mana yang sebenarnya menyediakan fungsi tersebut.
-- ✅ **STANDAR WAJIB: Impor Eksplisit & Langsung**:
+- **Why Are Barrel Files Banned?**
+  1. **Broken Tree-Shaking**: When importing one small helper, Vite/Rollup is forced to load the entire module inside that folder.
+  2. **Root Cause of Circular Dependencies**: Module A imports from the barrel, the barrel imports B, and B imports module A back.
+  3. **Blurs Module Origin**: Developers cannot transparently see which file actually provides the function.
+- ✅ **REQUIRED STANDARD: Explicit & Direct Imports**:
   ```typescript
-  // ✅ BENAR: Impor langsung ke sumber file yang dituju
+  // ✅ CORRECT: Import directly from the target source file
   import { formatRupiah } from '@/client/utils/currency.js';
   import { calculateDiscount } from '@/server/modules/coupons/calculator.js';
   ```
 
 ### E. Zero Circular Dependencies (Unidirectional Architecture)
-- ❌ **DILARANG**: Ketergantungan memutar (Circular Dependency) di mana File A mengimpor File B, dan File B secara langsung atau tidak langsung mengimpor kembali File A. Ini menyebabkan runtime error `undefined`, *Temporal Dead Zone (TDZ)* crash, dan kegagalan kompilasi bundler.
-- ✅ **STANDAR WAJIB**:
-  - Arsitektur wajib memiliki aliran dependensi **satu arah (*unidirectional acyclic graph*)**:
+- ❌ **FORBIDDEN**: Circular dependencies where File A imports File B, and File B directly or indirectly imports File A back. This causes `undefined` runtime errors, *Temporal Dead Zone (TDZ)* crashes, and bundler compilation failures.
+- ✅ **REQUIRED STANDARD**:
+  - The architecture must have a **one-way dependency flow (*unidirectional acyclic graph*)**:
     $$\text{Schemas / Types} \longrightarrow \text{Core / Utils} \longrightarrow \text{Services} \longrightarrow \text{Routes / Controllers} \longrightarrow \text{Client Views}$$
-  - Lapisan bawah **dilarang pernah** mengimpor dari lapisan atas (misal schema database tidak boleh mengimpor route controller).
+  - Lower layers **must never** import from upper layers (e.g. a database schema must not import a route controller).
 
 ### F. No Foreign Keys in Database (Application-Level Referential Integrity)
-> **Hukum penuh, alasan, pola pengganti, migrasi, dan checker:** lihat §F di bawah (aturan lengkap + pola pengganti). Gate: `bun run db:check` / [`db-schema-check.ts`](../assets/db-schema-check.ts).
-- ❌ **DILARANG**: Menggunakan *database-level foreign key constraints* (`.references()`, `FOREIGN KEY ... REFERENCES`):
+> **Full law, reasons, replacement patterns, migrations, and checker:** see §F below (complete rules + replacement patterns). Gate: `bun run db:check` / [`db-schema-check.ts`](../assets/db-schema-check.ts).
+- ❌ **FORBIDDEN**: Using *database-level foreign key constraints* (`.references()`, `FOREIGN KEY ... REFERENCES`):
   ```typescript
-  // ❌ DILARANG: Constraint database yang memicu lock contention & menyulitkan sharding
+  // ❌ FORBIDDEN: Database constraint that triggers lock contention & makes sharding harder
   export const orders = pgTable('orders', {
-    userId: text('user_id').notNull().references(() => users.id), // HINDARI!
+    userId: text('user_id').notNull().references(() => users.id), // AVOID!
   });
   ```
-- **Mengapa Foreign Key Database Ditolak?**
-  1. **Lock Contention & Deadlocks**: Setiap operasi INSERT/UPDATE/DELETE pada tabel pesanan memaksa database mengunci baris di tabel pengguna untuk validasi, menjadi *bottleneck* parah saat *high-concurrency traffic*.
-  2. **Menyulitkan Skalabilitas & Sharding**: Constraint DB tidak bekerja saat database di-shard secara horizontal (misal via Vitess / Citus / PlanetScale) atau saat tabel dipisahkan ke microservice terpisah.
-  3. **Migrasi Lambat & Kaku**: Mengubah skema tabel yang memiliki foreign key membutuhkan *table lock* yang panjang dan sering gagal saat zero-downtime migration.
-  4. **Bencana Cascade Delete**: `ON DELETE CASCADE` di tingkat DB berisiko tinggi menghapus ribuan riwayat transaksi/invoice finansial penting secara tidak sengaja.
-- ✅ **STANDAR WAJIB: Integritas di Application Layer**:
-  - Kolom relasi didefinisikan sebagai kolom biasa bertipe (misal `userId: text('user_id').notNull()`) dan **diberi index eksplisit** untuk performa query join/filter:
+- **Why Are Database Foreign Keys Rejected?**
+  1. **Lock Contention & Deadlocks**: Every INSERT/UPDATE/DELETE on the orders table forces the database to lock rows in the users table for validation, becoming a severe *bottleneck* under *high-concurrency traffic*.
+  2. **Harder Scalability & Sharding**: DB constraints do not work when the database is horizontally sharded (e.g. via Vitess / Citus / PlanetScale) or when tables are split into separate microservices.
+  3. **Slow & Rigid Migrations**: Changing the schema of a table with foreign keys requires long *table locks* and often fails during zero-downtime migration.
+  4. **Cascade Delete Disaster**: `ON DELETE CASCADE` at the DB level carries a high risk of accidentally deleting thousands of important financial transaction/invoice records.
+- ✅ **REQUIRED STANDARD: Integrity at the Application Layer**:
+  - Relation columns are defined as plain typed columns (e.g. `userId: text('user_id').notNull()`) and **given an explicit index** for join/filter query performance:
     ```typescript
-    // ✅ STANDAR RASYIQI: Kolom biasa + Index eksplisit
+    // ✅ RASYIQI STANDARD: Plain column + explicit index
     export const orders = pgTable('orders', {
       id: text('id').primaryKey().default(sql`gen_random_uuid()`),
       userId: text('user_id').notNull(),
@@ -251,175 +251,175 @@ Prinsip kode di Rasyiqi: **Bersih, modular, tanpa data palsu di UI, tanpa barrel
       index('orders_user_id_idx').on(table.userId)
     ]);
     ```
-  - Validasi keberadaan relasi dan audit trail dikelola sepenuhnya di dalam service aplikasi dengan transaksi atomik (`db.transaction`).
-  - Gunakan **Soft Delete** (`deletedAt: timestamp('deleted_at')`), bukan *hard delete* fisik.
+  - Relation existence validation and audit trails are managed entirely inside application services with atomic transactions (`db.transaction`).
+  - Use **Soft Delete** (`deletedAt: timestamp('deleted_at')`), not physical *hard delete*.
 
-### G. Struktur Folder Presisi: The 1-File Rule & Sibling Grouping Law
-Struktur folder harus bersih, teratur, dan memiliki alasan fungsional yang kuat:
+### G. Precise Folder Structure: The 1-File Rule & Sibling Grouping Law
+The folder structure must be clean, orderly, and have a strong functional reason:
 1. **The 1-File Rule (Anti-Single-Child Folder)**:
-   - Jika di dalam suatu folder **hanya ada 1 file tunggal**, maka **DILARANG membuat folder khusus untuk file tersebut!**
-   - ❌ *DILARANG*: `components/modal/BaseModal.vue` di mana folder `modal/` tidak memiliki file lain sama sekali.
-   - ✅ *BENAR*: Simpan langsung di level induknya: `components/BaseModal.vue`.
-   - Folder tunggal hanya menambah kedalaman path yang tidak perlu dan memperlambat pencarian file (*unnecessary nested traversal*).
-2. **The Sibling Grouping Law (>2 File Bersaudara)**:
-   - Jika di dalam suatu direktori terdapat 3 file atau lebih, dan 2 atau lebih di antaranya memiliki hubungan fungsional yang sangat erat (**file bersaudara / domain siblings**), maka **WAJIB buatkan subfolder khusus untuk file-file bersaudara tersebut**:
-     - *Contoh*: Di folder `components/common/` terdapat 4 file: `ProductCard.vue`, `OrderSummaryCard.vue`, `OrderPaymentStatus.vue`, `OrderReceiptModal.vue`.
-     - Tiga file `Order*` adalah "saudara satu domain". Maka **wajib difolderkan**:
+   - If a folder contains **only 1 single file**, then **it is FORBIDDEN to create a dedicated folder for that file!**
+   - ❌ *FORBIDDEN*: `components/modal/BaseModal.vue` where the `modal/` folder has no other files at all.
+   - ✅ *CORRECT*: Store it directly at its parent level: `components/BaseModal.vue`.
+   - A single-file folder only adds unnecessary path depth and slows file lookup (*unnecessary nested traversal*).
+2. **The Sibling Grouping Law (>2 Sibling Files)**:
+   - If a directory contains 3 or more files, and 2 or more of them have a very tight functional relationship (**sibling files / domain siblings**), then **you MUST create a dedicated subfolder for those sibling files**:
+     - *Example*: In the `components/common/` folder there are 4 files: `ProductCard.vue`, `OrderSummaryCard.vue`, `OrderPaymentStatus.vue`, `OrderReceiptModal.vue`.
+     - The three `Order*` files are "siblings of one domain". So they **must be foldered**:
        `components/orders/OrderSummaryCard.vue`  
        `components/orders/OrderPaymentStatus.vue`  
        `components/orders/OrderReceiptModal.vue`  
-       Sedangkan `ProductCard.vue` tetap di induknya atau masuk ke `components/products/` jika memiliki saudara produk lainnya.
-   - **Hasil Akhir**: Direktori proyek menjadi sangat teratur, tidak bersarang berlebihan (*no useless single-file folders*), dan tidak tercecer berantakan (*no flat dump of 50 unrelated files*).
+       Meanwhile `ProductCard.vue` stays in its parent or moves to `components/products/` if it has other product siblings.
+   - **Final Result**: Project directories become highly organized, not excessively nested (*no useless single-file folders*), and not scattered messily (*no flat dump of 50 unrelated files*).
 
 ### H. Proactive Refactoring, File Relocation & Import Healing
-Seiring proyek terus berkembang dan bertambah besar, struktur kode **dilarang dibiarkan statis atau membusuk (*code rot*)**:
-- **Hak & Kewajiban Refactoring**: Developer dan agen AI memiliki keleluasaan penuh dan kewajiban proaktif untuk me-rename file agar namanya lebih presisi, serta memindahkan file ke folder domain yang lebih tepat demi menjaga kerapihan struktur.
-- **Import Healing Must Tuntas**: Setiap pemindahan atau penggantian nama file **wajib segera diikuti dengan perbaikan seluruh jalur impor (*import paths*)** di seluruh file konsumen terkait. Jangan pernah meninggalkan *broken imports*.
-- **Patuhi The 1-File Rule & Sibling Grouping Law**: Ketika file baru ditambahkan ke direktori dan memicu kondisi Sibling Grouping Law (>2 file bersaudara), segera rapikan saudara-saudara tersebut ke dalam subfolder domain khusus.
+As the project keeps growing and getting bigger, the code structure **is forbidden from being left static or rotting (*code rot*)**:
+- **Right & Duty to Refactor**: Developers and AI agents have full latitude and a proactive duty to rename files so their names are more precise, and to move files to a more appropriate domain folder to keep the structure tidy.
+- **Import Healing Must Be Complete**: Every file move or rename **must immediately be followed by fixing all *import paths* throughout the affected consumer files**. Never leave *broken imports*.
+- **Obey The 1-File Rule & Sibling Grouping Law**: When a new file is added to a directory and triggers the Sibling Grouping Law condition (>2 sibling files), immediately tidy those siblings into a dedicated domain subfolder.
 
-### I. Ruthless Dead Code Elimination (Bersihkan Kode Mati & File Usang)
-- ❌ **DILARANG**: Menimbun file eksperimental, file cadangan lama (`Component.old.vue`, `service_backup.ts`, `temp.js`), atau aset yang sudah tidak memiliki referensi aktif di dalam kode.
-- ❌ **DILARANG**: Membiarkan fungsi pembantu yang sudah tidak dipanggil (*unused utilities*), route API mati yang sudah usang, atau ekspor yang tidak pernah diimpor (*orphan exports*).
-- ✅ **STANDAR WAJIB**:
-  - **Bersihkan Segera (*Ruthless Pruning*)**: Hapus file dan fungsi yang sudah tidak dipakai lagi. Kode lama selalu tercatat aman dalam riwayat Git—tidak ada alasan menyimpannya sebagai sampah di repositori aktif.
-  - **Loloskan Typecheck & Linter**: Pembersihan kode mati harus menjamin `tsc --noEmit` dan `bun run lint` tetap bersih (0 error).
+### I. Ruthless Dead Code Elimination (Clean Up Dead Code & Stale Files)
+- ❌ **FORBIDDEN**: Hoarding experimental files, old backup files (`Component.old.vue`, `service_backup.ts`, `temp.js`), or assets that no longer have an active reference in the code.
+- ❌ **FORBIDDEN**: Leaving helper functions that are no longer called (*unused utilities*), stale dead API routes, or exports that are never imported (*orphan exports*).
+- ✅ **REQUIRED STANDARD**:
+  - **Ruthless Pruning**: Delete files and functions that are no longer used. Old code is always safely recorded in Git history—there is no reason to keep it as garbage in the active repository.
+  - **Pass Typecheck & Linter**: Dead code cleanup must guarantee `tsc --noEmit` and `bun run lint` stay clean (0 errors).
 
-### J. Komentar Kode Must Up-to-Date, Bermakna, & Anti-Membingungkan (Comment Hygiene)
-Komentar kode yang usang atau salah jauh lebih berbahaya daripada ketiadaan komentar karena menyesatkan developer dan agen AI:
-- ❌ **DILARANG Komentar Basi / Tidak Sinkron (*Comment Drift*)**:
-  - Do not membiarkan komentar yang menjelaskan logika lama yang sudah diubah atau dihapus.
-  - Setiap kali alur logika direfaktor, **komentar terkait WAJIB diperbarui seketika**. Jika kode sudah jelas dan komentar tidak lagi membawa informasi baru, **hapus komentar tersebut tanpa ragu**.
-- ❌ **DILARANG Komentar Membingungkan / Ambigu**:
-  - Do not komentar kontradiktif (misal: komentar menulis *"mengembalikan null jika gagal"*, namun kode sebenarnya melempar `Error`).
-  - Do not komentar yang hanya mengulang hal yang sudah jelas terbaca dari nama fungsi (*Captain Obvious comments*: `// fetch data` di atas `await fetchData()`).
-  - Do not banner dekoratif berlebihan (`// ====================`, `// -------- STEP 1 --------`).
-- ✅ **STANDAR WAJIB: Jelaskan "WHY", Bukan "WHAT"**:
-  - Komentar yang bernilai tinggi menjelaskan **alasan bisnis (*business intent*)**, batasan keamanan (*security invariants*), pertimbangan konkurensi/performa, atau kompensasi jebakan platform/protokol yang tidak tampak jelas hanya dari nama variabel.
-  - Format ringkas, jujur, to-the-point, dan ditulis dengan suara engineer manusia yang lugas (maksimal 1–2 baris, tanpa dongeng bertele-tele).
+### J. Code Comments Must Be Up-to-Date, Meaningful, & Non-Confusing (Comment Hygiene)
+Stale or wrong code comments are far more dangerous than no comment because they mislead developers and AI agents:
+- ❌ **FORBIDDEN Stale / Out-of-Sync Comments (*Comment Drift*)**:
+  - Do not leave comments that explain old logic that has already been changed or deleted.
+  - Every time the logic flow is refactored, **related comments MUST be updated immediately**. If the code is already clear and the comment no longer carries new information, **delete that comment without hesitation**.
+- ❌ **FORBIDDEN Confusing / Ambiguous Comments**:
+  - Do not use contradictory comments (e.g. the comment says *"returns null on failure"*, but the code actually throws an `Error`).
+  - Do not use comments that only repeat what is already obvious from the function name (*Captain Obvious comments*: `// fetch data` above `await fetchData()`).
+  - Do not use excessive decorative banners (`// ====================`, `// -------- STEP 1 --------`).
+- ✅ **REQUIRED STANDARD: Explain "WHY", Not "WHAT"**:
+  - High-value comments explain **business intent**, *security invariants*, concurrency/performance considerations, or workarounds for platform/protocol traps that are not obvious from variable names alone.
+  - Concise, honest, to-the-point format, written in the voice of a plain-spoken human engineer (maximum 1–2 lines, no rambling stories).
 
 ---
 
-## 6. Berpikir Integratif (Integrative Systems Engineering)
+## 6. Integrative Thinking (Integrative Systems Engineering)
 
-Rekayasa perangkat lunak di Rasyiqi **tidak pernah dilakukan di dalam ruang hampa atau silo terisolasi (*never in isolation*)**. Setiap modul, skema, tabel, atau komponen UI adalah simpul (*node*) dalam sebuah ekosistem yang terintegrasi secara harmonis dari hulu ke hilir:
+Software engineering at Rasyiqi **is never done in a vacuum or an isolated silo (*never in isolation*)**. Every module, schema, table, or UI component is a *node* in an ecosystem that is integrated harmoniously from upstream to downstream:
 
 ```mermaid
 graph TD
-    UI["🎨 Frontend & UX<br/>(Vue 3, Tokens, Full-Edge / Hairline)"] --> Contracts["📐 Type Contracts & Validasi<br/>(Zod, DTOs, i18n Strings)"]
+    UI["🎨 Frontend & UX<br/>(Vue 3, Tokens, Full-Edge / Hairline)"] --> Contracts["📐 Type Contracts & Validation<br/>(Zod, DTOs, i18n Strings)"]
     Contracts --> Security["🛡️ Security & Tenant Guard<br/>(Anti-IDOR, Anti-SSRF, Privilege Isolation)"]
     Security --> Engine["⚡ Service & Business Logic<br/>(Transactions, Idempotency)"]
     Engine --> Cache["🚀 Caching & Invalidation<br/>(SingleFlight SWR, Stale Window)"]
     Engine --> DB["🗄️ Database Storage<br/>(Drizzle, Plain Indexed Cols, Zero-FK)"]
 ```
 
-### Checklist Must Berpikir Integratif:
-1. **End-to-End Data Lineage**: Saat membuat formulir atau tombol di UI, pikirkan alurnya hingga tuntas: tipe payload TypeScript $\to$ validasi Zod $\to$ service backend $\to$ transaksi database atomik $\to$ respons terstruktur $\to$ toast feedback di UI.
-2. **Security & Tenant Isolation Harmony**: Setiap endpoint atau query baru wajib otomatis mewarisi konteks tenant (`storeId`/`userId`) dari sesi yang terverifikasi server. Do not membuat endpoint yang lupa memeriksa hak akses pemilik data.
-3. **Cache & State Synchronization**: Saat data dimutasi, tentukan secara eksplisit bagaimana cache bereaksi: apakah cache SWR SingleFlight di-invalidate seketika, di-update secara optimis, atau direvalidasi di latar belakang? Jangan biarkan UI menampilkan data usang setelah mutasi berhasil.
-4. **Design System & Multi-Device Parity**: Apakah komponen baru mematuhi sistem token Tailwind v4? Apakah layout-nya menempel penuh (*full-edge*) dan compact di mobile, serta bergaris hairline tegas di desktop?
-5. **Localization (i18n) & Error Mapping**: Setiap teks antarmuka wajib terdaftar di modul i18n domain yang bersangkutan via `bun run i18n:add`. Error backend wajib dipetakan menjadi pesan solutif di UI tanpa membocorkan detail internal server.
-6. **Resource Lifecycle & Memory Hygiene**: Apakah ada interval timer, observer, event listener, atau koneksi WebSocket yang dibuka? Jika ya, **wajib** dipastikan dibersihkan pada `onBeforeUnmount()` atau saat koneksi terputus.
+### Integrative Thinking Checklist:
+1. **End-to-End Data Lineage**: When building a form or button in the UI, think the flow through to the end: TypeScript payload type $\to$ Zod validation $\to$ backend service $\to$ atomic database transaction $\to$ structured response $\to$ toast feedback in the UI.
+2. **Security & Tenant Isolation Harmony**: Every new endpoint or query must automatically inherit the tenant context (`storeId`/`userId`) from the server-verified session. Do not create an endpoint that forgets to check the data owner's access rights.
+3. **Cache & State Synchronization**: When data is mutated, explicitly decide how the cache reacts: is the SingleFlight SWR cache invalidated immediately, updated optimistically, or revalidated in the background? Never let the UI show stale data after a successful mutation.
+4. **Design System & Multi-Device Parity**: Do new components obey the Tailwind v4 token system? Is the layout full-edge and compact on mobile, with crisp hairline borders on desktop?
+5. **Localization (i18n) & Error Mapping**: Every interface text must be registered in the relevant domain i18n module via `bun run i18n:add`. Backend errors must be mapped into solutive UI messages without leaking internal server details.
+6. **Resource Lifecycle & Memory Hygiene**: Is there an interval timer, observer, event listener, or WebSocket connection opened? If so, it **must** be guaranteed cleaned up in `onBeforeUnmount()` or when the connection drops.
 
 ---
 
-## 7. Anti-Prematur: Anti-Abstraksi Prematur & Anti-Fitur Setengah Matang
+## 7. Anti-Premature: Anti-Premature Abstraction & Anti-Half-Baked Features
 
-Prinsip tegas Rasyiqi: **"Fitur gak boleh prematur, dan abstraksi gak boleh mendahului realitas."**
+The firm Rasyiqi principle: **"Features must not be premature, and abstractions must not outrun reality."**
 
-### A. Anti-Premature Abstraction (YAGNI Berakar Presisi)
-- ❌ **DILARANG**: Membangun lapisan abstraksi yang rumit dan berbelit-belit untuk kebutuhan spekulatif di masa depan yang belum tentu ada (misal: *generic universal repository factory*, *dynamic plugin microkernel*, atau *multi-level inheritance adapters* untuk database yang hanya satu).
-- ❌ **DILARANG Over-Engineering**: Jangan membuat kode menjadi kabur hanya demi terlihat "canggih" di mata arsitek teoritis.
-- ✅ **STANDAR WAJIB**:
-  - Bangun solusi yang **konkret, modular (<300 baris), type-safe, dan mudah dibaca**.
-  - Terapkan **Rule of Three**: Abstraksi baru dibuat saat suatu logika atau pola benar-benar sudah berulang di 3 tempat berbeda dalam sistem nyata.
-  - Tulis kode yang mudah dihapus (*easy to delete/refactor*), bukan kode yang kaku terbungkus abstraksi tebal.
+### A. Anti-Premature Abstraction (YAGNI Rooted Precisely)
+- ❌ **FORBIDDEN**: Building complex, convoluted abstraction layers for speculative future needs that may not exist (e.g. *generic universal repository factory*, *dynamic plugin microkernel*, or *multi-level inheritance adapters* for a database that is just one).
+- ❌ **FORBIDDEN Over-Engineering**: Do not make code obscure just to look "sophisticated" in the eyes of theoretical architects.
+- ✅ **REQUIRED STANDARD**:
+  - Build solutions that are **concrete, modular (<300 lines), type-safe, and easy to read**.
+  - Apply the **Rule of Three**: A new abstraction is created when a logic or pattern has genuinely repeated in 3 different places in the real system.
+  - Write code that is easy to delete/refactor, not rigid code wrapped in thick abstractions.
 
-### B. Anti-Premature Shipping (Anti-Fitur Setengah Matang)
-Do not menganggap sebuah fitur telah "selesai" hanya karena jalurnya (*happy path*) berhasil berjalan di komputer developer. Sebuah fitur dinyatakan matang jika dan hanya jika seluruh rantai kualitasnya lengkap:
+### B. Anti-Premature Shipping (Anti-Half-Baked Features)
+Do not consider a feature "done" just because its path (*happy path*) works on the developer's machine. A feature is declared mature if and only if its entire quality chain is complete:
 
-1. ❌ **Do not Placeholder / Dead Affordances**:
-   - Do not tombol bertuliskan *"Segera Hadir"*, *"Under Construction"*, atau modal pop-up kosong tanpa fungsionalitas nyata.
-   - Jika suatu fitur belum siap dipakai, **jangan tampilkan tombolnya di antarmuka pengguna!**
-2. ❌ **Do not Form Tanpa Validasi & State Pengaman**:
-   - Setiap form wajib memiliki validasi tipe, indikator loading (`isSubmitting`), pencegah klik ganda (*double-submit guard*), dan penanganan error yang jelas per field.
-3. ❌ **Do not Tampilan Tanpa Penanganan Kondisi Nyata (Edge Cases)**:
-   - Must memiliki:
-     - **Empty State Bermartabat**: Tampilan jelas saat data masih 0 item (lengkap dengan aksi pembuatannya).
-     - **Skeleton Loader Beraspek Rasio**: Mencegah layout shift (CLS = 0) saat data sedang dimuat.
-     - **Text Overflow Protection**: Teks panjang tidak boleh merusak layout (`truncate`, `line-clamp`, atau `break-all`).
-     - **Error State & Retry**: Jika koneksi jaringan gagal, sediakan tombol coba lagi.
-4. ❌ **Do not Mutasi Tanpa Transaksi & Idempotensi**:
-   - Setiap mutasi data penting (keuangan, stok, status pesanan) wajib dibungkus transaksi atomik (`db.transaction`) dan dilindungi kunci idempotensi dari duplikasi request.
-5. ❌ **Do not Merilis Kode Tanpa Uji Mutu**:
-   - Fitur hanya boleh digabungkan jika lolos `bun run typecheck` (`tsc --noEmit` 0 error), lolos `bun run lint` (0 warning), dan unit test terkait lulus.
+1. ❌ **No Placeholders / Dead Affordances**:
+   - Do not use buttons labeled *"Coming Soon"*, *"Under Construction"*, or empty pop-up modals with no real functionality.
+   - If a feature is not ready to use, **do not show its button in the user interface!**
+2. ❌ **No Forms Without Validation & Safety State**:
+   - Every form must have type validation, a loading indicator (`isSubmitting`), a *double-submit guard*, and clear per-field error handling.
+3. ❌ **No UI Without Real-Condition (Edge Case) Handling**:
+   - Must have:
+     - **Dignified Empty State**: a clear view when data is still 0 items (complete with a create action).
+     - **Aspect-Ratio Skeleton Loader**: prevents layout shift (CLS = 0) while data is loading.
+     - **Text Overflow Protection**: long text must not break the layout (`truncate`, `line-clamp`, or `break-all`).
+     - **Error State & Retry**: if the network connection fails, provide a retry button.
+4. ❌ **No Mutations Without Transactions & Idempotency**:
+   - Every important data mutation (finance, stock, order status) must be wrapped in an atomic transaction (`db.transaction`) and protected by an idempotency key against duplicate requests.
+5. ❌ **No Shipping Code Without Quality Tests**:
+   - A feature may only be merged if it passes `bun run typecheck` (`tsc --noEmit` 0 errors), passes `bun run lint` (0 warnings), and its related unit tests pass.
 
 ---
 
-## 8. Prinsip Fallback Proporsional: Kapan Layer Kedua vs Cukup Fallback ke Informasi Error di UI
+## 8. Proportional Fallback Principle: When a Second Layer vs Just Fallback to Error Info in the UI
 
-Banyak sistem mengalami *over-engineering* karena memaksakan rantai *fallback multi-tier* ke semua alur kerja (misal: Gateway A gagal $\to$ diam-diam mencoba Gateway B $\to$ mencoba Gateway C; atau Storage cloud gagal $\to$ fallback ke local disk). Pola ini sering kali menciptakan kompleksitas tersembunyi, memicu latensi tinggi (pengguna menunggu akumulasi timeout), risiko tagihan ganda (*double charge*), dan menutupi akar masalah.
+Many systems suffer *over-engineering* because they force a *multi-tier fallback* chain onto every workflow (e.g. Gateway A fails $\to$ silently try Gateway B $\to$ try Gateway C; or cloud storage fails $\to$ fall back to local disk). This pattern often creates hidden complexity, triggers high latency (users wait for accumulated timeouts), risks *double charging*, and masks the root cause.
 
-Prinsip tegas Rasyiqi: **"Tidak semua butuh fallback ke layer kedua. Sering kali, yang paling benar, transparan, dan sehat adalah langsung *fail-fast* dan fallback ke informasi error yang jujur & solutif di UI."**
+The firm Rasyiqi principle: **"Not everything needs a fallback to a second layer. Often, the most correct, transparent, and healthy choice is to *fail fast* and fall back to honest & solutive error information in the UI."**
 
-### A. Kapan CUKUP Fallback ke Informasi Error di UI? (Pilihan Utama & Transparan)
-1. **Validasi Bisnis & Input Pengguna**:
-   - Jika kupon diskon kedaluwarsa, stok produk habis, format berkas tidak didukung, atau saldo tidak mencukupi: **Do not membuat fallback otomatis yang menebak-nebak**.
-   - Cukup hentikan proses dan tampilkan pesan error yang jelas di antarmuka (misal: *"Kupon SUMMER50 sudah kedaluwarsa"*).
-2. **Kegagalan Pembayaran & Penolakan Bank**:
-   - Jika kartu kredit ditolak atau limit VA habis, **JANGAN diam-diam mengalihkan ke metode pembayaran lain tanpa persetujuan pengguna**.
-   - Tampilkan pesan error langsung di UI (misal: *"Pembayaran ditolak oleh penerbit kartu. Silakan gunakan kartu lain atau metode QRIS"*) dan biarkan pengguna yang memilih langkah berikutnya secara sadar.
-3. **Batas Kuota / Rate Limit / Akses Ditolak**:
-   - Jika pengguna mencapai batas kuota paket atau token sesi kedaluwarsa, langsung arahkan ke UI peringatan bermartabat dengan tombol upgrade / login ulang.
-4. **Keuntungan Pendekatan Fail-Fast & UI Error**:
-   - **Menghilangkan Kegagalan Terselubung (*Silent Failures*)**: Masalah tidak disembunyikan di bawah karpet.
-   - **Zero Latency Compounding**: Pengguna tidak digantung menunggu 10–15 detik hanya agar sistem mencoba 3 provider cadangan sebelum akhirnya gagal juga.
-   - **Menghargai Pengguna (*Respect User Intelligence*)**: Pengguna diberi informasi akurat dan memegang kendali penuh atas keputusan mereka.
+### A. When Is Fallback to Error Info in the UI ENOUGH? (Primary & Transparent Choice)
+1. **Business & User Input Validation**:
+   - If a discount coupon is expired, a product is out of stock, a file format is unsupported, or the balance is insufficient: **do not build an automatic fallback that second-guesses**.
+   - Just stop the process and show a clear error message in the interface (e.g. *"Coupon SUMMER50 has expired"*).
+2. **Payment Failure & Bank Decline**:
+   - If a credit card is declined or the VA limit is exhausted, **do NOT silently redirect to another payment method without user consent**.
+   - Show the error message directly in the UI (e.g. *"Payment declined by the card issuer. Please use another card or the QRIS method"*) and let the user consciously choose the next step.
+3. **Quota Limit / Rate Limit / Access Denied**:
+   - If the user reaches the plan quota limit or the session token expires, take them straight to a dignified warning UI with an upgrade / re-login button.
+4. **Advantages of the Fail-Fast & UI Error Approach**:
+   - **Eliminates *Silent Failures***: problems are not swept under the rug.
+   - **Zero Latency Compounding**: users are not left waiting 10–15 seconds just so the system can try 3 backup providers before ultimately failing anyway.
+   - **Respect User Intelligence**: users are given accurate information and hold full control over their decisions.
 
-### B. Kapan MEMANG MEMERLUKAN Fallback ke Layer Kedua? (Hanya untuk Infrastruktur Kritis)
-Fallback ke layer kedua HANYA boleh diimplementasikan jika memenuhi 3 kriteria ketat berikut:
-1. **Kegagalan Murni di Tingkat Infrastruktur Pihak Ketiga** (misal: penyedia email transaksi utama mengalami *502 Bad Gateway* / *network timeout*), BUKAN karena kesalahan data pengguna.
-2. **Operasi Bersifat Idempoten atau Read-Only** (aman dicoba ulang ke secondary provider tanpa risiko menduplikasi tagihan finansial atau transaksi mutasi).
-3. **Membawa Dampak Fatal Jika Terhenti** (misal: pengiriman email OTP / link reset password darurat; jika provider A down, fallback otomatis ke secondary relay agar pengguna tidak terkunci dari akunnya).
+### B. When DOES It Genuinely NEED a Fallback to a Second Layer? (Only for Critical Infrastructure)
+A fallback to a second layer may ONLY be implemented if it meets these 3 strict criteria:
+1. **Failure Purely at the Third-Party Infrastructure Level** (e.g. the primary transactional email provider experiences a *502 Bad Gateway* / *network timeout*), NOT because of user data errors.
+2. **The Operation Is Idempotent or Read-Only** (safe to retry on a secondary provider without risking duplicating financial charges or mutation transactions).
+3. **Carries Fatal Impact If Stopped** (e.g. sending OTP emails / emergency password reset links; if provider A is down, automatically fall back to a secondary relay so the user is not locked out of their account).
 
-### Matriks Pengambilan Keputusan:
-| Skenario | Tindakan yang Benar | Alasan Rekayasa |
+### Decision Matrix:
+| Scenario | Correct Action | Engineering Rationale |
 | :--- | :--- | :--- |
-| Pembayaran ditolak oleh bank/gateway | **Fallback ke Informasi Error di UI** | Mencegah double-charge finansial, transparan bagi pembeli |
-| Kupon diskon kedaluwarsa / salah | **Fallback ke Informasi Error di UI** | Pengguna berhak tahu kupon tidak berlaku |
-| File unggahan melebihi batas ukuran | **Fallback ke Informasi Error di UI** | Beri tahu pengguna untuk mengompresi gambar |
-| Gagal kirim email OTP darurat (502 Timeout) | **Fallback ke Layer 2 (Secondary Relay)** | Infrastruktur kritis; pengguna tidak bisa login jika OTP gagal |
-| Database Read Timeout pada Query Laporan | **Fallback ke Read Replica (Layer 2)** | Aman (read-only); menjaga ketersediaan analitik |
+| Payment declined by bank/gateway | **Fallback to Error Info in the UI** | Prevents financial double-charge, transparent to the buyer |
+| Discount coupon expired / wrong | **Fallback to Error Info in the UI** | Users have the right to know the coupon is no longer valid |
+| Uploaded file exceeds size limit | **Fallback to Error Info in the UI** | Tell the user to compress the image |
+| Failed to send emergency OTP email (502 Timeout) | **Fallback to Layer 2 (Secondary Relay)** | Critical infrastructure; the user cannot log in if OTP fails |
+| Database Read Timeout on a Report Query | **Fallback to Read Replica (Layer 2)** | Safe (read-only); maintains analytics availability |
 
 ---
 
 ## 9. Concurrency Safety, Multi-Tenant Constraints & Determinism Laws
 
-Pelajaran berulang dari produksi yang wajib diterapkan di arsitektur sejak awal (lihat juga [Zero-Bug Lifecycle](./zero-bug-lifecycle.md)):
+Recurring lessons from production that must be applied in the architecture from the start (see also [Zero-Bug Lifecycle](./zero-bug-lifecycle.md)):
 
 1. **Anti Check-Then-Act Race**:
-   - Do not pola `SELECT ...` lalu `UPDATE` / `INSERT` tanpa kunci untuk kuota, tiket, check-in, kupon, atau balance.
-   - Must gunakan salah satu dari tiga primitif:
+   - Do not use `SELECT ...` then `UPDATE` / `INSERT` patterns without locks for quota, tickets, check-in, coupons, or balance.
+   - Must use one of three primitives:
      - **Atomic Conditional Update**: `UPDATE ... SET used_count = used_count + 1 WHERE max_uses IS NULL OR used_count < max_uses RETURNING *`
      - **Row Lock**: `SELECT ... FOR UPDATE` (`tx.select().from(t).where(...).for('update')`)
-     - **Transaction Advisory Lock**: `await tx.execute(sql\`SELECT pg_advisory_xact_lock(hashtext(${lockKey}))\`)` (wajib dipakai pada subscriber event asinkron & penjaga kuota upload).
-2. **Multi-Tenant Composite Uniqueness**: Do not `.unique()` global pada kode promo/slug milik penjual. Must pakai unique expression index komposit `(UPPER(code), COALESCE(user_id, '__platform__'))` agar tenant berbeda bebas memakai kode yang sama.
-3. **Deterministic Pagination / CSV Streams**: Setiap query `ORDER BY` pada ekspor CSV atau paginasi wajib ditutup dengan tie-breaker unik (`asc(table.id)`) agar baris berstempel waktu sama tidak meloncat atau ganda.
-4. **Paginated Cloud Storage Cleanup**: Operasi daftar/hapus objek S3/R2 wajib memutar loop `NextContinuationToken` (dengan batas aman misal 50 halaman) agar bucket berisi >1.000 objek bersih tuntas.
-5. **Single Source of Truth Config & Non-Mutating Env Tests**: Semua flag seperti `sandbox` atau boolean env wajib memanggil **satu helper resolver bersama** (memakai `parseStrictBool`, jangan pernah `Boolean('false')`), dan unit test wajib memanipulasi `process.env` di dalam `try/finally` tanpa menulis langsung ke readonly config getter.
-6. **Time & Money Determinism**: Simpan waktu sebagai `timestamptz` **UTC** dan konversi hanya di edge/UI; batas hari/laporan memakai zona IANA user/tenant (uji DST). Simpan uang sebagai integer satuan terkecil atau `Decimal`; dilarang float untuk harga/pajak/diskon, dan kebijakan pembulatan harus tunggal.
+     - **Transaction Advisory Lock**: `await tx.execute(sql\`SELECT pg_advisory_xact_lock(hashtext(${lockKey}))\`)` (must be used for asynchronous event subscribers & upload quota guards).
+2. **Multi-Tenant Composite Uniqueness**: Do not use `.unique()` globally on a seller's promo code/slug. Must use a composite unique expression index `(UPPER(code), COALESCE(user_id, '__platform__'))` so different tenants are free to use the same code.
+3. **Deterministic Pagination / CSV Streams**: Every `ORDER BY` query for CSV export or pagination must be closed with a unique tie-breaker (`asc(table.id)`) so rows with the same timestamp do not jump around or duplicate.
+4. **Paginated Cloud Storage Cleanup**: S3/R2 object list/delete operations must loop the `NextContinuationToken` (with a safe limit, e.g. 50 pages) so buckets with >1,000 objects are fully cleaned.
+5. **Single Source of Truth Config & Non-Mutating Env Tests**: All flags such as `sandbox` or env booleans must call **one shared resolver helper** (using `parseStrictBool`, never `Boolean('false')`), and unit tests must manipulate `process.env` inside `try/finally` without writing directly to readonly config getters.
+6. **Time & Money Determinism**: Store time as **UTC** `timestamptz` and convert only at the edge/UI; day/report boundaries use the user/tenant IANA timezone (test DST). Store money as the smallest unit integer or `Decimal`; floats are forbidden for price/tax/discount, and the rounding policy must be single.
 
 ---
 
 ## 10. API Contract & Reliability Law
 
-API adalah kontrak publik, bukan tempat mengekspos bentuk tabel database.
+An API is a public contract, not a place to expose the shape of database tables.
 
-### A. Contract-first & validasi di entry point
+### A. Contract-first & validation at the entry point
 
-- Setiap input (body, query, params, header, webhook payload) divalidasi **sekali di batas sistem** dengan schema (Zod) sebelum menyentuh service.
-- DTO input dibatasi field yang diizinkan (*allowlist*). Do not spread `...body` ke service/repository — itu pintu mass-assignment (`role`, `isAdmin`, `price`, `status`).
-- Field otoritatif (`userId`, `tenantId`, `role`, `price`, `total`) **tidak pernah** diambil dari payload klien; ambil dari sesi/DB lalu hitung ulang di server.
-- Response sukses dan error memakai bentuk seragam dan stabil:
+- Every input (body, query, params, header, webhook payload) is validated **once at the system boundary** with a schema (Zod) before touching the service.
+- Input DTOs are restricted to allowed fields (*allowlist*). Do not spread `...body` into the service/repository — that is the door to mass assignment (`role`, `isAdmin`, `price`, `status`).
+- Authoritative fields (`userId`, `tenantId`, `role`, `price`, `total`) are **never** taken from the client payload; take them from the session/DB and recompute on the server.
+- Success and error responses use a uniform and stable shape:
 
 ```ts
 type Ok<T> = { ok: true; data: T; meta?: { page?: string; total?: number } }
@@ -429,118 +429,118 @@ type Err = {
 }
 ```
 
-- Status HTTP jujur: `400` validasi, `401` belum login, `403` terautentikasi tapi tidak berizin, `404` tidak ditemukan **atau** milik tenant lain (jangan bocorkan keberadaan), `409` konflik/idempotency, `422` aturan bisnis, `429` rate limit, `500` hanya untuk kegagalan tak terduga.
-- Error publik tidak memuat stack trace, SQL, nama internal, atau pesan mentah provider. Detail lengkap hanya di log dengan `requestId`.
-- Sukses `POST` mutasi mengembalikan representasi resource yang berubah, bukan `{ success: true }` tanpa data.
+- Honest HTTP statuses: `400` validation, `401` not logged in, `403` authenticated but not authorized, `404` not found **or** owned by another tenant (do not leak existence), `409` conflict/idempotency, `422` business rules, `429` rate limit, `500` only for unexpected failures.
+- Public errors do not contain stack traces, SQL, internal names, or raw provider messages. Full details only in the log with `requestId`.
+- A successful mutation `POST` returns the representation of the changed resource, not `{ success: true }` without data.
 
 ### B. Backward compatibility
 
-- Perubahan aditif lebih dulu: tambah field opsional, jangan hapus/rename/ubah tipe field yang sudah dipakai klien.
-- Jangan mengubah makna field yang sama (mis. `price` dari rupiah ke sen); buat field baru + migrasi klien.
-- Endpoint lama yang diganti diberi masa deprekasi: dokumentasi, header/telemetry pemakaian, lalu hapus setelah pemakaian nol.
-- Perubahan breaking butuh versi (`/v2` atau `apiVersion`) dan jendela migrasi, bukan deploy kejutan.
-- Kontrak diuji: integration test memastikan bentuk response, status code, dan field wajib tidak berubah tanpa sengaja.
+- Additive changes first: add optional fields, do not delete/rename/change the type of fields already used by clients.
+- Do not change the meaning of the same field (e.g. `price` from rupiah to cents); create a new field + migrate clients.
+- Replaced legacy endpoints get a deprecation period: documentation, usage header/telemetry, then removal after zero usage.
+- Breaking changes need a version (`/v2` or `apiVersion`) and a migration window, not a surprise deploy.
+- Contract is tested: integration tests ensure response shape, status codes, and required fields do not change accidentally.
 
 ### C. Idempotency & concurrency
 
-- Endpoint mutasi berisiko (pembayaran, pembuatan order, refund, kirim ulang invoice) menerima `Idempotency-Key` dari klien.
-- Simpan key bersama **fingerprint request + response** di tabel/database dengan unique scope `(tenant_id, key)`; request ulang dengan key sama mengembalikan response pertama, bukan mengeksekusi ulang.
-- Key kedaluwarsa (mis. 24 jam) dan dibersihkan job; key berbeda dengan payload berbeda = `409`, bukan diam-diam diproses.
-- Cegah check-then-act dengan primitif di §9: conditional update, `FOR UPDATE`, atau advisory lock. Jangan andalkan `if (stok > 0)` di aplikasi.
-- Retry internal (queue/webhook) wajib idempoten di handler, bukan hanya di HTTP layer.
+- Risky mutation endpoints (payments, order creation, refunds, invoice resends) accept an `Idempotency-Key` from the client.
+- Store the key together with the **request + response fingerprint** in a table/database with unique scope `(tenant_id, key)`; a repeat request with the same key returns the first response instead of executing again.
+- Keys expire (e.g. 24 hours) and are cleaned by a job; a different key with a different payload = `409`, not silently processed.
+- Prevent check-then-act with the primitives in §9: conditional update, `FOR UPDATE`, or advisory lock. Do not rely on `if (stock > 0)` in the application.
+- Internal retries (queue/webhook) must be idempotent in the handler, not only at the HTTP layer.
 
-### D. Timeout, retry, dan side-effect isolation
+### D. Timeout, retry, and side-effect isolation
 
-- Setiap panggilan keluar (payment, email, storage, API pihak ketiga) punya **timeout eksplisit**; default tanpa timeout adalah bug.
-- Retry hanya untuk kegagalan sementara (timeout, 5xx, 429) dengan **exponential backoff + jitter**, batas percobaan, dan tidak untuk 4xx permanen.
-- Gunakan circuit breaker / fail-fast saat provider terus gagal; jangan menahan request pengguna menunggu provider yang down.
-- Pisahkan lapisan: route/handler (transport + validasi) → service (aturan bisnis + transaksi) → repository (query). Route dilarang berisi SQL; service dilarang tahu HTTP.
-- Efek lambat (email, PDF, webhook keluar, sinkronisasi) dikeluarkan dari request: tulis ke outbox/queue **di transaksi yang sama** dengan data bisnis, lalu worker memproses. Jangan enqueue sebelum commit.
-- Handler queue mengasumsikan **at-least-once**: idempoten, punya dead-letter, dan tidak menelan error agar pesan hilang.
+- Every outbound call (payment, email, storage, third-party API) has an **explicit timeout**; the default without a timeout is a bug.
+- Retry only for transient failures (timeout, 5xx, 429) with **exponential backoff + jitter**, a max attempt count, and not for permanent 4xx.
+- Use a circuit breaker / fail-fast when a provider keeps failing; do not hold user requests waiting for a provider that is down.
+- Separate layers: route/handler (transport + validation) → service (business rules + transactions) → repository (query). Routes are forbidden from containing SQL; services are forbidden from knowing HTTP.
+- Slow effects (email, PDF, outgoing webhook, sync) are taken out of the request: write to the outbox/queue **in the same transaction** as the business data, then a worker processes it. Do not enqueue before commit.
+- Queue handlers assume **at-least-once**: idempotent, have a dead-letter, and do not swallow errors so messages are lost.
 
 ---
 
 ## 11. Query & Index Discipline
 
-### A. N+1 dan bentuk query
+### A. N+1 and query shape
 
-- Do not query di dalam loop (`for (order of orders) await db.select(...)`). Pakai join, `inArray`, batch loader, atau preload relasi.
-- Ambil kolom yang dipakai (`select({ id, name })`), bukan `SELECT *` untuk response besar.
-- Hitung query per request untuk endpoint panas; satu endpoint list normalnya 1–3 query, bukan jumlah baris + 2.
-- Pagination **wajib** untuk setiap list/export: cursor + limit maksimum (mis. 100), tie-breaker unik (§9.3), dan `hasNext` eksplisit. Do not mengembalikan seluruh tabel.
-- Agregasi berat (dashboard/statistik) dijalankan sebagai query agregat atau job terjadwal, bukan dihitung di aplikasi dari ribuan baris.
+- Do not query inside a loop (`for (order of orders) await db.select(...)`). Use joins, `inArray`, batch loaders, or relation preloads.
+- Fetch only the columns used (`select({ id, name })`), not `SELECT *` for large responses.
+- Count queries per request for hot endpoints; a normal list endpoint is 1–3 queries, not number of rows + 2.
+- Pagination is **mandatory** for every list/export: cursor + maximum limit (e.g. 100), a unique tie-breaker (§9.3), and explicit `hasNext`. Do not return the entire table.
+- Heavy aggregations (dashboard/statistics) run as aggregate queries or scheduled jobs, not computed in the application from thousands of rows.
 
-### B. Transaksi
+### B. Transactions
 
-- Perubahan multi-tabel yang saling bergantung dibungkus satu transaksi; gagal di tengah = rollback total.
-- Jangan melakukan network call (email, HTTP, storage) **di dalam** transaksi database; transaksi harus pendek.
-- Tetapkan isolation level secara sadar; gunakan row lock/advisory lock untuk read-modify-write yang bersaing (§9).
-- Idempotensi mutasi uang/stok diverifikasi di dalam transaksi yang sama dengan penulisan status.
+- Interdependent multi-table changes are wrapped in one transaction; a mid-way failure = full rollback.
+- Do not make network calls (email, HTTP, storage) **inside** a database transaction; transactions must be short.
+- Set the isolation level consciously; use row locks/advisory locks for competing read-modify-write (§9).
+- Idempotency of money/stock mutations is verified in the same transaction as the status write.
 
-### C. Index berdasarkan pola query nyata
+### C. Index based on real query patterns
 
-- Index dibuat dari query yang benar-benar dijalankan, bukan dari "kolom yang sering difilter" tanpa bukti.
-- Untuk multi-tenant, index komposit biasanya dimulai `tenant_id` lalu kolom filter/urutan: `(tenant_id, status, created_at)`.
-- Index unik komposit untuk aturan per-tenant; jangan unique global pada data milik tenant (§9.2).
-- Periksa `EXPLAIN (ANALYZE, BUFFERS)` untuk query lambat; index yang tidak dipakai menambah biaya tulis — hapus.
-- Pagination berbasis timestamp wajib punya index yang cocok dengan `ORDER BY` + tie-breaker.
-- Migrasi index besar dibuat `CONCURRENTLY` (di luar transaksi) dan dipantau; hindari lock tabel produksi.
+- Indexes are created from queries that are actually executed, not from "columns that are often filtered" without evidence.
+- For multi-tenant, a composite index usually starts with `tenant_id` then the filter/sort columns: `(tenant_id, status, created_at)`.
+- Composite unique indexes for per-tenant rules; do not use a global unique on tenant-owned data (§9.2).
+- Check `EXPLAIN (ANALYZE, BUFFERS)` for slow queries; an unused index adds write cost — remove it.
+- Timestamp-based pagination must have an index that matches the `ORDER BY` + tie-breaker.
+- Large index migrations are created `CONCURRENTLY` (outside a transaction) and monitored; avoid production table locks.
 
-### D. Migrasi aman
+### D. Safe migrations
 
-- Ikuti expand → migrate → contract di [Deployment & CI/CD](./deployment-cicd.md) §4: kolom nullable dulu, backfill batch, constraint baru setelah data bersih.
-- Migrasi forward-only, idempoten, dan tidak menghapus kolom yang masih dipakai kode versi sebelumnya.
-- Setiap migrasi punya rencana rollback/restore yang diuji sebelum dijalankan di produksi.
+- Follow expand → migrate → contract in [Deployment & CI/CD](./deployment-cicd.md) §4: nullable column first, batch backfill, new constraint after the data is clean.
+- Migrations are forward-only, idempotent, and do not drop columns still used by the previous code version.
+- Every migration has a tested rollback/restore plan before it runs in production.
 
 ---
 
 ## 12. Data Lifecycle: Backfill, Soft Delete & Orphan Cleanup
 
-Desain yang hanya benar untuk database kosong adalah desain setengah jadi. Data produksi sudah ada sebelum perubahan Anda.
+A design that only works for an empty database is a half-finished design. Production data already exists before your change.
 
-### A. Migrasi & backfill data lama
+### A. Migrating & backfilling old data
 
-- Urutan aman: **tambah kolom nullable → deploy kode yang membaca keduanya → backfill batch → verifikasi → jadikan wajib/beri constraint**.
-- Backfill harus **idempoten**, berjalan per batch (mis. 500–1.000 baris), bisa di-resume, dan tidak menahan lock panjang.
-- Kode transisi membaca nilai baru, fallback ke nilai lama bila kosong; jangan menganggap backfill selesai sebelum diverifikasi.
-- Verifikasi dengan query hitung: total baris vs terisi vs invalid; simpan hasilnya di catatan rilis.
-- Aturan validasi baru tidak boleh langsung menolak data lama; bersihkan/normalisasi dulu, baru aktifkan constraint.
-- Backfill berat dijalankan sebagai job dengan progress, timeout, dan alert—bukan di dalam request deploy.
+- Safe order: **add a nullable column → deploy code that reads both → batch backfill → verify → make required/add constraint**.
+- Backfill must be **idempotent**, run per batch (e.g. 500–1,000 rows), be resumable, and not hold long locks.
+- Transition code reads the new value, falls back to the old value when empty; do not assume the backfill is done before it is verified.
+- Verify with count queries: total rows vs filled vs invalid; record the result in the release notes.
+- New validation rules must not immediately reject old data; clean/normalize first, then enable the constraint.
+- Heavy backfills run as jobs with progress, timeout, and alerts—not inside the deploy request.
 
 ### B. Soft delete vs hard delete
 
-- Default untuk data bisnis: **soft delete** (`deletedAt`), sehingga salah hapus bisa dipulihkan dan audit tetap utuh.
-- Semua query list/detail wajib memfilter `deletedAt IS NULL`; jangan andalkan filter di UI.
-- Unique index memakai partial index (`WHERE deleted_at IS NULL`) agar record baru tidak bentrok dengan yang sudah dihapus.
-- Hard delete hanya untuk kewajiban privasi/legal atau data sementara, dengan alur eksplisit, persetujuan, dan runbook.
-- Restore harus mungkin dan teruji; sebutkan siapa yang berwenang dan berapa lama masa tenggang.
+- Default for business data: **soft delete** (`deletedAt`), so an accidental delete can be recovered and the audit stays intact.
+- All list/detail queries must filter `deletedAt IS NULL`; do not rely on a filter in the UI.
+- Unique indexes use a partial index (`WHERE deleted_at IS NULL`) so a new record does not collide with one already deleted.
+- Hard delete only for privacy/legal obligations or temporary data, with an explicit flow, approval, and runbook.
+- Restore must be possible and tested; state who is authorized and how long the grace period is.
 
-### C. Orphan cleanup tanpa foreign key
+### C. Orphan cleanup without foreign keys
 
-Karena integritas dijaga di application layer ([§5.F](#f-no-foreign-keys-in-database-application-level-referential-integrity)), penghapusan induk wajib punya daftar turunan yang eksplisit:
+Because integrity is maintained at the application layer ([§5.F](#f-no-foreign-keys-in-database-application-level-referential-integrity)), deleting a parent must have an explicit list of descendants:
 
-| Induk dihapus | Must dibersihkan |
+| Parent deleted | Must be cleaned |
 | :--- | :--- |
-| User/tenant | Sesi, token API, undangan, profil, preferensi, audit yang diwajibkan |
-| Order/invoice | Item, pembayaran, refund, file PDF, job email, webhook keluar |
-| File/asset | Objek storage, varian gambar, URL signed, referensi di tabel lain |
-| Integrasi | Langganan webhook, secret, riwayat pengiriman, job retry |
+| User/tenant | Sessions, API tokens, invitations, profile, preferences, required audit records |
+| Order/invoice | Items, payments, refunds, PDF files, email jobs, outgoing webhooks |
+| File/asset | Storage objects, image variants, signed URLs, references in other tables |
+| Integration | Webhook subscriptions, secrets, delivery history, retry jobs |
 
-- Cleanup dijalankan **idempoten** dan dicatat (jumlah baris/file, kegagalan, retry).
-- Sediakan **orphan sweeper** terjadwal: deteksi anak tanpa induk, karantina/soft delete, lalu hapus setelah masa tenggang—jangan langsung hapus massal.
-- Audit storage secara berkala: objek tanpa referensi DB dan referensi DB tanpa objek.
-- Jangan mengandalkan `ON DELETE CASCADE`; konsekuensinya tidak terlihat dan sulit dibatasi per domain.
+- Cleanup runs **idempotently** and is logged (row/file counts, failures, retries).
+- Provide a scheduled **orphan sweeper**: detect children without a parent, quarantine/soft delete, then delete after the grace period—do not bulk delete immediately.
+- Audit storage periodically: objects without a DB reference and DB references without an object.
+- Do not rely on `ON DELETE CASCADE`; its consequences are invisible and hard to bound per domain.
 
-### D. Retensi & legal hold
+### D. Retention & legal hold
 
-- Tetapkan retensi per jenis data (log, audit, transaksi, file sementara) dan jalankan penghapusan terjadwal.
-- Data yang sedang dalam sengketa/audit bisa di-*legal hold*: pengecualian eksplisit dari job cleanup, dengan pemilik dan tanggal review.
-- Penghapusan harus bisa dibuktikan: catat waktu, cakupan, dan aktor yang meminta.
+- Set retention per data type (logs, audit, transactions, temporary files) and run scheduled deletion.
+- Data in dispute/audit can be placed under *legal hold*: an explicit exception from cleanup jobs, with an owner and review date.
+- Deletion must be provable: record the time, scope, and actor who requested it.
 
 Checklist:
 
-- [ ] Perubahan skema punya rencana backfill idempoten + verifikasi, bukan asumsi greenfield.
-- [ ] Query memfilter soft delete; unique index memakai partial index.
-- [ ] Setiap entitas punya daftar turunan yang dibersihkan saat induk dihapus.
-- [ ] Orphan sweeper berjalan terjadwal, karantina dulu, dan hasilnya diaudit.
-- [ ] Retensi & legal hold jelas; hard delete punya runbook dan bukti.
+- [ ] Schema changes have an idempotent backfill + verification plan, not a greenfield assumption.
+- [ ] Queries filter soft delete; unique indexes use partial indexes.
+- [ ] Every entity has a list of descendants cleaned when the parent is deleted.
+- [ ] The orphan sweeper runs on a schedule, quarantines first, and its results are audited.
+- [ ] Retention & legal hold are clear; hard delete has a runbook and evidence.
