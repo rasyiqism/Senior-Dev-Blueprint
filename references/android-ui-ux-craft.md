@@ -2,190 +2,190 @@
 
 > **"Mobile craft is defined by thumb ergonomics, edge-to-edge aesthetics, tactile haptics, and ruthless battery & RAM hygiene."**
 
-Dokumen ini adalah spesifikasi resmi standar **UI/UX dan Rekayasa Resource untuk Android** dalam ekosistem Rasyiqi. Standar ini memastikan bahwa aplikasi Android yang dibangun tidak hanya berkelas (*anti-slop*), ergonomis, dan intuitif, tetapi juga ultra-ringan, hemat baterai, dan berjalan mulus (60/120 FPS) di perangkat Android low-end (RAM 2–3 GB).
+This document is the official specification for the **Android UI/UX and Resource Engineering** standard within the Rasyiqi ecosystem. This standard ensures that the Android apps built are not only classy (*anti-slop*), ergonomic, and intuitive, but also ultra-light, battery-frugal, and run smoothly (60/120 FPS) on low-end Android devices (2–3 GB RAM).
 
 ---
 
-## 1. Filosofi Desain UI/UX Android Rasyiqi
+## 1. Rasyiqi Android UI/UX Design Philosophy
 
 ```mermaid
 graph TD
-    Android["📱 Standar UI/UX Android Rasyiqi"]
-    Android --> UX["🖐️ 1. Ergonomi Thumb-Zone<br/>(Aksi 60% Bawah Layar, Tap Target ≥48dp)"]
-    Android --> Visual["🎨 2. Edge-to-Edge & Swiss Density<br/>(Transparan System Bars, Full-Edge Containers)"]
-    Android --> Gestures["👆 3. Pola Interaksi & Gestur Mobile<br/>(Drawer, Swipe, Long Press, Horizontal Snap, Collapse/Expand)"]
+    Android["📱 Rasyiqi Android UI/UX Standard"]
+    Android --> UX["🖐️ 1. Thumb-Zone Ergonomics<br/>(Actions in Bottom 60%, Tap Target ≥48dp)"]
+    Android --> Visual["🎨 2. Edge-to-Edge & Swiss Density<br/>(Transparent System Bars, Full-Edge Containers)"]
+    Android --> Gestures["👆 3. Mobile Interaction & Gesture Patterns<br/>(Drawer, Swipe, Long Press, Horizontal Snap, Collapse/Expand)"]
     Android --> Motion["⚡ 4. Haptics & Fluid Motion<br/>(Micro-Vibration, Spring Physics)"]
     Android --> Res["🔋 5. Ruthless Resource Hygiene<br/>(RAM <80MB, Anti-LMK, WorkManager)"]
 ```
 
 ---
 
-## 2. Ergonomi Thumb-Zone (Navigasi Satu Tangan)
+## 2. Thumb-Zone Ergonomics (One-Handed Navigation)
 
-Layar smartphone modern rata-rata berukuran 6.5–6.8 inci. Jempol manusia hanya dapat menjangkau area bawah secara alami:
+Modern smartphone screens average 6.5–6.8 inches. The human thumb can only naturally reach the lower area:
 
 ### A. The 60% Bottom Rule
-1. **Aksi Primer Must di Bawah**:
-   - Tombol utama (*Primary CTA*), filter, tab selektor, dan navigasi utama wajib diletakkan di area 60% bawah layar.
-   - Do not menempatkan tombol konfirmasi krusial atau navigasi sering di pojok kiri atas (sulit dijangkau tanpa menggunakan dua tangan).
+1. **Primary Actions Must Be at the Bottom**:
+   - The main button (*Primary CTA*), filters, selector tabs, and primary navigation must be placed in the bottom 60% of the screen.
+   - Do not place crucial confirmation buttons or frequently used navigation in the top-left corner (hard to reach without using two hands).
 2. **Bottom-Sheet Over Dialog**:
-   - Gantikan dialog modal pop-up tengah layar dengan **Modal Bottom Sheet** (`ModalBottomSheet` di Jetpack Compose atau BottomSheetDialogFragment).
-   - Mudah dibuka, ditarik, dan ditutup dengan sapuan jempol (*swipe-to-dismiss*).
-3. **Ukuran Tap Target Minimal**:
-   - Setiap elemen sentuh wajib memiliki ukuran fisik minimal **$48 \times 48\text{ dp}$** dengan padding sentuh (*touch target expansion*), mencegah saltik (*misclick*).
+   - Replace the centered modal pop-up dialog with a **Modal Bottom Sheet** (`ModalBottomSheet` in Jetpack Compose or BottomSheetDialogFragment).
+   - Easy to open, drag, and close with a thumb swipe (*swipe-to-dismiss*).
+3. **Minimum Tap Target Size**:
+   - Every touch element must have a physical size of at least **$48 \times 48\text{ dp}$** with touch target expansion, preventing misclicks.
 
 ---
 
-## 3. Tata Letak Edge-to-Edge (Full-Bleed) & Kepadatan Visual
+## 3. Edge-to-Edge (Full-Bleed) Layout & Visual Density
 
 ### A. True Edge-to-Edge (`enableEdgeToEdge`)
-Aplikasi modern tidak boleh menampilkan status bar atau navigation bar hitam/putih pekat yang memotong layar seperti aplikasi jadul:
-- **Tembus System Bars**: Konten aplikasi wajib digambar menembus hingga ke balik *status bar* dan *gesture navigation bar* (`enableEdgeToEdge()` di `ComponentActivity`).
-- **Penanganan Insets yang Tepat**: Gunakan `WindowInsetsCompat` atau `Modifier.windowInsetsPadding(WindowInsets.safeDrawing)` agar teks atau tombol interaktif tidak tertutup oleh kamera punch-hole atau garis gesture navigasi bawah.
+Modern apps must not show solid black/white status bars or navigation bars that cut across the screen like old apps:
+- **Through System Bars**: App content must be drawn through to behind the *status bar* and *gesture navigation bar* (`enableEdgeToEdge()` in `ComponentActivity`).
+- **Correct Inset Handling**: Use `WindowInsetsCompat` or `Modifier.windowInsetsPadding(WindowInsets.safeDrawing)` so text or interactive buttons are not covered by the punch-hole camera or the bottom navigation gesture line.
 
-### B. Full-Edge Containers & Sudut Proporsional
-- Di Android, hindari menaruh kartu-kartu kecil mengambang yang memiliki margin samping tebal (`margin = 24dp`) dan sudut bulat raksasa (`rounded = 32dp`). Pola itu menyempitkan ruang baca.
-- Gunakan kontainer **Full-Edge** dengan garis pembatas tipis (*hairline divider* 1dp warna `neutral-200 dark:neutral-800`), sudut minimal (`rounded-sm` / 4–8dp), dan kepadatan data yang kompak.
+### B. Full-Edge Containers & Proportional Corners
+- On Android, avoid placing small floating cards with thick side margins (`margin = 24dp`) and giant rounded corners (`rounded = 32dp`). That pattern narrows reading space.
+- Use **Full-Edge** containers with a thin separator line (*hairline divider* 1dp, color `neutral-200 dark:neutral-800`), minimal corners (`rounded-sm` / 4–8dp), and compact data density.
 
 ---
 
-## 4. Pola Interaksi & Gestur Khas Mobile (Mobile-Native Interaction Patterns)
+## 4. Signature Mobile Interaction & Gesture Patterns (Mobile-Native)
 
-Antarmuka mobile bukan sekadar tampilan web yang diperkecil; mobile hidup dari **interaksi jempol dan gestur taktil**:
+A mobile interface is not just a shrunken web view; mobile lives on **thumb interaction and tactile gestures**:
 
 ```mermaid
 graph TD
-    Gestures["👆 Pola Gestur & Interaksi Khas Mobile"]
+    Gestures["👆 Signature Mobile Gesture & Interaction Patterns"]
     Gestures --> Drawer["🗂️ 1. Drawer & Bottom Sheet<br/>(Pill Handle, Snap Points, Swipe-to-Dismiss)"]
-    Gestures --> Swipe["↔️ 2. Swipe-to-Action<br/>(Kiri: Destructive/Hapus, Kanan: Edit/Pin)"]
+    Gestures --> Swipe["↔️ 2. Swipe-to-Action<br/>(Left: Destructive/Delete, Right: Edit/Pin)"]
     Gestures --> LongPress["⏱️ 3. Long Press & Haptic<br/>(Multi-Select, Peek Preview, Haptic Trigger)"]
     Gestures --> HScroll["📜 4. Horizontal Scroll & Snap<br/>(Chip Filter, Snap Alignment, Edge Fade Mask)"]
     Gestures --> Collapse["📐 5. Collapse & Expanded<br/>(Collapsing Top Bar, Scroll-Aware FAB, Accordion)"]
     Gestures --> Pull["🔄 6. Pull-to-Refresh & Bounce<br/>(Elastic Overscroll, Spring Physics)"]
 ```
 
-### A. Drawer & Modal Bottom Sheet (Bukan Pop-Up Dialog Tengah Layar)
-*(Lihat implementasi referensi Vue 3 pada [`BottomSheet.vue`](../assets/BottomSheet.vue))*
+### A. Drawer & Modal Bottom Sheet (Not a Centered Pop-Up Dialog)
+*(See the Vue 3 reference implementation in [`BottomSheet.vue`](../assets/BottomSheet.vue))*
 
 1. **Pill Handle Indicator**:
-   - Setiap bottom sheet wajib memiliki indikator pegangan (*drag handle*) di bagian atas tengah (`w-10 h-1 rounded-full bg-neutral-300 dark:bg-neutral-700 mx-auto mt-2 mb-3`) sebagai petunjuk visual (*visual affordance*) bahwa panel dapat ditarik atau disapu.
+   - Every bottom sheet must have a drag handle indicator at the top center (`w-10 h-1 rounded-full bg-neutral-300 dark:bg-neutral-700 mx-auto mt-2 mb-3`) as a visual affordance that the panel can be dragged or swiped.
 2. **Snap Points & Physics**:
-   - Sediakan titik henti terukur (*snap points*):
-     - *Peek state*: 35–40% tinggi layar (untuk melihat sekilas rincian/aksi cepat).
-     - *Expanded state*: 85–90% tinggi layar (untuk form atau daftar panjang).
-   - Penutupan bottom sheet wajib mendukung sapuan ke bawah (*swipe-down to dismiss*) dengan kecepatan sapuan (*velocity threshold*) dan pegas (*spring physics*).
-3. **Modal Drawer untuk Hierarki Navigasi**:
-   - Gunakan *Navigation Drawer* sisi kiri untuk navigasi antar-modul utama pada aplikasi berfitur banyak, dapat ditarik dengan sapuan dari tepi kiri layar (*edge drag*).
+   - Provide measured snap points:
+     - *Peek state*: 35–40% of screen height (to preview details/quick actions).
+     - *Expanded state*: 85–90% of screen height (for forms or long lists).
+   - Closing the bottom sheet must support swipe-down to dismiss with a velocity threshold and spring physics.
+3. **Modal Drawer for Navigation Hierarchy**:
+   - Use a left-side *Navigation Drawer* for navigation between main modules in feature-rich apps, draggable with an edge drag from the left screen edge.
 
-### B. Swipe Gestures (Aksi Cepat Baris & Navigasi Alami)
-1. **Swipe-to-Action pada Daftar Baris**:
-   - Berikan aksi instan saat baris digeser secara horizontal:
-     - **Swipe Kiri (Destruktif / Aksi Keras)**: Membuka latar merah mawar (`bg-rose-600`), ikon tong sampah putih, dan teks ringkas "Hapus". Memicu haptic warning saat threshold tersapu (>40% lebar item).
-     - **Swipe Kanan (Konstruktif / Primer)**: Membuka latar hijau zamrud (`bg-emerald-600`), ikon centang atau pin, dan teks ringkas "Selesai" / "Sematkan".
+### B. Swipe Gestures (Fast Row Actions & Natural Navigation)
+1. **Swipe-to-Action on List Rows**:
+   - Provide instant actions when a row is swiped horizontally:
+     - **Swipe Left (Destructive / Hard Action)**: Reveals a rose-red background (`bg-rose-600`), a white trash icon, and the short label "Delete". Triggers a haptic warning when the threshold is crossed (>40% of item width).
+     - **Swipe Right (Constructive / Primary)**: Reveals an emerald-green background (`bg-emerald-600`), a check or pin icon, and the short label "Done" / "Pin".
 2. **Threshold Resistance & Snap Back**:
-   - Jika geseran dilepas sebelum batas ambang (*trigger threshold* <35%), baris wajib membal kembali secara otomatis (*snap back spring*) ke posisi semula tanpa memicu aksi tak disengaja.
+   - If the swipe is released before the trigger threshold (<35%), the row must automatically snap back with a spring to its original position without triggering an accidental action.
 3. **Edge-Swipe Predictive Back**:
-   - Dukung penuh gestur kembali bawaan OS (Android 14+ Predictive Back) dari tepi layar kiri/kanan tanpa memotong area geser internal komponen.
+   - Fully support the OS-native back gesture (Android 14+ Predictive Back) from the left/right screen edge without cutting into a component's internal swipe area.
 
-### C. Long Press (Aksi Kontekstual & Multi-Seleksi Taktil)
-1. **Pemicu Multi-Seleksi Cepat**:
-   - Tekan-tahan (*long press* 350ms–500ms) pada item daftar otomatis mengaktifkan mode seleksi massal (*multi-select mode*), menampilkan checkbox pada seluruh baris dan toolbar aksi kontekstual di atas/bawah.
-2. **Umpan Balik Haptik Tepat Waktu**:
-   - Long press **wajib** menghasilkan sentakan haptik instan (`HapticFeedbackType.LongPress`) tepat saat durasi waktu terpenuhi, memberi konfirmasi fisik sebelum jari dilepas.
+### C. Long Press (Contextual Actions & Tactile Multi-Select)
+1. **Fast Multi-Select Trigger**:
+   - Long press (350ms–500ms) on a list item automatically enables multi-select mode, showing checkboxes on all rows and a contextual action toolbar above/below.
+2. **Timely Haptic Feedback**:
+   - Long press **must** produce an instant haptic jolt (`HapticFeedbackType.LongPress`) exactly when the duration threshold is met, giving physical confirmation before the finger is released.
 3. **Peek & Pop Preview**:
-   - Tekan-tahan pada kartu gambar, bukti transfer, atau dokumen untuk menampilkan jendela pratinjau mengambang sementara (*floating peek modal*). Melepaskan jari langsung menutup modal tanpa perlu menekan tombol 'Tutup'.
+   - Long press on an image card, transfer receipt, or document to show a temporary floating preview window (*floating peek modal*). Releasing the finger immediately closes the modal without pressing a 'Close' button.
 
-### D. Horizontal Scroll & Snap (Kategori, Chip Filter, & Kartu Berjejer)
-1. **Filter Chip Mendatar**:
-   - Kelompok filter status, tab kategori, atau tag disusun dalam satu baris horizontal (`LazyRow` atau `overflow-x-auto`) sehingga tidak memakan tinggi vertikal layar.
+### D. Horizontal Scroll & Snap (Categories, Filter Chips, & Card Rows)
+1. **Horizontal Filter Chips**:
+   - Status filters, category tabs, or tags are laid out in one horizontal row (`LazyRow` or `overflow-x-auto`) so they do not consume vertical screen height.
 2. **Snap Alignment & Momentum**:
-   - Saat digeser, elemen kartu/chip wajib berhenti tepat di posisinya (*scroll snap points* / `rememberSnapFlingBehavior`), bukan mengambang setengah terpotong di tepi layar.
-3. **Hilangkan Scrollbar Desktop**:
-   - Matikan tampilan batang scrollbar tebal yang merusak estetika (`scrollbar-none` / `showsHorizontalScrollIndicator = false`).
+   - When swiped, card/chip elements must stop exactly at their position (scroll snap points / `rememberSnapFlingBehavior`), not float half-cut at the screen edge.
+3. **Remove Desktop Scrollbars**:
+   - Disable thick scrollbars that break the aesthetic (`scrollbar-none` / `showsHorizontalScrollIndicator = false`).
 4. **Edge Fade Gradient Mask**:
-   - Terapkan efek memudar (*gradient fade mask*) di ujung kanan (atau kiri saat di-scroll) untuk memberi tahu pengguna secara halus bahwa masih ada item berikutnya yang bisa digeser.
+   - Apply a gradient fade mask at the right edge (or left when scrolled) to softly tell the user there are more items to swipe.
 
-### E. Collapsible & Expandable (Pemanfaatan Ruang Layar & Hirarki Data)
+### E. Collapsible & Expandable (Screen Space Utilization & Data Hierarchy)
 1. **Collapsing Top App Bar**:
-   - Gunakan pola *Large Title to Compact Bar*. Saat pengguna melakukan scroll ke bawah, judul besar halaman meluruh (*collapse*) menjadi toolbar ringkas yang menempel di atas layar, memaksimalkan area baca data.
+   - Use the *Large Title to Compact Bar* pattern. When the user scrolls down, the page's large title collapses into a compact toolbar pinned to the top of the screen, maximizing the data reading area.
 2. **Scroll-Aware Floating Action Button (FAB)**:
-   - Tombol aksi utama mengambang (*FAB*) otomatis menyusut (*collapse to icon-only*) atau meluncur ke bawah saat pengguna men-scroll ke bawah, dan muncul kembali seketika saat arah scroll berbalik ke atas.
+   - The primary floating action button (FAB) automatically collapses to icon-only or slides down when the user scrolls down, and reappears instantly when the scroll direction reverses upward.
 3. **Smooth Accordion & Inline Expand**:
-   - Rincian data yang panjang disajikan dalam *accordion* yang dapat dilipat/dibuka. Animasi panah chevron berputar halus ($180^\circ$) diiringi transisi ketinggian berbasis spring physics tanpa jeda layout rendering.
+   - Long data details are presented in an accordion that can be collapsed/expanded. The chevron arrow rotates smoothly ($180^\circ$) accompanied by a spring-physics height transition with no layout rendering stutter.
 
 ### F. Pull-to-Refresh & Tactile Overscroll
-1. **Resistensi Pegas Elastis**:
-   - Tarikan ke bawah dari puncak daftar (*pull-to-refresh*) menggunakan resistensi pegas elastis. Indikator berupa spinner minimalis monokrom yang berputar halus.
-2. **Proteksi False Trigger**:
-   - Batasi pemicu refresh hanya pada tarikan vertikal murni di posisi paling atas list ($Y=0$). Gerakan menyamping atau saat list sedang berada di tengah scroll dilarang memicu refresh.
+1. **Elastic Spring Resistance**:
+   - The downward pull from the top of the list (pull-to-refresh) uses elastic spring resistance. The indicator is a minimalist monochrome spinner that rotates smoothly.
+2. **False Trigger Protection**:
+   - Restrict the refresh trigger to a pure vertical pull at the very top of the list ($Y=0$). Sideways movement or scrolling in the middle of the list must not trigger refresh.
 
 ---
 
-## 5. Haptic Feedback & Dynamic Motion (Jiwa Antarmuka)
+## 5. Haptic Feedback & Dynamic Motion (The Interface's Soul)
 
-Antarmuka tanpa umpan balik fisik terasa dingin dan robotik:
+An interface without physical feedback feels cold and robotic:
 
-1. **Umpan Balik Taktil (Haptic Micro-Vibrations)**:
-   - Berikan getaran haptic halus saat:
-     - Menekan tombol aksi penting (*toggle*, *save*, *delete*).
-     - Menggeser (*slider*, *wheel picker*).
-     - Sukses transaksi (konfirmasi haptic dua ketukan pendek).
-     - Kesalahan input / validasi (haptic peringatan).
-   - Gunakan `LocalHapticFeedback.current.performHapticFeedback(HapticFeedbackType.LongPress)` atau API `Vibrator` berstandar modern.
+1. **Tactile Feedback (Haptic Micro-Vibrations)**:
+   - Provide subtle haptic vibration when:
+     - Pressing an important action button (*toggle*, *save*, *delete*).
+     - Dragging (*slider*, *wheel picker*).
+     - Transaction success (two short haptic confirmation taps).
+     - Input error / validation (warning haptic).
+   - Use `LocalHapticFeedback.current.performHapticFeedback(HapticFeedbackType.LongPress)` or the modern standard `Vibrator` API.
 2. **Spring Physics & Predictive Back**:
-   - Hindari animasi linier yang kaku. Gunakan animasi berbasis fisika pegas (*spring animations*) untuk overscroll, swipe-to-dismiss, dan expandable cards.
-   - **Dukung Predictive Back Gesture** (Android 14+): Pengguna dapat melihat intipan layar sebelumnya saat menggeser tepi layar sebelum melepaskan jari.
+   - Avoid stiff linear animations. Use spring-physics animations for overscroll, swipe-to-dismiss, and expandable cards.
+   - **Support the Predictive Back Gesture** (Android 14+): the user can peek at the previous screen while dragging from the screen edge before releasing the finger.
 
 ---
 
 ## 6. Ruthless Resource & Battery Hygiene (Android Performance)
 
-Di Android, sistem operasi memiliki **Low Memory Killer (LMK)**. Jika aplikasi memakan terlalu banyak RAM atau CPU, Android akan langsung mematikan aplikasi di latar belakang (*background kill*):
+On Android, the operating system has a **Low Memory Killer (LMK)**. If an app consumes too much RAM or CPU, Android will immediately kill the app in the background (*background kill*):
 
 ```mermaid
 graph LR
-    RAM["RAM Budget: <80 MB"] --> LMK["Proteksi LMK (No OOM)"]
+    RAM["RAM Budget: <80 MB"] --> LMK["LMK Protection (No OOM)"]
     CPU["Render 60/120 FPS"] --> Jank["Zero Dropped Frames"]
-    Bat["WorkManager Batched"] --> Battery["Hemat Baterai (0 Wake-lock)"]
+    Bat["WorkManager Batched"] --> Battery["Battery Frugal (0 Wake-lock)"]
 ```
 
-### A. Anggaran RAM (<60–80 MB Baseline) & Anti-Memory Leak
-1. **Do not Context Leak**:
-   - Do not menyimpan referensi `Activity` atau `Context` UI di dalam objek singleton, static companion, atau background thread. Gunakan `applicationContext` jika hanya butuh akses sistem.
+### A. RAM Budget (<60–80 MB Baseline) & Anti-Memory Leak
+1. **Do not Leak Context**:
+   - Do not store references to an `Activity` or UI `Context` inside a singleton object, static companion, or background thread. Use `applicationContext` if you only need system access.
 2. **Lifecycle-Aware Coroutines**:
-   - Seluruh background coroutine wajib terikat pada `viewModelScope` atau `lifecycleScope`. Jangan pernah menggunakan `GlobalScope` yang terus berjalan saat layar sudah ditutup.
-3. **Manajemen Gambar Hemat Memori**:
-   - Gunakan pustaka Coil / Glide dengan ukuran decoding sesuai dimensi `ImageView` (downsampling).
-   - Aktifkan `Bitmap.Config.HARDWARE` untuk me-render bitmap langsung ke memori GPU tanpa menduplikasi alokasi di heap RAM.
-4. **Bersihkan Observer & Listener**:
-   - Di Jetpack Compose, gunakan `DisposableEffect` untuk melepas sensor listener, GPS updates, atau audio player saat composable keluar dari komposisi (*unmounted*).
+   - Every background coroutine must be bound to `viewModelScope` or `lifecycleScope`. Never use `GlobalScope`, which keeps running after the screen is closed.
+3. **Memory-Frugal Image Management**:
+   - Use the Coil / Glide library with a decoding size matching the `ImageView` dimensions (downsampling).
+   - Enable `Bitmap.Config.HARDWARE` to render bitmaps directly into GPU memory without duplicating allocation on the RAM heap.
+4. **Clean Up Observers & Listeners**:
+   - In Jetpack Compose, use `DisposableEffect` to release sensor listeners, GPS updates, or audio players when the composable leaves composition (*unmounted*).
 
-### B. Proteksi Baterai & Beban CPU
-1. **Do not Polling di Background**:
-   - Do not membuat `Timer` atau `Thread.sleep` berulang di background service untuk mengecek data baru.
-   - Gunakan **Push Notification (FCM)** untuk memicu pengambilan data atau **WorkManager** dengan batasan pintar (*Constraints: NetworkType.CONNECTED, BatteryNotLow*).
+### B. Battery Protection & CPU Load
+1. **Do not Poll in the Background**:
+   - Do not create repeated `Timer` or `Thread.sleep` loops in a background service to check for new data.
+   - Use **Push Notification (FCM)** to trigger data fetching or **WorkManager** with smart constraints (*Constraints: NetworkType.CONNECTED, BatteryNotLow*).
 2. **60 / 120 FPS Smooth Scrolling (Zero Frame Drops)**:
-   - Komputasi berat (formatting tanggal ribuan item, kalkulasi finansial, regex) **dilarang berjalan di Main UI Thread**. Must gunakan `withContext(Dispatchers.Default)` atau `Dispatchers.IO`.
-   - Di Jetpack Compose, tandai model data dengan `@Immutable` atau `@Stable` agar compiler dapat melakukan *smart recomposition skipping*.
-3. **Penyusutan Ukuran Binary (R8 & ProGuard)**:
-   - Aktifkan `isMinifyEnabled = true` dan `isShrinkResources = true` pada build release.
-   - Gunakan **Vector Drawable (XML / SVG)** untuk ikon, hindari menaruh aset raster PNG/JPEG beresolusi raksasa. Target ukuran APK di bawah 15 MB.
+   - Heavy computation (formatting dates for thousands of items, financial calculations, regex) **is forbidden to run on the Main UI Thread**. You must use `withContext(Dispatchers.Default)` or `Dispatchers.IO`.
+   - In Jetpack Compose, annotate data models with `@Immutable` or `@Stable` so the compiler can perform smart recomposition skipping.
+3. **Binary Size Shrinking (R8 & ProGuard)**:
+   - Enable `isMinifyEnabled = true` and `isShrinkResources = true` in the release build.
+   - Use **Vector Drawable (XML / SVG)** for icons, and avoid shipping giant-resolution PNG/JPEG raster assets. Target APK size below 15 MB.
 
 ---
 
-## 7. Checklist Kematangan Aplikasi Android Sebelum Rilis
+## 7. Android App Release-Readiness Checklist
 
-- [ ] `enableEdgeToEdge()` aktif dengan padding insets yang presisi di semua orientasi.
-- [ ] Tap target seluruh tombol interaktif $\ge 48 \times 48\text{ dp}$.
-- [ ] Tombol aksi primer berada dalam jangkauan satu tangan (area 60% bawah layar).
-- [ ] Pola modal bottom sheet menggunakan pill drag handle dan mendukung swipe-to-dismiss.
-- [ ] Baris list data mendukung gesture swipe-to-action (kiri: hapus/merah mawar, kanan: edit/pin) dengan snap-back spring.
-- [ ] Long press memicu haptic micro-vibration seketika dan membuka contextual actions / multi-select.
-- [ ] Horizontal scroll chips dilengkapi snap alignment dan gradient fade mask di ujung layar tanpa scrollbar desktop.
-- [ ] Collapsing header dan scroll-aware FAB meluncur mulus (60/120 FPS) merespons arah scroll.
-- [ ] Haptic feedback aktif pada interaksi penting.
-- [ ] Memori RAM idle di bawah 80 MB (lolos uji Memory Profiler Android Studio).
-- [ ] Bebas memory leak (terverifikasi via LeakCanary).
-- [ ] Tidak ada pekerjaan background tanpa batasan WorkManager.
-- [ ] Dark theme berwibawa (*true neutral/OLED*, bukan abu-abu pudar).
-- [ ] Bebas emoji mentah di komponen visual (wajib vektor XML seragam).
+- [ ] `enableEdgeToEdge()` active with precise inset padding in all orientations.
+- [ ] Tap targets for all interactive buttons $\ge 48 \times 48\text{ dp}$.
+- [ ] Primary action buttons are within one-handed reach (bottom 60% of screen).
+- [ ] Modal bottom sheets use a pill drag handle and support swipe-to-dismiss.
+- [ ] Data list rows support swipe-to-action gestures (left: delete/rose-red, right: edit/pin) with spring snap-back.
+- [ ] Long press triggers instant haptic micro-vibration and opens contextual actions / multi-select.
+- [ ] Horizontal scroll chips include snap alignment and a gradient fade mask at the screen edge without desktop scrollbars.
+- [ ] Collapsing headers and scroll-aware FABs slide smoothly (60/120 FPS) in response to scroll direction.
+- [ ] Haptic feedback is active on important interactions.
+- [ ] Idle RAM is below 80 MB (passes the Android Studio Memory Profiler test).
+- [ ] Free of memory leaks (verified via LeakCanary).
+- [ ] No background work without WorkManager constraints.
+- [ ] Authoritative dark theme (*true neutral/OLED*, not faded gray).
+- [ ] Free of raw emoji in visual components (uniform XML vectors required).

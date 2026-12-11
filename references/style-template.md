@@ -1,51 +1,51 @@
 # SIG-XX — <Style Name>
 
-> Template. Salin file ini menjadi `references/signature-taste-<slug>.md`, ganti semua placeholder, lalu daftarkan di [`style-library.md`](./style-library.md).
+> Template. Copy this file to `references/signature-taste-<slug>.md`, replace every placeholder, then register it in [`style-library.md`](./style-library.md).
 
-| Field | Isi |
+| Field | Value |
 | :--- | :--- |
 | **ID** | `SIG-XX` |
-| **Nama** | `<Style Name>` |
-| **Versi** | `1.0.0` |
+| **Name** | `<Style Name>` |
+| **Version** | `1.0.0` |
 | **Status** | `Draft` / `Active` / `Deprecated` |
-| **Sumber** | `<produk / repo / screenshot yang diekstrak>` |
+| **Source** | `<product / repo / screenshot being extracted>` |
 | **Token** | `assets/design-system-<slug>.css` |
-| **Kelas prefix** | `<mis. wa-, sw-, mw->` |
+| **Class prefix** | `<e.g. wa-, sw-, mw->` |
 
 ---
 
 ## 1. When to Use / Not For
 
-**Gunakan ketika:**
-- `<jenis brief, audiens, dan kesan yang diinginkan>`
+**Use when:**
+- `<brief type, audience, and desired impression>`
 
-**Jangan gunakan ketika:**
-- `<brief yang jelas butuh arah lain>`
+**Do not use when:**
+- `<a brief that clearly needs another direction>`
 
-**Gaya ini bukan:** `<satu kalimat untuk mencegah salah pakai>`
+**This style is not:** `<one sentence to prevent misuse>`
 
 ---
 
 ## 2. Signature Laws
 
-Tulis 8–12 hukum yang tidak boleh dilanggar. Setiap hukum harus bisa diperiksa di layar.
+Write 8–12 laws that must not be violated. Each law must be checkable on screen.
 
-1. `<hukum warna>`
-2. `<hukum layout>`
-3. `<hukum radius / bentuk>`
-4. `<hukum hero>`
-5. `<hukum ritme section>`
-6. `<hukum tipografi>`
-7. `<hukum komponen>`
-8. `<hukum motion>`
-9. `<hukum aksesibilitas>`
-10. `<hukum larangan>`
+1. `<color law>`
+2. `<layout law>`
+3. `<radius / shape law>`
+4. `<hero law>`
+5. `<section rhythm law>`
+6. `<typography law>`
+7. `<component law>`
+8. `<motion law>`
+9. `<accessibility law>`
+10. `<prohibition law>`
 
 ---
 
 ## 3. Palette & Tokens
 
-### Brand dan struktur
+### Brand and structure
 
 | Role | Token | Hex | Use |
 | :--- | :--- | :--- | :--- |
@@ -54,7 +54,7 @@ Tulis 8–12 hukum yang tidak boleh dilanggar. Setiap hukum harus bisa diperiksa
 | Accent | `--color-brand-accent` | `#......` | `<use>` |
 | Ink | `--color-dark` | `#......` | `<use>` |
 
-### Netral
+### Neutral
 
 | Role | Token | Hex |
 | :--- | :--- | :--- |
@@ -66,7 +66,7 @@ Tulis 8–12 hukum yang tidak boleh dilanggar. Setiap hukum harus bisa diperiksa
 | Text secondary | `--color-text-secondary` | `#......` |
 | Text tertiary | `--color-text-tertiary` | `#......` |
 
-### Semantik
+### Semantic
 
 | Meaning | Text | Background | Border |
 | :--- | :--- | :--- | :--- |
@@ -95,10 +95,10 @@ Tulis 8–12 hukum yang tidak boleh dilanggar. Setiap hukum harus bisa diperiksa
 | Micro label | `<face>` | `<size>`, `<weight>` | `<tracking/case>` |
 | Data | `<face>` | `<size>`, `<weight>` | `<mono rules>` |
 
-Aturan:
-- `<aturan font loading>`
-- `<aturan heading>`
-- `<aturan mono>`
+Rules:
+- `<font loading rule>`
+- `<heading rule>`
+- `<mono rule>`
 
 ---
 
@@ -154,7 +154,7 @@ viewport
 
 ### Anti-patterns
 
-- `<hal yang langsung merusak gaya ini>`
+- `<things that immediately break this style>`
 - `<...>`
 
 ---
@@ -224,7 +224,7 @@ viewport
 | Loop | `......` | `......` |
 
 Rules:
-- `<property yang boleh dianimasikan>`
+- `<properties allowed to animate>`
 - `<pause / off-screen rules>`
 - `<reduced motion>`
 - `<cleanup>`
@@ -263,21 +263,21 @@ Rules:
 
 ## 13. Adoption Checklist
 
-- [ ] `<warna / token>`
+- [ ] `<color / token>`
 - [ ] `<layout / rail>`
 - [ ] `<hero>`
-- [ ] `<tipografi>`
-- [ ] `<komponen>`
+- [ ] `<typography>`
+- [ ] `<components>`
 - [ ] `<motion>`
 - [ ] `<responsive>`
-- [ ] `<aksesibilitas>`
-- [ ] `<larangan>`
+- [ ] `<accessibility>`
+- [ ] `<prohibitions>`
 
 ---
 
 ## 14. Source Notes
 
-- Diekstrak dari: `<sumber>`
-- Pola yang sengaja dipertajam: `<...>`
-- Pola sumber yang diganti karena melanggar hukum skill: `<...>`
-- Aset yang tidak boleh disalin: `<copy, logo, foto, ilustrasi>`
+- Extracted from: `<source>`
+- Patterns deliberately sharpened: `<...>`
+- Source patterns replaced for violating skill laws: `<...>`
+- Assets that must not be copied: `<copy, logo, photo, illustration>`

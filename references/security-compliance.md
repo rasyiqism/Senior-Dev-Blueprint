@@ -26,7 +26,7 @@ See [safeOutboundUrl.ts](../assets/safeOutboundUrl.ts) for the reference impleme
 
 Insecure Direct Object Reference (IDOR) happens when an attacker modifies a parameter (e.g., `id=ord_123` or `store_id=xyz`) to view or mutate another tenant's data.
 
-> Untuk implementasi sesi, cookie, password, RBAC permission, dan audit auth, lihat [Auth, RBAC & Session](./auth-rbac-session.md).
+> For session, cookie, password, RBAC permission, and auth audit implementation, see [Auth, RBAC & Session](./auth-rbac-session.md).
 
 ### Rule: Never Trust Client Tenant IDs
 1. Derive the active `tenantId` / `userId` / `storeId` **strictly from the verified server-side session or JWT**.
@@ -109,36 +109,36 @@ See [verifyWebhookHmac.ts](../assets/verifyWebhookHmac.ts) for the reference imp
 
 ## 8. Zero-Trust Fields, Log Hygiene & Abuse Control
 
-### A. Jangan pernah percaya field otoritatif dari klien
+### A. Never trust authoritative fields from the client
 
-- `user_id`, `tenant_id`, `role`, `is_admin`, `price`, `discount`, `total`, `status`, dan `owner_id` **tidak boleh** dibaca dari body/query/header sebagai kebenaran.
-- Ambil identitas dari sesi server; hitung harga/diskon/total dari DB + aturan bisnis; tentukan status dari state machine server.
-- Gunakan DTO allowlist per endpoint. Contoh larangan:
+- `user_id`, `tenant_id`, `role`, `is_admin`, `price`, `discount`, `total`, `status`, and `owner_id` **must not** be read from the body/query/header as truth.
+- Take identity from the server session; compute price/discount/total from the DB + business rules; determine status from the server state machine.
+- Use a per-endpoint DTO allowlist. Prohibited example:
 
 ```ts
-// ❌ mass assignment: klien bisa mengirim role/price
+// ❌ mass assignment: the client can send role/price
 await db.update(users).set({ ...body }).where(eq(users.id, id))
 
-// ✅ field yang diizinkan saja, sisanya dari server
+// ✅ only allowed fields, the rest comes from the server
 const input = updateProfileSchema.parse(body) // { name, avatarUrl }
 await db.update(users).set(input).where(eq(users.id, session.userId))
 ```
 
-- Setiap akses resource milik tenant/user lain diverifikasi di query (`WHERE tenant_id = ... AND id = ...`), bukan setelah data diambil.
-- IDOR bukan hanya `id`: periksa juga relasi (order → invoice → file), signed URL, dan endpoint ekspor.
+- Every access to another tenant's/user's resource is verified in the query (`WHERE tenant_id = ... AND id = ...`), not after the data is fetched.
+- IDOR is not just `id`: also check relations (order → invoice → file), signed URLs, and export endpoints.
 
-### B. Log, error, dan secret hygiene
+### B. Log, error, and secret hygiene
 
-- Do not log password, token, cookie, API key, authorization header, isi kartu, atau PII mentah (email/telepon/alamat/NIK). Redaksi terpusat sebelum output ([Observability](./observability.md) §2).
-- Error yang dikembalikan ke publik: kode stabil + pesan aman + `requestId`. Stack trace, SQL, path server, dan respons provider hanya di log internal.
-- Jangan mengirim body request mentah ke error tracker/analytics; sanitasi field sensitif dan batasi ukuran payload.
-- Secret hanya dari env/secret manager, tidak pernah di bundle client (`VITE_*`), URL query, atau response API.
-- `.env`, dump database, dan file backup tidak masuk git/image; rotasi secret yang pernah bocor.
+- Do not log passwords, tokens, cookies, API keys, authorization headers, card contents, or raw PII (email/phone/address/NIK). Centralize redaction before output ([Observability](./observability.md) §2).
+- Errors returned to the public: stable code + safe message + `requestId`. Stack traces, SQL, server paths, and provider responses stay in internal logs only.
+- Do not send raw request bodies to error trackers/analytics; sanitize sensitive fields and cap payload size.
+- Secrets come only from env/secret manager, never in the client bundle (`VITE_*`), URL query, or API response.
+- `.env`, database dumps, and backup files do not enter git/images; rotate any secret that has leaked.
 
 ### C. Rate limiting & abuse control
 
-- Rate limit wajib di endpoint autentikasi (login, register, reset password, OTP), endpoint publik mahal (search/export/upload), dan webhook.
-- Batasi per IP **dan** per akun/tenant; gunakan `resolveClientIp` yang aman ([§6](#6-http-redirect-ssrf--reverse-proxy-ip-spoofing-defense)), bukan `X-Forwarded-For` mentah.
-- Simpan counter di store bersama (Redis/DB) untuk multi-instance; in-memory hanya untuk single instance.
-- Respons `429` + `Retry-After`; jangan bocorkan apakah email terdaftar. Untuk auth, gagal berulang memicu backoff/lockout sementara + audit log.
-- Batasi ukuran body, jumlah item per request, dan kedalaman JSON; tolak payload di atas ambang sebelum parsing mahal.
+- Rate limiting is mandatory on authentication endpoints (login, register, reset password, OTP), expensive public endpoints (search/export/upload), and webhooks.
+- Limit per IP **and** per account/tenant; use the safe `resolveClientIp` ([§6](#6-http-redirect-ssrf--reverse-proxy-ip-spoofing-defense)), not raw `X-Forwarded-For`.
+- Store counters in a shared store (Redis/DB) for multi-instance; in-memory only for a single instance.
+- Respond `429` + `Retry-After`; do not leak whether an email is registered. For auth, repeated failures trigger backoff/temporary lockout + audit log.
+- Cap body size, item count per request, and JSON depth; reject payloads above the threshold before expensive parsing.

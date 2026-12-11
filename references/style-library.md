@@ -29,83 +29,83 @@ This skill has two visual layers:
 
 ## 2. Registry
 
-| ID | Style | Rasa | Cocok untuk | Token | Dokumen | Status |
+| ID | Style | Feel | Suited for | Token | Document | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **SIG-01** | **Warm Amber Editorial** | Hangat, editorial, jujur, lokal, terpercaya | Platform commerce/SaaS, creator economy, storefront builder, dashboard fintech-adjacent | [`design-system-warm-amber.css`](../assets/design-system-warm-amber.css) | [`signature-taste-warm-amber.md`](./signature-taste-warm-amber.md) | **Active (personal/detailed)** |
-| SIG-02 | *Reserved* | — | — | — | Tambah lewat [template](./style-template.md) | Empty |
-| SIG-03 | *Reserved* | — | — | — | Tambah lewat [template](./style-template.md) | Empty |
+| **SIG-01** | **Warm Amber Editorial** | Warm, editorial, honest, local, trustworthy | Commerce/SaaS platforms, creator economy, storefront builders, fintech-adjacent dashboards | [`design-system-warm-amber.css`](../assets/design-system-warm-amber.css) | [`signature-taste-warm-amber.md`](./signature-taste-warm-amber.md) | **Active (personal/detailed)** |
+| SIG-02 | *Reserved* | — | — | — | Add via [template](./style-template.md) | Empty |
+| SIG-03 | *Reserved* | — | — | — | Add via [template](./style-template.md) | Empty |
 
-> **Butuh pilihan cepat tanpa membuat spec penuh?** Pakai [Style Catalog (100 kombinatif, reference-only)](./style-catalog.md). Katalog itu menu arah visual; bukan gaya personal sedetail `SIG-01`. Kalau satu opsi katalog dipakai serius/berulang, promosikan menjadi `SIG-xx` dengan template + token sendiri.
+> **Need a quick pick without writing a full spec?** Use the [Style Catalog (100 combinative, reference-only)](./style-catalog.md). The catalog is a menu of visual directions; not a personal style as detailed as `SIG-01`. If a catalog option is used seriously/repeatedly, promote it to `SIG-xx` with its own template + tokens.
 
-Aturan ID:
-- Format `SIG-XX`, dua digit, naik dan tidak pernah dipakai ulang.
-- Style yang dihentikan ditandai `Deprecated`, bukan dihapus, agar proyek lama tetap punya rujukan.
-- Nama file mengikuti slug: `signature-taste-<slug>.md` dan `design-system-<slug>.css`.
-
----
-
-## 3. Anatomi Must Sebuah Style
-
-Setiap dokumen style harus punya bagian berikut, dalam urutan ini:
-
-1. **Metadata** — ID, nama, versi, sumber, status, file token.
-2. **When to use / Not for** — batas pemakaian yang jujur.
-3. **Signature laws** — 8–12 hukum yang tidak boleh dilanggar.
-4. **Palette & tokens** — brand, netral, semantik, pastel pendukung, shadow.
-5. **Typography** — face, skala, weight, aturan mono.
-6. **Layout skeleton** — public page dan app workspace, rail/container, chrome. Must patuh pada [Open Layout Law](./open-layout-mobile-first.md): full-edge di mobile, hairline sebagai pemisah default, tanpa pulau kartu.
-7. **Hero recipe** — layer, komposisi, entrance, anti-pattern.
-8. **Section recipes** — 3–6 pola section yang bisa diulang.
-9. **Component recipes** — tombol, input, kartu, badge, nav, ikon.
-10. **Motion budget** — durasi, easing, loop, reduced motion.
-11. **Responsive rules** — 390 / 768 / 1024 / 1440, touch target.
-12. **Performance habits** — font, LCP, lazy mount, CLS.
-13. **Do / Don't** — daftar pendek dan tegas.
-14. **Adoption checklist** — pertanyaan ya/tidak sebelum halaman dianggap selesai.
-15. **Source notes** — dari mana gaya diekstrak dan apa yang sengaja dipertajam.
-
-Tanpa bagian ini, sebuah "gaya" hanya menjadi kumpulan warna yang mudah dipalsukan.
+ID rules:
+- Format `SIG-XX`, two digits, ascending and never reused.
+- A retired style is marked `Deprecated`, not deleted, so old projects still have a reference.
+- File names follow the slug: `signature-taste-<slug>.md` and `design-system-<slug>.css`.
 
 ---
 
-## 4. Cara Menambah Gaya Baru
+## 3. Required Anatomy of a Style
 
-1. **Ambil ID berikutnya** dari registry (`SIG-02`, `SIG-03`, dst.).
-2. **Salin** [`style-template.md`](./style-template.md) menjadi `references/signature-taste-<slug>.md`.
-3. **Ekstrak dari sumber nyata** — kode, screenshot, atau produk yang benar-benar ada. Tulis polanya, bukan menyalin asetnya.
-4. **Buat token CSS** di `assets/design-system-<slug>.css`, prefix kelas yang unik (`wa-` untuk Warm Amber). Jangan menimpa token fondasi secara global tanpa scope.
-5. **Isi registry** di dokumen ini: ID, rasa, kecocokan, token, dokumen, status.
-6. **Tautkan dari `SKILL.md`** di Quick Navigation dan Pillar II.
-7. **Tambah eval** di `evals/evals.json` yang menguji pemilihan gaya dan hukum intinya.
-8. **Jalankan validator**:
+Every style document must have the following sections, in this order:
+
+1. **Metadata** — ID, name, version, source, status, token file.
+2. **When to use / Not for** — honest usage boundaries.
+3. **Signature laws** — 8–12 laws that must not be violated.
+4. **Palette & tokens** — brand, neutral, semantic, supporting pastels, shadow.
+5. **Typography** — face, scale, weight, mono rules.
+6. **Layout skeleton** — public page and app workspace, rail/container, chrome. Must comply with the [Open Layout Law](./open-layout-mobile-first.md): full-edge on mobile, hairline as the default separator, no card islands.
+7. **Hero recipe** — layers, composition, entrance, anti-patterns.
+8. **Section recipes** — 3–6 repeatable section patterns.
+9. **Component recipes** — buttons, inputs, cards, badges, nav, icons.
+10. **Motion budget** — duration, easing, loop, reduced motion.
+11. **Responsive rules** — 390 / 768 / 1024 / 1440, touch targets.
+12. **Performance habits** — fonts, LCP, lazy mount, CLS.
+13. **Do / Don't** — a short, firm list.
+14. **Adoption checklist** — yes/no questions before a page is considered done.
+15. **Source notes** — where the style was extracted from and what was deliberately sharpened.
+
+Without these sections, a "style" is just a set of colors that is easy to fake.
+
+---
+
+## 4. How to Add a New Style
+
+1. **Take the next ID** from the registry (`SIG-02`, `SIG-03`, etc.).
+2. **Copy** [`style-template.md`](./style-template.md) to `references/signature-taste-<slug>.md`.
+3. **Extract from a real source** — code, screenshots, or a product that actually exists. Write the pattern, do not copy the assets.
+4. **Create CSS tokens** in `assets/design-system-<slug>.css`, with a unique class prefix (`wa-` for Warm Amber). Do not globally override foundation tokens without scope.
+5. **Fill in the registry** in this document: ID, feel, fit, token, document, status.
+6. **Link from `SKILL.md`** in Quick Navigation and Pillar II.
+7. **Add evals** in `evals/evals.json` that test style selection and its core laws.
+8. **Run the validator**:
    ```bash
    bun scripts/validate-skill.ts
    ```
-9. **Catat penyelarasan** — jika sumber memakai pola yang melanggar hukum skill (misal violet, radius besar, emoji), tulis penggantinya di Source Notes.
+9. **Record alignment** — if the source uses a pattern that violates the skill's laws (e.g., violet, large radius, emoji), write the replacement in Source Notes.
 
 ---
 
-## 5. Batas Antara Style dan Brand
+## 5. Boundary Between Style and Brand
 
-| Lapis | Contoh | Boleh diubah klien? |
+| Layer | Example | May the client change it? |
 | :--- | :--- | :--- |
-| **Fondasi skill** | Aksesibilitas, anti-slop, spacing grid, radius konsentris, tipografi mono untuk data | Tidak |
-| **Signature style** | Komposisi hero, ritme section, bentuk kartu, motion, palet pendukung | Hanya lewat token resmi style |
-| **Brand klien** | Logo, warna primer, foto produk, nama dagang | Ya, selama kontras dan hierarki tetap |
+| **Skill foundation** | Accessibility, anti-slop, spacing grid, concentric radius, mono typography for data | No |
+| **Signature style** | Hero composition, section rhythm, card shape, motion, supporting palette | Only through the style's official tokens |
+| **Client brand** | Logo, primary color, product photos, trade name | Yes, as long as contrast and hierarchy hold |
 
-Jika brand klien bentrok dengan style, ubah **accent**-nya, jangan bongkar layout dan motion. Contoh: `SIG-01` dengan brand hijau tetap memakai hairline rail, hero type-led, dan radius 8px, hanya warna amber diganti hijau brand.
+If the client brand clashes with the style, change the **accent**, do not tear down the layout and motion. Example: `SIG-01` with a green brand still uses the hairline rail, type-led hero, and 8px radius; only the amber is replaced with the brand green.
 
 ---
 
-## 6. Gaya yang Sudah Ada
+## 6. Existing Styles
 
 ### SIG-01 — Warm Amber Editorial (SitusBisnis)
 
-- **Rasa:** hangat, editorial, jujur, lokal, terpercaya.
-- **Inti:** slate untuk struktur, amber untuk nyawa; hairline rail; radius 8px; hero type-led; angka mono; motion 1–2px.
-- **Cocok:** platform commerce/SaaS, creator economy, storefront builder, dashboard fintech-adjacent, produk yang ingin terasa "dibuat untuk pasar Indonesia".
-- **Tidak cocok:** brand mewah gelap, produk gaming neon, portofolio seni eksperimental, atau brief yang secara eksplisit meminta arah visual lain.
-- **Dokumen:** [`signature-taste-warm-amber.md`](./signature-taste-warm-amber.md)
+- **Feel:** warm, editorial, honest, local, trustworthy.
+- **Core:** slate for structure, amber for life; hairline rail; 8px radius; type-led hero; mono numbers; 1–2px motion.
+- **Suited for:** commerce/SaaS platforms, creator economy, storefront builders, fintech-adjacent dashboards, products that want to feel "made for the Indonesian market".
+- **Not for:** dark luxury brands, neon gaming products, experimental art portfolios, or briefs that explicitly ask for another visual direction.
+- **Document:** [`signature-taste-warm-amber.md`](./signature-taste-warm-amber.md)
 - **Token:** [`design-system-warm-amber.css`](../assets/design-system-warm-amber.css)
 
-Gaya berikutnya cukup ditambahkan sebagai `SIG-02` dan seterusnya. Jangan mengubah `SIG-01` untuk mengakomodasi gaya baru.
+Subsequent styles are simply added as `SIG-02` and onward. Do not modify `SIG-01` to accommodate a new style.
