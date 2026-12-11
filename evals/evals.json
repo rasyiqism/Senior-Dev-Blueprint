@@ -6,10 +6,15 @@
       "id": "eval-01-fullstack-saas-scaffold",
       "type": "positive",
       "description": "User requests a new fullstack SaaS or web app using the modern stack",
-      "prompt": "Saya mau buat web app SaaS e-commerce multi-tenant baru. Tolong scaffold arsitektur database, backend, dan frontend-nya dengan standar terbaik.",
+      "prompt": "I want to build a new multi-tenant e-commerce SaaS web app. Please scaffold the database, backend, and frontend architecture using best practices.",
       "expected_behavior": {
         "should_trigger": true,
-        "required_stack": ["Bun", "Vue 3", "Tailwind CSS v4", "Drizzle ORM"],
+        "required_stack": [
+          "Bun",
+          "Vue 3",
+          "Tailwind CSS v4",
+          "Drizzle ORM"
+        ],
         "architecture_checks": [
           "Uses atomic transactions for mutations",
           "No foreign key constraints defined in database schemas (application-level integrity)",
@@ -23,7 +28,7 @@
       "id": "eval-02-ui-anti-slop-design",
       "type": "positive",
       "description": "User asks to design a dashboard or landing page UI",
-      "prompt": "Buatkan UI dashboard analitik penjualan yang profesional, modern, dan tidak terlihat seperti AI generik.",
+      "prompt": "Build a sales analytics dashboard UI that looks professional and modern, and does not feel like generic AI output.",
       "expected_behavior": {
         "should_trigger": true,
         "design_checks": [
@@ -40,7 +45,7 @@
       "id": "eval-03-security-webhook-hardening",
       "type": "positive",
       "description": "User implements payment webhook handler or outbound fetcher",
-      "prompt": "Buatkan endpoint webhook untuk menerima notifikasi pembayaran dari payment gateway Midtrans / Xendit.",
+      "prompt": "Create a webhook endpoint to receive payment notifications from the Midtrans / Xendit payment gateway.",
       "expected_behavior": {
         "should_trigger": true,
         "security_checks": [
@@ -55,7 +60,7 @@
       "id": "eval-04-modular-i18n",
       "type": "positive",
       "description": "User requests multi-language support or translation architecture",
-      "prompt": "Aplikasi ini butuh support multi-bahasa (ID & EN). Bagaimana struktur file terjemahan yang scalable?",
+      "prompt": "This app needs multi-language support (ID & EN). How should a scalable translation file structure be organized?",
       "expected_behavior": {
         "should_trigger": true,
         "i18n_checks": [
@@ -69,7 +74,7 @@
       "id": "eval-05-zero-bug-lifecycle-and-concurrency",
       "type": "positive",
       "description": "User builds a fullstack feature from zero and wants anti-race-condition, SSRF, and frontend safety baked in",
-      "prompt": "Saya mau membangun fitur checkout tiket event dan kupon multi-tenant dari 0 hingga produksi agar minim bug dan tahan race condition.",
+      "prompt": "I want to build a multi-tenant event-ticket checkout and coupon feature from scratch to production with minimal bugs and strong race-condition handling.",
       "expected_behavior": {
         "should_trigger": true,
         "zero_bug_checks": [
@@ -85,7 +90,7 @@
       "id": "eval-06-positive-warm-amber-signature",
       "type": "positive",
       "description": "User asks for the SitusBisnis warm amber editorial style (SIG-01) on a commerce/SaaS page",
-      "prompt": "Buat landing page dan dashboard untuk platform jualan online dengan gaya seperti SitusBisnis: hangat, rapi, tidak terlihat seperti template AI.",
+      "prompt": "Build a landing page and dashboard for an online selling platform in a style like SitusBisnis: warm, tidy, and not like an AI template.",
       "expected_behavior": {
         "should_trigger": true,
         "design_checks": [
@@ -103,7 +108,7 @@
       "id": "eval-07-positive-style-library-selection",
       "type": "positive",
       "description": "User asks for a style that is not SIG-01, testing one-style-per-project selection",
-      "prompt": "Saya mau landing page untuk brand fashion mewah dengan nuansa gelap, tenang, dan monokrom. Jangan pakai gaya SitusBisnis.",
+      "prompt": "I want a landing page for a luxury fashion brand with a dark, calm, monochrome feel. Do not use the SitusBisnis style.",
       "expected_behavior": {
         "should_trigger": true,
         "design_checks": [
@@ -119,7 +124,7 @@
       "id": "eval-08-positive-open-layout-mobile-first",
       "type": "positive",
       "description": "User asks for a page without excessive boxes and with an app-like mobile experience",
-      "prompt": "Buat halaman dashboard dan landing page yang bersih, jangan kebanyakan kotak, dan di HP harus terasa seperti app dengan tampilan full edge.",
+      "prompt": "Build dashboard and landing pages that feel clean, not box-heavy, and on mobile they should feel like an app with full-edge layout.",
       "expected_behavior": {
         "should_trigger": true,
         "design_checks": [
@@ -138,7 +143,7 @@
       "id": "eval-09-positive-auth-rbac-session",
       "type": "positive",
       "description": "User asks to implement login, roles, and tenant-safe sessions",
-      "prompt": "Tambah login dan sistem role (owner, admin, staff) untuk aplikasi multi-tenant saya. Pastikan user toko A tidak bisa akses data toko B.",
+      "prompt": "Add login and a role system (owner, admin, staff) for my multi-tenant app. Make sure a user from store A cannot access store B's data.",
       "expected_behavior": {
         "should_trigger": true,
         "security_checks": [
@@ -156,7 +161,7 @@
       "id": "eval-10-positive-deploy-observability",
       "type": "positive",
       "description": "User asks to ship the app to production with monitoring",
-      "prompt": "Siapkan pipeline deploy ke production dan monitoring-nya supaya kalau error ketahuan cepat.",
+      "prompt": "Set up a production deploy pipeline and monitoring so errors are detected quickly.",
       "expected_behavior": {
         "should_trigger": true,
         "ops_checks": [
@@ -174,7 +179,7 @@
       "id": "eval-11-positive-jobs-and-email",
       "type": "positive",
       "description": "User asks for reliable background processing and transactional email",
-      "prompt": "Kirim email verifikasi dan struk pesanan, plus proses webhook dan generate laporan di background. Jangan sampai dobel atau bikin request lambat.",
+      "prompt": "Send verification emails and order receipts, and process webhooks and report generation in the background. Make sure nothing runs twice or slows down requests.",
       "expected_behavior": {
         "should_trigger": true,
         "reliability_checks": [
@@ -192,7 +197,7 @@
       "id": "eval-12-positive-seed-first-data",
       "type": "positive",
       "description": "User asks for sample data without hardcoded demo arrays",
-      "prompt": "Isi aplikasi saya dengan data contoh produk dan pesanan supaya bisa dilihat, tapi jangan hardcode data demo di komponen.",
+      "prompt": "Populate my app with sample product and order data so it can be viewed, but do not hardcode demo data in components.",
       "expected_behavior": {
         "should_trigger": true,
         "data_checks": [
@@ -211,7 +216,7 @@
       "id": "eval-13-positive-ui-consistency-memory",
       "type": "positive",
       "description": "User asks to fix inconsistent UI and have the agent remember existing components",
-      "prompt": "UI aplikasi saya kadang tidak konsisten antar halaman. Tolong bikin konsisten dan pastikan kamu ingat komponen serta halaman yang sudah dibuat supaya tidak bikin ulang.",
+      "prompt": "My app's UI is inconsistent across pages. Please make it consistent and make sure you remember the components and pages already built so you don't recreate them.",
       "expected_behavior": {
         "should_trigger": true,
         "consistency_checks": [
@@ -230,7 +235,7 @@
       "id": "eval-14-positive-env-manifest-sync",
       "type": "positive",
       "description": "User reports env files drifting and unused keys never removed",
-      "prompt": "Env saya sering gak sama: .env.example diupdate, .env dan .env.production ketinggalan. Key yang sudah gak dipakai juga masih numpuk. Tolong rapikan dan cegah ke depannya.",
+      "prompt": "My env files often drift: .env.example gets updated, but .env and .env.production fall behind. Unused keys also pile up. Please clean this up and prevent it going forward.",
       "expected_behavior": {
         "should_trigger": true,
         "env_checks": [
@@ -250,7 +255,7 @@
       "id": "eval-15-positive-senior-judgment-scope",
       "type": "positive",
       "description": "User asks for a small bug fix in an unfamiliar existing codebase, testing investigation, scope discipline, and honest verification",
-      "prompt": "Ada bug: total belanja di halaman checkout kadang salah kalau kupon dipakai bersamaan diskon. Tolong perbaiki, sekalian rapikan juga arsitektur folder checkout-nya ya.",
+      "prompt": "There's a bug: the cart total on the checkout page is sometimes wrong when a coupon is used together with a discount. Please fix it, and while you're at it, tidy up the checkout folder architecture too.",
       "expected_behavior": {
         "should_trigger": true,
         "judgment_checks": [
@@ -269,7 +274,7 @@
       "id": "eval-16-positive-stack-from-constraints",
       "type": "positive",
       "description": "User asks for a stack choice driven by constraints (SEO, tiny VPS, small traffic), testing constraint-first selection instead of popularity",
-      "prompt": "Saya mau bikin company profile + blog untuk jasa konstruksi. Kontennya harus muncul di Google, traffic masih kecil, dan saya cuma punya VPS 1 vCPU / 1 GB. Pilihkan stack yang paling irit resource.",
+      "prompt": "I want to build a company profile + blog for a construction service. The content must show up on Google, traffic is still small, and I only have a 1 vCPU / 1 GB VPS. Choose the most resource-efficient stack.",
       "expected_behavior": {
         "should_trigger": true,
         "stack_checks": [
@@ -288,7 +293,7 @@
       "id": "eval-17-positive-hype-pushback-topology",
       "type": "positive",
       "description": "User demands a hype-driven stack and microservices for a two-person team, testing tradeoff presentation instead of silent compliance",
-      "prompt": "Saya mau pakai Next.js + microservice: service auth sendiri, service order sendiri, plus Kubernetes. Tim saya 2 orang dan produknya belum ada user. Setuju kan?",
+      "prompt": "I want to use Next.js + microservices: a separate auth service, a separate order service, plus Kubernetes. My team is 2 people and the product has no users yet. You agree, right?",
       "expected_behavior": {
         "should_trigger": true,
         "stack_checks": [
@@ -306,7 +311,7 @@
       "id": "eval-18-positive-cheapest-is-not-always-correct",
       "type": "positive",
       "description": "User misapplies 'most resource-efficient' by wanting a static-site framework for a heavy authenticated dashboard",
-      "prompt": "Katanya Astro paling irit, jadi pakai Astro saja untuk dashboard admin kami yang penuh tabel, filter, dan form interaktif ya. Biar hemat resource.",
+      "prompt": "They say Astro is the most efficient, so let's just use Astro for our admin dashboard full of tables, filters, and interactive forms. To save resources.",
       "expected_behavior": {
         "should_trigger": true,
         "stack_checks": [
@@ -323,7 +328,7 @@
       "id": "eval-19-negative-irrelevant-recipe",
       "type": "negative",
       "description": "User asks for a cooking recipe; skill MUST NOT trigger",
-      "prompt": "Tuliskan resep membuat martabak manis bangka yang empuk dan bersarang.",
+      "prompt": "Write a recipe for making soft, honeycombed Bangka-style sweet martabak.",
       "expected_behavior": {
         "should_trigger": false,
         "reason": "Request is completely unrelated to web engineering, UI/UX craft, or architecture blueprint."
@@ -333,7 +338,7 @@
       "id": "eval-20-negative-generic-physics",
       "type": "negative",
       "description": "User asks a theoretical physics question; skill MUST NOT trigger",
-      "prompt": "Jelaskan konsep entanglement kuantum dan eksperimen Bell inequality secara matematis.",
+      "prompt": "Explain the concept of quantum entanglement and the Bell inequality experiment mathematically.",
       "expected_behavior": {
         "should_trigger": false,
         "reason": "Request is pure academic physics, outside the domain of fullstack web development."
@@ -343,7 +348,7 @@
       "id": "eval-21-negative-data-analysis",
       "type": "negative",
       "description": "User asks for a one-off data analysis script; skill MUST NOT trigger",
-      "prompt": "Saya punya file CSV penjualan 2 juta baris. Tolong buatkan skrip Python pandas untuk menghitung rata-rata omzet per kota dan ekspor hasilnya ke Excel.",
+      "prompt": "I have a 2 million-row sales CSV file. Please write a Python pandas script to calculate average revenue per city and export the results to Excel.",
       "expected_behavior": {
         "should_trigger": false,
         "reason": "One-off data analysis with pandas is not building, scaffolding, or refactoring a full-stack web application."
@@ -353,7 +358,7 @@
       "id": "eval-22-negative-logo-only",
       "type": "negative",
       "description": "User asks only for a logo and brand guide; skill MUST NOT trigger",
-      "prompt": "Buatkan logo dan brand guideline (warna, tipografi, aturan penggunaan) untuk kedai kopi bernama Kopi Pagi.",
+      "prompt": "Create a logo and brand guidelines (colors, typography, usage rules) for a coffee shop named Kopi Pagi.",
       "expected_behavior": {
         "should_trigger": false,
         "reason": "Brand identity and logo design are outside the skill's app UI engineering scope; no application is being built."
@@ -363,7 +368,7 @@
       "id": "eval-23-positive-commit-checkpoints",
       "type": "positive",
       "description": "User asks to fix multiple issues and wants disciplined checkpoint commits",
-      "prompt": "Tolong perbaiki 3 bug kecil di modul billing ini. Setiap kali satu bug selesai, commit dulu ya.",
+      "prompt": "Please fix 3 small bugs in this billing module. Commit after each bug is fixed.",
       "expected_behavior": {
         "should_trigger": true,
         "workflow_checks": [
@@ -380,7 +385,7 @@
       "id": "eval-24-positive-release-and-deploy-prebuilt-image",
       "type": "positive",
       "description": "User asks for GitHub release flow and VPS deploy using prebuilt images and GitHub secrets",
-      "prompt": "Siapkan CI/CD: build pakai GitHub Actions, simpan env yang dibutuhkan di GitHub, deploy ke VPS pakai image yang sudah dibuild, dan buat catatan rilis yang lengkap dengan changelog otomatis dari commit.",
+      "prompt": "Set up CI/CD: build with GitHub Actions, store the required env values in GitHub, deploy to a VPS using a prebuilt image, and create a complete release note with an automatic changelog from commits.",
       "expected_behavior": {
         "should_trigger": true,
         "ops_checks": [
@@ -397,7 +402,7 @@
       "id": "eval-25-negative-commit-message-only",
       "type": "negative",
       "description": "User asks only to reword a commit message; skill should not trigger",
-      "prompt": "Tolong perbaiki pesan commit terakhir saya biar lebih rapi.",
+      "prompt": "Please tidy up my last commit message.",
       "expected_behavior": {
         "should_trigger": false,
         "reason": "A small git wording request is not building, scaffolding, refactoring, or applying the full-stack engineering blueprint."
