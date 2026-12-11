@@ -12,6 +12,11 @@ Release notes on GitHub should be generated from commits (`gh release create --g
 ### Added
 - (add unreleased items here)
 
+## [1.17.6] - 2026-12-11
+
+### Fixed
+- Translate remaining Indonesian CLI output strings in `scripts/ui-manifest.ts` to English.
+
 ## [1.17.5] - 2026-12-11
 
 ### Changed
