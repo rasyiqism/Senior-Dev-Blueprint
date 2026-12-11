@@ -108,11 +108,15 @@ Install directly from npm (without cloning this repo):
 npx @rasyiqi/senior-dev-blueprint
 ```
 
-Or install directly into a specific project / globally:
+In an interactive terminal this prompts for scope (`Workspace` vs `Global`) and target agent(s). Without flags it defaults cleanly to `.agents/skills/senior-dev-blueprint` (universal `agentskills.io` standard) instead of creating folders for every agent.
+
+Or pass flags directly:
 
 ```bash
-npx @rasyiqi/senior-dev-blueprint install /path/to/project
-npx @rasyiqi/senior-dev-blueprint install --global
+npx @rasyiqi/senior-dev-blueprint --agent antigravity
+npx @rasyiqi/senior-dev-blueprint --global --agent antigravity
+npx @rasyiqi/senior-dev-blueprint install /path/to/project --agent universal,antigravity
+npx @rasyiqi/senior-dev-blueprint uninstall --agent claude,cursor,codex
 ```
 
 Or clone manually if you want to inspect/edit the skill source:
@@ -123,7 +127,7 @@ cd senior-dev-blueprint
 ./scripts/install-globally.sh
 ```
 
-> `npx @rasyiqi/senior-dev-blueprint` installs the skill to the current detected workspace (or global agent skill directory). Use `install /path/to/project` for an explicit target.
+> Use `--agent all` only if you want copies in all 5 directories (`.agents`, `.gemini`, `.claude`, `.cursor`, `.codex`).
 
 ### 2. Scaffold a new project
 

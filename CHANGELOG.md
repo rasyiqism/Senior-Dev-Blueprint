@@ -12,6 +12,15 @@ Release notes on GitHub should be generated from commits (`gh release create --g
 ### Added
 - (add unreleased items here)
 
+## [1.20.0] - 2026-12-11
+
+### Changed
+- **Installer (`bin/cli.mjs`):** Default non-interactive installs now target only `.agents/skills/senior-dev-blueprint` (universal `agentskills.io` standard) instead of creating `.claude`, `.cursor`, `.codex`, `.gemini`, and `.agents` all at once.
+
+### Added
+- Interactive scope & agent picker when running `npx @rasyiqi/senior-dev-blueprint` in a TTY.
+- `--agent <names>` (`universal`, `antigravity`, `claude`, `cursor`, `codex`, `all`), `--yes`, and `uninstall` / `clean` commands in `bin/cli.mjs`.
+
 ## [1.19.2] - 2026-12-11
 
 ### Added
