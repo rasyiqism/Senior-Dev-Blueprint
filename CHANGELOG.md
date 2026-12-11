@@ -12,6 +12,11 @@ Release notes on GitHub should be generated from commits (`gh release create --g
 ### Added
 - (add unreleased items here)
 
+## [1.19.2] - 2026-12-11
+
+### Added
+- Add brand SVG logo (`.github/logo.svg`) embedded in `README.md` and `1280×640` GitHub social preview asset (`.github/social-preview.png`).
+
 ## [1.19.1] - 2026-12-11
 
 ### Changed

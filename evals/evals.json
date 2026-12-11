@@ -1,6 +1,6 @@
 {
   "skill_name": "senior-dev-blueprint",
-  "version": "1.19.1",
+  "version": "1.19.2",
   "evals": [
     {
       "id": "eval-01-fullstack-saas-scaffold",
