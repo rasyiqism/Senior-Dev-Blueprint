@@ -1,10 +1,25 @@
 # Rasyiqi Tech Stack & Tooling Guidelines
 
-This document outlines the standard technology stack, tool configurations, and developer workflows enforced in Rasyiqi projects.
+This document defines the **default greenfield stack** (Bun, Vue 3, Tailwind CSS v4, Drizzle ORM) and how to apply the blueprint's stack-agnostic principles to any existing codebase.
 
 ---
 
-## 1. Runtime & Package Management: **Bun**
+## 0. Stack-Agnostic Adaptation Matrix
+
+When working on an **existing repository** or when the user specifies a different stack, **never rewrite the project to Bun/Vue**. Keep the project's stack and map the blueprint's contracts idiomatically:
+
+| Blueprint Contract | Greenfield Default | React / Next.js | Svelte / SvelteKit | Go / Rust / Python API |
+|---|---|---|---|---|
+| **UI Primitives** (`AppIcon`, `BottomSheet`, `AppToast`) | Vue 3 SFCs (`assets/*.vue`) | `.tsx` components + CSS tokens | `.svelte` components + CSS tokens | N/A (API) or template partials |
+| **State & Derived Data** | Vue `ref`/`computed` + composables | Hooks + TanStack Query / URL params | `$state`/`$derived` runes | Explicit request-scoped state |
+| **Atomic Mutations & No-FK** | `db.transaction` (Drizzle) | Prisma `$transaction` / Drizzle / `pg` | Drizzle / `pg` transaction | `sqlx::Transaction` / `db.BeginTx` / SQLAlchemy `session.begin()` |
+| **SingleFlight SWR Cache** | `assets/inMemoryCache.ts` | Port `inMemoryCache.ts` (pure TS) | Port `inMemoryCache.ts` (pure TS) | `singleflight.Group` (Go) / `tokio::sync::OnceCell` / `asyncio` lock |
+| **Validation & Error Contract** | Zod + uniform JSON envelope | Zod + uniform JSON envelope | Zod/Valibot + JSON envelope | `validator`/Pydantic/`serde` + JSON envelope |
+| **Manifests (`env`, `ui`, `structure`)** | `bun run env:check` / `ui:check` | Run via `bun`/`npx tsx` or CI | Run via `bun`/`npx tsx` or CI | Keep `env.manifest.json` + CI check |
+
+---
+
+## 1. Runtime & Package Management: **Bun** (Greenfield Default)
 
 We standardize on **Bun** across all environments (development, testing, scripting, production).
 

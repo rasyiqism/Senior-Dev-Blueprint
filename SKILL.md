@@ -8,9 +8,7 @@ description: >-
   auth/RBAC/session hardening, testing pyramid, CI/CD & safe migrations, observability, background job queues, transactional email,
   seed-first demo data, env manifest sync (no drift or dead keys),
   UI consistency memory (ui-manifest.json), tactile micro-interactions,
-  custom vector AppIcon system, Bun runtime, Vue 3 Composition API,
-  Tailwind CSS v4 semantic tokens, Drizzle ORM atomic transactions, multi-tier security (anti-SSRF outbound fetcher,
-  anti-IDOR multi-tenant guards, HMAC webhook idempotency), SingleFlight SWR caching, and modular i18n architecture.
+  custom vector AppIcon system, stack-agnostic principles (default greenfield stack: Bun, Vue 3, Tailwind CSS v4, Drizzle ORM), multi-tier security (anti-SSRF, anti-IDOR, HMAC idempotency), SingleFlight SWR, and modular i18n.
 license: MIT
 compatibility: Universal. Compatible with all AI agents supporting the agentskills.io standard (Antigravity, Claude Code, Cursor, OpenAI Codex, GitHub Copilot, Roo Code, Cline, Windsurf).
 metadata:
@@ -79,7 +77,10 @@ This skill is designed with progressive disclosure. For deep-dive specifications
 - **Backend Judgment**: Model data & indexes before handlers, uniform error contract + honest status (404 for another tenant's resource), idempotency for risky mutations, every write path has a failure-mode answer, controlled migration blast radius, money as minor-unit integer + UTC, observability from day one.
 - Full details: [Senior Engineer Operating Model](./references/engineering-judgment.md).
 
-### Pillar I: The Tech Stack & Engineering Standards (Fast, Light, Strictly Typed)
+### Pillar I: The Tech Stack & Engineering Standards (Stack-Adaptable, Resource-Efficient Default)
+- **Stack-Agnostic Adaptation (Existing Repo vs Greenfield)**:
+  - **Existing Codebase / User-Chosen Stack:** Respect the repository's existing runtime, framework, ORM, and package manager (`Pillar 0: Codebase Archaeology`). Apply every blueprint **principle** (atomic transactions, explicit indexes, SingleFlight SWR, modular domain layout, `env.manifest.json`, `docs/ui-manifest.json`, `structure.config.json`, security, testing, CI/CD, UI/UX) using that stack's idiomatic equivalents. **Never** force-migrate a working React/Next.js/Svelte/Go/Python/Rust codebase to Bun/Vue.
+  - **Greenfield (No Stack Specified):** Recommend the resource-efficient default (**Bun + Vue 3 / Astro / Nuxt 3 + Tailwind CSS v4 + Drizzle ORM**) and use `assets/scaffold/` + `assets/*.vue` as ready-to-run starters. See [Stack-Agnostic Mapping](./references/stack-tooling.md#0-stack-agnostic-adaptation-matrix).
 - **Stack Decisions from Constraints, Not Hype (Resource-Efficient First)**: Before coding, write project constraints (must public pages be indexed? all behind login? need desktop/offline? traffic & VPS budget? team size & deadline). Then choose **topology** (default modular monolith, 1 container; static FE on CDN + thin API when public SEO matters; add worker for jobs >10s; microservice only with metrics, contract, tracing, and runbook), then **runtime** (default Bun; Rust only for CPU-bound hot paths), then **framework** by render need (Astro for static public, Nuxt for SSR, Vue+Vite for logged-in app). Validate every choice against budgets: idle RSS ≤ 120 MB, image ≤ 250 MB alpine (≤ 100 MB for compiled binary), initial public JS ≤ 100 KB gzip, TTFB p75 ≤ 200 ms—and **measure**, don't claim. For new projects with no stack, present max 3 options with fit, resource estimate, SEO, risk, ops cost, why-not + one default recommendation; never choose silently and never dump 8 options. Details: [Tech Stack & Tooling](./references/stack-tooling.md) §8–§12.
 - **Stack Priority Matrix 1–10 (SEO & VPS RAM/CPU Efficiency)**: Technology choices must follow the efficiency ranking:
   - **Priority 1 (Golden Standard)**: **Drizzle ORM** (zero runtime overhead, ~0 MB), **Bun Runtime** (ultra-lightweight ~9–17 MB idle), **Tailwind CSS v4** (bundle <15KB), **Vue 3 / Astro / Nuxt 3 SSG** (Lighthouse 100, LCP < 1.2s), and **Elysia / Hono** (TTFB < 5ms).
@@ -88,10 +89,10 @@ This skill is designed with progressive disclosure. For deep-dive specifications
 - **Desktop & Android Resource Optimization**:
   - **Desktop**: Prefer **Tauri v2** (Rust + native OS WebView, RAM ~30–50MB, binary <10MB). Avoid Electron (300MB–600MB+ RAM).
   - **Android**: Prefer **Kotlin + Jetpack Compose** (RAM <60–80MB, LMK-safe, 60/120 FPS render, WorkManager batched sync).
-- **Runtime**: **Bun** exclusively (`bun run`, `bun test`, `bunx`, and native Bun APIs).
-- **Frontend**: **Vue 3 with `<script setup lang="ts">`** or **Astro / Nuxt 3 SSG** for SEO-first content portals. Type-safe props and emits.
-- **Styling**: **Tailwind CSS v4** & Design Tokens. CSS-first design with semantic theme tokens.
-- **Database & ORM**: **Drizzle ORM** (Priority 1) with PostgreSQL or SQLite. Schemas defined strictly in code; atomic mutations executed within transactions.
+- **Default Greenfield Runtime**: **Bun** (`bun run`, `bun test`, `bunx`, native Bun APIs) when starting from scratch; on existing Node/Python/Go/Rust repos, use the project's native runtime.
+- **Default Greenfield Frontend**: **Vue 3 with `<script setup lang="ts">`** or **Astro / Nuxt 3 SSG** for SEO-first content portals; on React/Next.js/Svelte/Solid repos, port the component contracts (`AppIcon`, `BottomSheet`, `AppToast`) idiomatically.
+- **Styling**: **Tailwind CSS v4** & Design Tokens (or CSS custom properties in any CSS setup).
+- **Default Greenfield Database & ORM**: **Drizzle ORM** (Priority 1) with PostgreSQL or SQLite; on other ORMs/query builders, keep schemas strictly typed and execute multi-step mutations inside atomic transactions.
 - **No Database Foreign Keys (Application-Level Integrity)**: No FK constraints in DB (`.references()`, `FOREIGN KEY`). Use plain typed columns with explicit indexes, and manage referential integrity at the application layer inside atomic transactions. Prevents lock contention, eases sharding, and avoids accidental cascade deletes.
 - **Data Lifecycle (Day-2, Not Greenfield)**: Every schema change needs a plan for existing data: nullable column → idempotent batch backfill → verify → constraint. Default to **soft delete**; hard delete only for privacy/legal with runbook. Because there are no FKs, every parent has an explicit child-cleanup list (storage, jobs, webhooks, tokens), plus scheduled orphan sweeper and retention/legal hold. Details: [Architecture & Patterns](./references/architecture-patterns.md) §12.
 - **Multi-Actor & Supporting Surfaces**: Don't build only the end-user side. Every user action needs an admin/operator counterpart (view, approve, override with reason + audit), plus profile, invitations/onboarding, RBAC, audit trail, and account/data deletion flow with grace period + explicit cleanup. Details: [Auth, RBAC & Session](./references/auth-rbac-session.md) §10.
