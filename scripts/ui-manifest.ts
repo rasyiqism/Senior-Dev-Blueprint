@@ -190,29 +190,29 @@ if (auditDir) {
   for (const finding of findings.slice(0, 50)) {
     warnings.push(`Hex/arbitrary class: ${finding}`)
   }
-  if (findings.length > 50) warnings.push(`...dan ${findings.length - 50} temuan lain.`)
+  if (findings.length > 50) warnings.push(`...and ${findings.length - 50} more findings.`)
 }
 
 if (jsonMode) {
   console.log(JSON.stringify({ ok: errors.length === 0, manifestPath, summary, errors, warnings }, null, 2))
 } else {
   console.log('🔎 UI Manifest Check\n')
-  console.log(`File     : ${manifestPath}`)
-  if (summary.style) console.log(`Style    : ${String(summary.style)} (radius ≤ ${String(summary.radiusCeiling)}px, container ${String(summary.container)})`)
+  console.log(`File      : ${manifestPath}`)
+  if (summary.style) console.log(`Style     : ${String(summary.style)} (radius ≤ ${String(summary.radiusCeiling)}px, container ${String(summary.container)})`)
   if (typeof summary.components === 'number') {
-    console.log(`Komponen : ${summary.components}`)
+    console.log(`Components: ${summary.components}`)
     for (const item of (summary.componentList as string[] | undefined) ?? []) console.log(`  - ${item}`)
   }
-  if (typeof summary.pages === 'number') console.log(`Halaman  : ${summary.pages}`)
-  if (typeof summary.patterns === 'number') console.log(`Pola     : ${summary.patterns}`)
-  if (typeof summary.auditFindings === 'number') console.log(`Audit    : ${summary.auditFindings} temuan`)
+  if (typeof summary.pages === 'number') console.log(`Pages     : ${summary.pages}`)
+  if (typeof summary.patterns === 'number') console.log(`Patterns  : ${summary.patterns}`)
+  if (typeof summary.auditFindings === 'number') console.log(`Audit     : ${summary.auditFindings} findings`)
 
   if (warnings.length > 0) {
-    console.log('\n⚠️  Peringatan:')
+    console.log('\n⚠️  Warnings:')
     for (const warning of warnings) console.log(`  ! ${warning}`)
   }
   if (errors.length > 0) {
-    console.log('\n❌ Error:')
+    console.log('\n❌ Errors:')
     for (const error of errors) console.log(`  ✗ ${error}`)
   } else {
     console.log('\n✅ Manifest valid.')
