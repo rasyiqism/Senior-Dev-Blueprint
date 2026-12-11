@@ -12,6 +12,11 @@ Release notes on GitHub should be generated from commits (`gh release create --g
 ### Added
 - (add unreleased items here)
 
+## [1.17.3] - 2026-12-11
+
+### Changed
+- Switch npm publish workflow to GitHub Actions OIDC trusted publishing (no npm token).
+
 ## [1.17.2] - 2026-12-11
 
 ### Changed
@@ -45,7 +50,8 @@ Release notes on GitHub should be generated from commits (`gh release create --g
 ### Changed
 - Skill renamed/published as `senior-dev-blueprint`.
 
-[Unreleased]: https://github.com/rasyiqism/Senior-Dev-Blueprint/compare/v1.17.2...HEAD
+[Unreleased]: https://github.com/rasyiqism/Senior-Dev-Blueprint/compare/v1.17.3...HEAD
+[1.17.3]: https://github.com/rasyiqism/Senior-Dev-Blueprint/compare/v1.17.2...v1.17.3
 [1.17.2]: https://github.com/rasyiqism/Senior-Dev-Blueprint/compare/v1.17.1...v1.17.2
 [1.17.1]: https://github.com/rasyiqism/Senior-Dev-Blueprint/compare/v1.16.0...v1.17.1
 [1.17.0]: https://github.com/rasyiqism/Senior-Dev-Blueprint/compare/v1.16.0...v1.17.0
