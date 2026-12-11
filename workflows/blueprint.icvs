@@ -1,0 +1,98 @@
+# Senior Dev Blueprint — Execution DAG (InstructCanvas .icvs)
+# Source of truth for agent execution order, task-mode routing, and verification gates.
+# Compiled via: bun scripts/sync-icvs.ts
+
+[node: pillar_0_read]
+  type = rule
+  severity = must
+  content = "Read target files, callers, sibling conventions, and project contracts (package.json, docs/ui-manifest.json, config/env.manifest.json, structure.config.json, docs/progress.md) using rg -n and line-range reads before writing code."
+
+[node: intent_to_spec]
+  type = rule
+  severity = must
+  content = "For vague or short vibecoder prompts, output a 1-screen Mini-Spec (actors, 3-5 core flows, stack/style choice, explicit assumptions) and ask at most 2-3 questions only for irreversible one-way-door decisions."
+
+[node: mcp_live_docs]
+  type = rule
+  severity = should
+  content = "Query live MCP tools (Context7, DB/Cloudflare/Vercel/Chrome DevTools MCP) and local package.json/types before relying on model memory for APIs."
+
+[node: mode_new_app]
+  type = rule
+  severity = must
+  content = "Mode A (New App): Read zero-bug-lifecycle.md, stack-tooling.md, open-layout-mobile-first.md, seed-first-law.md; run init-project.sh or adaptive bootstrap; lock 1 style from style-library.md."
+
+[node: mode_add_feature]
+  type = rule
+  severity = must
+  content = "Mode B (Add Feature): Read engineering-judgment.md, architecture-patterns.md, ui-consistency-memory.md, codebase-structure-modularity.md; write a file map before coding."
+
+[node: mode_ui_audit]
+  type = rule
+  severity = must
+  content = "Mode C (UI Polish / Audit): Read ui-ux-craft.md, open-layout-mobile-first.md, ux-interaction-design.md; declare Design Read + 3 Dials (During) or numbered audit doc (After)."
+
+[node: mode_bugfix_security]
+  type = rule
+  severity = must
+  content = "Mode D (Bugfix / Security): Reproduce -> bisect -> 1-line hypothesis -> fix root cause -> lock with regression test; read security-compliance.md and auth-rbac-session.md for auth/tenant/webhook paths."
+
+[node: parallel_execution]
+  type = rule
+  severity = should
+  content = "For multi-file features, split non-overlapping tracks (Backend Track, Frontend Track, Verifier Track) via subagents/worktrees; never edit the same file concurrently."
+
+[node: static_gates]
+  type = rule
+  severity = must
+  content = "Run affected gates after the final edit: typecheck, unit/integration tests, ui:check, env:check, and structure:check. Never loosen tests/types/lint to pass."
+
+[node: browser_vision_loop]
+  type = rule
+  severity = must
+  content = "When UI changed and browser tools exist, verify 390x844 (mobile) and 1440x900 (desktop): check console errors, network 4xx/5xx, horizontal overflow, and visual contrast/alignment before reporting done."
+
+[node: checkpoint_commit]
+  type = rule
+  severity = must
+  content = "In Git repos, create a small focused Conventional Commit as soon as one coherent stage passes verification, and update docs/progress.md."
+
+[node: vibecoder_handoff]
+  type = rule
+  severity = must
+  content = "End with a Vibecoder-Safe Handoff: (1) what changed in plain language, (2) 30-second test steps + seed demo account, (3) any missing .env keys from env:check, (4) checkpoint commit SHA for safe rollback."
+
+[edge: pillar_0_read -> intent_to_spec]
+[edge: pillar_0_read -> mcp_live_docs]
+[edge: intent_to_spec -> mode_new_app]
+[edge: intent_to_spec -> mode_add_feature]
+[edge: intent_to_spec -> mode_ui_audit]
+[edge: intent_to_spec -> mode_bugfix_security]
+[edge: mcp_live_docs -> mode_new_app]
+[edge: mcp_live_docs -> mode_add_feature]
+[edge: mcp_live_docs -> mode_ui_audit]
+[edge: mcp_live_docs -> mode_bugfix_security]
+[edge: mode_new_app -> parallel_execution]
+[edge: mode_add_feature -> parallel_execution]
+[edge: mode_ui_audit -> static_gates]
+[edge: mode_bugfix_security -> static_gates]
+[edge: parallel_execution -> static_gates]
+[edge: static_gates -> browser_vision_loop]
+[edge: browser_vision_loop -> checkpoint_commit]
+[edge: checkpoint_commit -> vibecoder_handoff]
+
+[target: agentskills]
+  resolve = [
+    pillar_0_read,
+    intent_to_spec,
+    mcp_live_docs,
+    mode_new_app,
+    mode_add_feature,
+    mode_ui_audit,
+    mode_bugfix_security,
+    parallel_execution,
+    static_gates,
+    browser_vision_loop,
+    checkpoint_commit,
+    vibecoder_handoff
+  ]

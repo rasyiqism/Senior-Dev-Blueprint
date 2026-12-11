@@ -77,7 +77,7 @@ This repo is **not** an app template that runs by itself. It is a *rule + refere
 ├── README.md                        # This documentation
 ├── bin/                             # npm/npx installer CLI
 ├── assets/                          # Code templates (Vue, TS, Drizzle, config)
-├── references/                      # Deep specs (27 reference guides)
+├── references/                      # Deep specs (31 reference guides)
 │   ├── engineering-judgment.md      # Pillar 0 operating model
 │   ├── style-library.md             # Named style registry
 │   ├── style-catalog.md             # 100 combinative anti-slop styles (reference-only)
@@ -173,14 +173,20 @@ bun scripts/validate-skill.ts
 
 This skill is auto-detected by agents that support the `agentskills.io` standard.
 
-Prompt example:
-> "Build a multi-tenant e-commerce SaaS with an admin dashboard. Use senior-dev-blueprint standards. Make the UI professional and mobile-app-like."
+### Vibecoder Prompt Playbook
 
-What the agent should do:
-1. Read `SKILL.md` (Pillar 0 first).
-2. Apply architecture/UI/security rules from `references/`.
-3. Use starter assets from `assets/` instead of inventing from scratch.
-4. Work in checkpoint commits with honest verification.
+Copy and adapt these prompts to trigger the right Task Mode immediately:
+
+- **Start a New App (Mode A):**
+  > "Build a [type of app, e.g. barbershop booking SaaS] using `senior-dev-blueprint`. Start with a 1-screen Mini-Spec, pick the lightest stack, use `SIG-01` (or neutral) open mobile-first layout, seed demo data, and end with a Vibecoder-Safe Handoff."
+- **Add a Feature (Mode B):**
+  > "Add [feature, e.g. invoice PDF export + email receipt] following `senior-dev-blueprint` Mode B. Write the file map first, update `docs/ui-manifest.json` and `env.manifest.json`, run all checks + browser check at `390x844` and `1440x900`, then commit."
+- **UI/UX Anti-Slop Audit (Mode C):**
+  > "Audit this UI in After Mode using `ui-ux-craft.md` and `open-layout-mobile-first.md`. Write numbered `HIGH/MEDIUM/LOW` findings to `docs/ui-audit-001.md` and wait for my approval before editing."
+- **Fix a Bug Properly (Mode D):**
+  > "Fix [bug description] using `senior-dev-blueprint` Mode D: reproduce first, isolate root cause, add a regression test that fails before the fix, verify in browser/tests, and commit."
+- **Pre-Deploy Check (Mode E):**
+  > "Run all pre-deploy gates (`typecheck`, `test`, `ui:check`, `env:check --strict`, `structure:check`), update `docs/progress.md`, and list any remaining `.env` secrets I need to fill."
 
 ---
 
@@ -188,7 +194,9 @@ What the agent should do:
 
 | Area | What it covers | Entry point |
 | :--- | :--- | :--- |
-| **Operating Model** | read-before-write, smallest diff, verify, checkpoint commit | [engineering-judgment.md](references/engineering-judgment.md) |
+| **Operating Model** | read-before-write, Intent-to-Spec, smallest diff, verify, Vibecoder Handoff | [engineering-judgment.md](references/engineering-judgment.md) |
+| **AI Orchestration** | context-saving reads, MCP-first, parallel subagent tracks, browser `390/1440` loop | [ai-agent-orchestration.md](references/ai-agent-orchestration.md) |
+| **Workflow DAG** | compiled `.icvs` execution dependency graph | [workflow-dag.md](references/workflow-dag.md) |
 | **Architecture** | modular domain, no-FK, transactions, caching | [architecture-patterns.md](references/architecture-patterns.md) |
 | **UI/UX** | anti-slop, 3-Dial Liveliness, Purpose-Gate, copy filter, Audit & Delivery Gate, open layout, mobile-first | [ui-ux-craft.md](references/ui-ux-craft.md), [open-layout-mobile-first.md](references/open-layout-mobile-first.md) |
 | **Style Catalog** | 100 combinative style options (reference-only) | [style-catalog.md](references/style-catalog.md) |

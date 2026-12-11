@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test'
-import { checkContrastPairs, contrastRatio, extractDarkCssColors, parseHexColor } from './ui-manifest'
+import { decodeToonPayload, encodeToonPayload } from '../assets/toonPayload'
+import { checkContrastPairs, contrastRatio, extractDarkCssColors, formatManifestAsToon, parseHexColor } from './ui-manifest'
 
 describe('ui-manifest contrast and dark-mode helpers', () => {
   test('parseHexColor handles 3-digit, 6-digit, and invalid hex', () => {
@@ -53,5 +54,38 @@ describe('ui-manifest contrast and dark-mode helpers', () => {
     })
     const darkCheck = checkContrastPairs(extracted, 'dark')
     expect(darkCheck.failures).toEqual([])
+  })
+
+  test('formatManifestAsToon emits compact TOON tables for AI agents', async () => {
+    const out = await formatManifestAsToon(
+      {
+        design: { style: 'SIG-01', radiusCeiling: 8, container: '1240px' },
+        components: [
+          { name: 'AppIcon', kind: 'primitive', status: 'stable', file: 'src/client/components/AppIcon.vue' },
+        ],
+        pages: [],
+      },
+      true,
+      [],
+      [],
+    )
+    expect(out).toContain('status: valid')
+    expect(out).toContain('style: SIG-01')
+    expect(out).toContain('components[1]{name,kind,status,file}:')
+    expect(out).toContain('AppIcon,primitive,stable,src/client/components/AppIcon.vue')
+  })
+})
+
+describe('toonPayload (@toon-format/toon wrapper)', () => {
+  test('encodeToonPayload and decodeToonPayload round-trip nested and tabular data', () => {
+    const input = {
+      users: [
+        { id: 1, name: 'Alice, Jr.', role: 'admin' },
+        { id: 2, name: 'Bob "B"', role: 'user' },
+      ],
+    }
+    const encoded = encodeToonPayload(input)
+    expect(encoded).toContain('users[2]{id,name,role}:')
+    expect(decodeToonPayload(encoded)).toEqual(input)
   })
 })

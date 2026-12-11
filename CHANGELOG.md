@@ -12,6 +12,19 @@ Release notes on GitHub should be generated from commits (`gh release create --g
 ### Added
 - (add unreleased items here)
 
+## [1.22.0] - 2026-12-11
+
+### Added
+- **ICVS Execution DAG (`workflows/blueprint.icvs` + `scripts/sync-icvs.ts`):** Added InstructCanvas DAG source compiled via `icvs-wasm` (`devDependencies`) into `references/workflow-dag.md`, with `icvs:check` CI verification and zero native binary requirement for end-users.
+- **AI Agent Orchestration & Verification (`references/ai-agent-orchestration.md`):** Added context-saving reading protocol (Manifest-First, `rg -n` line-range reads, subagent context isolation), MCP-first live docs rule, parallel subagent tracks, and closed-loop browser verification (`390×844` & `1440×900`).
+- **Vibecoder Intent-to-Spec & Safe Handoff (`references/engineering-judgment.md` §16–§17):** Added 1-screen Mini-Spec translator (max 2–3 one-way-door questions) and plain-language 4-point milestone handoff.
+- **Cross-Agent Session Memory (`assets/scaffold/docs/progress.md`):** Added `Session Handoff` header for seamless handoffs across Antigravity, Claude Code, Cursor, and Codex.
+- **TOON Payload Compaction (`references/ai-llm-integration.md` §7):** Added guidance on Token-Oriented Object Notation for uniform tabular LLM payloads (~30–60% token savings).
+- **Vibecoder Prompt Playbook & Evals (`README.md`, `evals/evals.json`):** Added copy-paste Task-Mode prompts and `eval-30`–`eval-32`.
+
+### Changed
+- **Context-Lean `SKILL.md`:** Refactored `SKILL.md` from ~55 KB to ~15 KB as a Task-Mode Router (Modes A–E) with Mermaid DAG while preserving all 31 reference guides and contracts.
+
 ## [1.21.0] - 2026-12-11
 
 ### Added

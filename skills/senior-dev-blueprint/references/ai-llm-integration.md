@@ -33,3 +33,16 @@ Production standards for integrating LLM calls, streaming responses, structured 
 - **Budget before calling:** Enforce per-user / per-tenant rate limits and token/credit budgets (atomic reservation or counter check) before dispatching expensive LLM requests.
 - **Log metadata, not raw PII/secrets:** Record `requestId`, `tenantId`, `model`, `promptTokens`, `completionTokens`, `latencyMs`, and `status` (`ok`/`timeout`/`schema_error`) in structured logs. Redact PII and never log API keys.
 - **Prompt & model versioning:** Track `promptVersion` and `modelId` alongside outputs so regressions can be traced and rolled back cleanly.
+
+---
+
+## 7. Token-Efficient Structured Payloads (TOON)
+
+When passing large uniform lists of objects (e.g., database rows, product catalogs, or search hits) into an LLM prompt, raw JSON repeats every key, quote, and brace on every row.
+
+- **Use TOON (Token-Oriented Object Notation)** at the prompt serialization boundary to cut token usage by ~30–60% while keeping lossless JSON round-tripping:
+  - Install `@toon-format/toon` (`bun add @toon-format/toon`) or copy [`toonPayload.ts`](../assets/toonPayload.ts) (`encodeToonPayload` / `decodeToonPayload`) into your app utils. Use `npx @toon-format/cli data.json --stats` to measure token savings.
+  - Keep internal APIs, DB schemas, and repo contracts (`*.json`) as standard JSON.
+  - Encode uniform arrays into TOON right before sending them to the model, and decode or validate model outputs with Zod.
+  - Include explicit array length headers (e.g., `items[2]{id,name,price}:`) so the model detects truncation and counts accurately.
+- **When NOT to use TOON:** Deeply nested, irregular (*ragged*) objects or tiny payloads (<5 items) where conversion overhead outweighs token savings.

@@ -1,7 +1,7 @@
 {
   "name": "senior-dev-blueprint",
   "displayName": "Senior Dev Blueprint",
-  "version": "1.21.0",
+  "version": "1.22.0",
   "description": "Stack-agnostic full-stack engineering blueprint for AI coding agents: anti-slop UI/UX, zero-trust security, clean architecture, and production CI/CD.",
   "author": {
     "name": "Rasyiqi",

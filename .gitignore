@@ -11,6 +11,7 @@ Thumbs.db
 *.log
 .temp/
 .cache/
+node_modules/
 
 # Local agent / tool workspace state (keep .agents/plugins/ tracked)
 .agents/skills/

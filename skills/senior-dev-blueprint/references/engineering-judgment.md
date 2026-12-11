@@ -291,3 +291,32 @@ The point is simple: **be small, be right, be provable, be honest.**
 - **Ephemeral Worker State:** Never store mutable state in module-level variables inside ephemeral workers (service workers, edge workers, serverless handlers); persist state in DB/storage/session so restarts do not drop state.
 - **Zero Broken Asset References:** Never reference icon, image, or manifest asset paths that do not exist on disk; create the actual files or omit the reference.
 - **Legacy Modernization Rubric (`keepWhen` / `dropWhen`):** When modernizing an existing codebase, verify each finding before rewriting—keep intentional fallbacks, cross-file helpers, and vendor code rather than blindly chasing zero static-scan warnings.
+
+---
+
+## 16. Vibecoder Intent-to-Spec Translator
+
+Vibecoders often start with a short, conversational prompt (e.g., *"build me a barbershop booking SaaS"*). Do not guess silently for 20 files, and do not interrogate the user with 15 questions.
+
+Before writing application code for an ambiguous request:
+
+1. **Output a 1-Screen Mini-Spec:**
+   - **Actors & Core Flows:** 3–5 concrete user/admin journeys.
+   - **Stack & Visual Style:** chosen stack (respecting existing repo or greenfield lightest-to-heaviest) + 1 named style from [`style-library.md`](./style-library.md) (or neutral foundation).
+   - **Working Assumptions:** list defaults chosen for reversible details (e.g., pagination size, soft delete, demo seed users).
+2. **Ask Only One-Way-Door Questions (Max 2–3):**
+   - Ask *only* when a decision is expensive to reverse or depends on external accounts/credentials (e.g., payment gateway, auth provider, deploy target, paid third-party API).
+   - If all decisions are reversible two-way doors, state your assumptions and start executing immediately.
+3. **Lock the File Map:**
+   - Draft the module file map per [`codebase-structure-modularity.md`](./codebase-structure-modularity.md) before creating files.
+
+---
+
+## 17. Vibecoder-Safe Handoff Format
+
+Assume the user may not read raw git diffs. Close every completed milestone with a concise, plain-language handoff containing:
+
+1. **What Changed:** 2–4 bullet points describing user-visible behavior (not just file names).
+2. **30-Second Test:** Exact URL/command to run plus any seeded demo credentials (`src/server/db/seed*.ts`).
+3. **Action Needed (If Any):** Any missing `.env` secrets or external keys flagged by `bun run env:check`.
+4. **Safe Rollback Point:** The checkpoint commit SHA and message (`git revert <sha>` if needed), plus an updated [`docs/progress.md`](../assets/scaffold/docs/progress.md) entry for the next AI session.

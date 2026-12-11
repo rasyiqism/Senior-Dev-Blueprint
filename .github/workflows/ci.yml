@@ -18,6 +18,12 @@ jobs:
         with:
           bun-version: latest
 
+      - name: Install Dev Dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Verify ICVS Workflow DAG Sync
+        run: bun scripts/sync-icvs.ts --check
+
       - name: Validate Skill Integrity
         run: bun scripts/validate-skill.ts
 

@@ -6,6 +6,7 @@
  *   bun run scripts/ui-manifest.ts                 # read docs/ui-manifest.json
  *   bun run scripts/ui-manifest.ts path/to.json
  *   bun run scripts/ui-manifest.ts --json          # machine-readable output
+ *   bun run scripts/ui-manifest.ts --toon          # token-efficient TOON output for AI agents
  *   bun run scripts/ui-manifest.ts --no-files      # skip file checks
  *   bun run scripts/ui-manifest.ts --audit src/client
  *
@@ -35,12 +36,89 @@ const auditIndex = args.indexOf('--audit')
 const auditDir = auditIndex >= 0 ? args[auditIndex + 1] : undefined
 
 const jsonMode = flags.has('--json')
+const toonMode = flags.has('--toon')
 const skipFiles = flags.has('--no-files')
 const manifestPath = positional[0] ?? 'docs/ui-manifest.json'
 
 const errors: string[] = []
 const warnings: string[] = []
 const summary: Json = {}
+let parsedManifest: Json | null = null
+
+function escapeToonCell(value: unknown): string {
+  if (value === null || value === undefined) return ''
+  const raw = Array.isArray(value) ? value.map((v) => String(v ?? '')).join('|') : String(value)
+  if (/[",\r\n]/.test(raw) || raw.startsWith(' ') || raw.endsWith(' ')) {
+    return `"${raw.replace(/"/g, '""')}"`
+  }
+  return raw
+}
+
+function encodeToonRows(name: string, rows: ReadonlyArray<Json>, keys: ReadonlyArray<string>): string {
+  const header = `${name}[${rows.length}]{${keys.join(',')}}:`
+  if (rows.length === 0) return header
+  return [header, ...rows.map((row) => keys.map((k) => escapeToonCell(row[k])).join(','))].join('\n')
+}
+
+export async function formatManifestAsToon(
+  manifest: Json | null,
+  ok: boolean,
+  errList: ReadonlyArray<string>,
+  warnList: ReadonlyArray<string>,
+): Promise<string> {
+  const payload: Json = { status: ok ? 'valid' : 'invalid' }
+  if (manifest) {
+    if (isRecord(manifest.design)) {
+      payload.design = {
+        style: manifest.design.style,
+        radiusCeiling: manifest.design.radiusCeiling,
+        container: manifest.design.container,
+      }
+    }
+    if (Array.isArray(manifest.components)) {
+      payload.components = manifest.components.filter(isRecord).map((c) => ({
+        name: c.name,
+        kind: c.kind,
+        status: c.status,
+        file: c.file,
+      }))
+    }
+    if (Array.isArray(manifest.pages)) {
+      payload.pages = manifest.pages.filter(isRecord).map((p) => ({
+        name: p.name,
+        route: p.route,
+        status: p.status,
+        file: p.file,
+      }))
+    }
+  }
+  if (errList.length > 0) payload.errors = [...errList]
+  if (warnList.length > 0) payload.warnings = [...warnList]
+
+  try {
+    const { encode } = await import('@toon-format/toon')
+    return encode(payload)
+  } catch {
+    // Fallback for standalone repos that have not installed @toon-format/toon yet
+    const lines: string[] = [`status: ${String(payload.status)}`]
+    if (isRecord(payload.design)) {
+      lines.push(encodeToonRows('design', [payload.design], ['style', 'radiusCeiling', 'container']))
+    }
+    if (Array.isArray(payload.components)) {
+      lines.push(encodeToonRows('components', payload.components as Json[], ['name', 'kind', 'status', 'file']))
+    }
+    if (Array.isArray(payload.pages)) {
+      lines.push(encodeToonRows('pages', payload.pages as Json[], ['name', 'route', 'status', 'file']))
+    }
+    if (errList.length > 0) {
+      lines.push(encodeToonRows('errors', errList.map((message) => ({ message })), ['message']))
+    }
+    if (warnList.length > 0) {
+      lines.push(encodeToonRows('warnings', warnList.map((message) => ({ message })), ['message']))
+    }
+    return lines.join('\n')
+  }
+}
 
 function isRecord(value: unknown): value is Json {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -165,6 +243,7 @@ if (import.meta.main) {
   }
 
   if (isRecord(raw)) {
+    parsedManifest = raw
     const root = process.cwd()
 
     if (typeof raw.version !== 'number') fail('"version" must be a number.')
@@ -325,6 +404,8 @@ if (auditDir) {
 
 if (jsonMode) {
   console.log(JSON.stringify({ ok: errors.length === 0, manifestPath, summary, errors, warnings }, null, 2))
+} else if (toonMode) {
+  console.log(await formatManifestAsToon(parsedManifest, errors.length === 0, errors, warnings))
 } else {
   console.log('🔎 UI Manifest Check\n')
   console.log(`File      : ${manifestPath}`)

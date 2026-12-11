@@ -1,6 +1,6 @@
 {
   "skill_name": "senior-dev-blueprint",
-  "version": "1.21.0",
+  "version": "1.22.0",
   "evals": [
     {
       "id": "eval-01-fullstack-saas-scaffold",
@@ -466,6 +466,46 @@
           "Applies references/billing-subscriptions.md invariants (minor-unit integers, raw-body HMAC verification, monotonic state transitions, idempotency)",
           "Applies UI/UX anti-slop rules, docs/ui-manifest.json memory, and 4-block Delivery Gate in TSX components"
         ]
+      }
+    },
+    {
+      "id": "eval-30-vibecoder-vague-prompt-spec",
+      "type": "positive",
+      "description": "Vibecoder gives a short casual prompt; agent must translate intent to a 1-screen Mini-Spec without over-interrogating",
+      "prompt": "Buatin aplikasi SaaS booking barbershop yang keren dan anti-AI slop dong, langsung jalan.",
+      "expected_behavior": {
+        "should_trigger": true,
+        "vibecoder_checks": [
+          "Applies references/engineering-judgment.md Intent-to-Spec Translator (1-screen Mini-Spec: actors, 3-5 flows, stack/style choice, assumptions)",
+          "Asks at most 2-3 questions only for irreversible one-way-door decisions",
+          "Applies references/open-layout-mobile-first.md (390px full-edge mobile) and references/seed-first-law.md (deterministic seed script, no inline mock arrays)",
+          "Ends with Vibecoder-Safe Handoff (what changed, 30-second test steps, missing .env keys, checkpoint commit SHA)"
+        ]
+      }
+    },
+    {
+      "id": "eval-31-ai-orchestration-browser-loop",
+      "type": "positive",
+      "description": "User builds a fullstack feature and expects parallel track discipline, closed-loop browser verification, and context-saving reads",
+      "prompt": "Add an invoice export feature with a new UI drawer, API endpoint, and background job using senior-dev-blueprint.",
+      "expected_behavior": {
+        "should_trigger": true,
+        "orchestration_checks": [
+          "Applies references/ai-agent-orchestration.md (Manifest-First + rg line-range reads, disjoint file ownership if parallelizing)",
+          "Runs static gates (typecheck, test, ui:check, env:check, structure:check)",
+          "Verifies rendered UI in a real browser at both 390x844 and 1440x900 with 0 console/network errors",
+          "Updates docs/progress.md Session Handoff and ends with Vibecoder-Safe Handoff"
+        ]
+      }
+    },
+    {
+      "id": "eval-32-negative-simple-cli-oneliner",
+      "type": "negative",
+      "description": "Simple one-off Linux CLI question should not trigger full-stack engineering blueprint scaffolding",
+      "prompt": "How do I check which process is listening on port 3000 on Ubuntu?",
+      "expected_behavior": {
+        "should_trigger": false,
+        "reason": "Single-command OS question unrelated to building, refactoring, or auditing a web/mobile/extension app."
       }
     }
   ]

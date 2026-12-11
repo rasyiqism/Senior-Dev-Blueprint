@@ -1,0 +1,18 @@
+{
+  "lockfileVersion": 2,
+  "configVersion": 1,
+  "workspaces": {
+    "": {
+      "name": "@rasyiqi/senior-dev-blueprint",
+      "devDependencies": {
+        "@toon-format/toon": "^4.4.0",
+        "icvs-wasm": "^0.2.2",
+      },
+    },
+  },
+  "packages": {
+    "@toon-format/toon": ["@toon-format/toon@4.4.0", "", {}, "sha512-A6UcsVoWbNdhdLNhJbe6JpRlocmf/DZGG57fur3bd8oQtsjBaKWo2hHbOU2zTuy+byUmLIOyP1xJeitopCZzpQ=="],
+
+    "icvs-wasm": ["icvs-wasm@0.2.2", "", {}, "sha512-cDC5GlMOdrJFJSyPw0SFCRLanMtioFb2NQZThdZmtVZpNBQQ9bOwVqv3isDQKbLQVVCh/sjtRUEhOJsVdE2jFA=="],
+  }
+}
