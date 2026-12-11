@@ -1,8 +1,6 @@
-name: Publish Package
+name: Publish Package (Manual)
 
 on:
-  release:
-    types: [published]
   workflow_dispatch:
 
 permissions:
@@ -34,5 +32,12 @@ jobs:
       - name: Validate Skill Integrity
         run: bun scripts/validate-skill.ts
 
-      - name: Publish to npm (trusted publishing / OIDC, no token)
-        run: npm publish --provenance --access public
+      - name: Publish to npm (idempotent, OIDC)
+        run: |
+          PKG_NAME=$(node -p "require('./package.json').name")
+          PKG_VER=$(node -p "require('./package.json').version")
+          if npm view "${PKG_NAME}@${PKG_VER}" version >/dev/null 2>&1; then
+            echo "${PKG_NAME}@${PKG_VER} is already published on npm; skipping."
+            exit 0
+          fi
+          npm publish --provenance --access public

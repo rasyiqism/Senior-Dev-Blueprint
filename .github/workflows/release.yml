@@ -24,8 +24,23 @@ jobs:
         with:
           bun-version: latest
 
+      - name: Install Dev Dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Verify ICVS Workflow DAG Sync
+        run: bun scripts/sync-icvs.ts --check
+
+      - name: Verify Plugin Skill Mirror Sync
+        run: bun scripts/sync-plugin-skills.ts --check
+
       - name: Validate Skill Integrity
         run: bun scripts/validate-skill.ts
+
+      - name: Run Script Unit Tests
+        run: bun test scripts/ui-manifest.test.ts
+
+      - name: Verify Evals Suite
+        run: bun scripts/run-evals.ts
 
       - name: Check Shell Scripts Syntax
         run: |
@@ -37,6 +52,8 @@ jobs:
   release:
     needs: validate
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -61,12 +78,9 @@ jobs:
 
           NOTES_FILE=$(mktemp)
           {
-            echo "## Verification checklist (complete before announcing)"
+            echo "## Verification checklist"
             echo "- [ ] Summary reviewed"
-            echo "- [ ] Auto-generated changelog from commits reviewed/completed (Added/Changed/Fixed/Deprecated/Removed/Security)"
             echo "- [ ] Breaking changes + migration/rollback steps documented (or N/A)"
-            echo "- [ ] Env/DB changes documented; required GitHub Secrets/Variables exist for target environment (names match config/env.manifest.json)"
-            echo "- [ ] Smoke test / verification steps recorded"
             echo "- [ ] No secrets included in notes"
             echo ""
             if [ -n "$RANGE_NOTE" ]; then
@@ -85,9 +99,46 @@ jobs:
             fi
           } > "$NOTES_FILE"
 
-          # Publish directly so publish.yml triggers immediately on v* tags.
           gh release create "$TAG" \
             --title "$TAG" \
             --notes-file "$NOTES_FILE"
 
           echo "Published release $TAG."
+
+  publish:
+    needs: release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # required for npm trusted publishing (OIDC)
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Setup Node (npm registry)
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          registry-url: 'https://registry.npmjs.org'
+
+      # npm trusted publishing (OIDC) requires npm CLI >= 11.5.1
+      - name: Update npm for trusted publishing
+        run: npm install -g npm@latest
+
+      - name: Validate Skill Integrity
+        run: bun scripts/validate-skill.ts
+
+      - name: Publish to npm (idempotent, OIDC)
+        run: |
+          PKG_NAME=$(node -p "require('./package.json').name")
+          PKG_VER=$(node -p "require('./package.json').version")
+          if npm view "${PKG_NAME}@${PKG_VER}" version >/dev/null 2>&1; then
+            echo "${PKG_NAME}@${PKG_VER} is already published on npm; skipping."
+            exit 0
+          fi
+          npm publish --provenance --access public
