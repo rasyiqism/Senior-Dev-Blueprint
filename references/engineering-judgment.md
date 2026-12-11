@@ -281,3 +281,13 @@ Report the blocker, the smallest safe next step, and what you need.
 - [ ] If this is a Git repo, I made a focused checkpoint commit for the completed stage (or reported why not).
 
 The point is simple: **be small, be right, be provable, be honest.**
+
+---
+
+## 15. Real-Browser Verification, Non-Invasive Debugging, Worker State & Modernization
+
+- **Real-Browser Verification Flow:** When browser/DevTools tools are available, verify UI changes in the running app using the strict order: `navigate → wait → snapshot/inspect → interact → check console & network`.
+- **Authoritative CSS Inspection & Logpoints:** Inspect computed styles, cascade, and CSS variables directly in the browser rather than guessing why layout/contrast fails. Prefer DevTools logpoints/runtime inspection over inserting temporary `console.log` statements into source files.
+- **Ephemeral Worker State:** Never store mutable state in module-level variables inside ephemeral workers (service workers, edge workers, serverless handlers); persist state in DB/storage/session so restarts do not drop state.
+- **Zero Broken Asset References:** Never reference icon, image, or manifest asset paths that do not exist on disk; create the actual files or omit the reference.
+- **Legacy Modernization Rubric (`keepWhen` / `dropWhen`):** When modernizing an existing codebase, verify each finding before rewriting—keep intentional fallbacks, cross-file helpers, and vendor code rather than blindly chasing zero static-scan warnings.

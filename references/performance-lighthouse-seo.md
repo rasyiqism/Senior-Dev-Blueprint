@@ -175,3 +175,14 @@ Quick checklist:
 - [ ] Stale requests are aborted when the filter/search changes.
 - [ ] Public initial JS ≤ 100 KB gzip and LCP < 1.2s on mid-range devices.
 - [ ] No full-list re-render when a single row changes.
+
+---
+
+## 6. Main-Thread Batching, Media Gates & Honest Metrics
+
+- **Main-Thread Batching (`rAF` + `scheduler.yield()`):** When mutating or rendering many DOM nodes at once, chunk work in small batches (e.g., 20 items) inside `requestAnimationFrame` and yield (`if (globalThis.scheduler?.yield) await scheduler.yield()`) so INP stays `< 100ms`.
+- **Media & Render-Blocking Gates:**
+  - Every `<img>`, `<video>`, and `<iframe>` must declare `width` and `height` (or `aspect-ratio`), and late-loading embeds/banners must reserve space to keep `CLS = 0`.
+  - The hero `<img>` must be present in initial HTML with `fetchpriority="high"` and **never** `loading="lazy"`.
+  - No render-blocking third-party scripts in `<head>`; use `defer`/`async` or load on interaction.
+- **Never Report Unmeasured Scores:** Do not claim Lighthouse 100 or Web Vitals numbers without running an actual measurement; if not measured, state `"not measured"`.

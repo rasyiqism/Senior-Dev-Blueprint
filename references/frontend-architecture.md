@@ -542,3 +542,13 @@ Client performance is not about "using a fast framework" but about request order
 - [ ] Components are split by role/cohesion, not by line count; no prop drilling >2 levels or one-off generic wrappers.
 - [ ] New components/pages are recorded in `docs/ui-manifest.json`; `bun run ui:check` is green.
 - [ ] Form composable tests (validation, double submit, error mapping) and boundary fallback tests pass.
+
+---
+
+## 11. Native Web Platform First, Baseline Policy, State Locking & Sandboxed Previews
+
+- **Native Web Platform First:** Prefer native HTML/CSS/Web APIs (`<dialog>` with `showModal()`, `popover` for light-dismiss, CSS container queries, `@starting-style`, View Transitions) before adding third-party JS UI libraries.
+- **Baseline Browser Support & Fallback Policy:** Assume **Baseline Widely Available** features are safe without fallbacks. For newer (*Newly Available*) features, add a lightweight progressive fallback or follow the project's explicit browser-support policy.
+- **SSR & Bundler Safety for Modern APIs:** Guard `window`/`HTMLElement` in SSR; load polyfills dynamically on the client rather than copying files from `node_modules`; keep `:root` and `@starting-style` top-level/unscoped; generate unique per-instance IDs / `anchor-name`s; and call `showModal()`/`moveBefore()` via refs on non-VDOM-managed nodes.
+- **Transitional State Locking:** Guard exclusive async operations (media capture, payment submission, export generation) with explicit transitional states (`idle → starting → active → stopping`) persisted in store/session rather than a bare `isRunning` boolean.
+- **Sandboxed Preview Isolation:** Never render untrusted user HTML/JS in the app origin or use `eval()`/`new Function()`. Isolate previews in `<iframe sandbox>` (with `srcdoc` or a separate-origin `Blob` URL).
