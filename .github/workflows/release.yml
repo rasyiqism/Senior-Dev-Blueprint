@@ -85,10 +85,9 @@ jobs:
             fi
           } > "$NOTES_FILE"
 
-          # Draft by default: maintainer verifies/completes notes, then publishes.
+          # Publish directly so publish.yml triggers immediately on v* tags.
           gh release create "$TAG" \
-            --draft \
             --title "$TAG" \
             --notes-file "$NOTES_FILE"
 
-          echo "Draft release created for $TAG. Review/complete notes, then publish."
+          echo "Published release $TAG."
