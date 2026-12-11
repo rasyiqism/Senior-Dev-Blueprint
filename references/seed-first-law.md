@@ -1,266 +1,269 @@
 # Seed-First Data Law
 
-**Demo data hanya boleh hidup di satu tempat: skrip seed.** Bukan di komponen, bukan di controller, bukan di `fallback` saat API kosong, bukan di fixture inline, bukan di halaman contoh.
+**Demo data may live in only one place: seed scripts.** Not in components, not in controllers, not as a fallback when the API is empty, not as inline fixtures, not in sample pages.
 
-Aturan ini berlaku untuk semua proyek dan semua signature style. Ia melengkapi [Architecture & Patterns](./architecture-patterns.md) §5A dan [Testing Strategy](./testing-strategy.md).
+This rule applies to all projects and all signature styles. It complements [Architecture & Patterns](./architecture-patterns.md) §5A and [Testing Strategy](./testing-strategy.md).
 
 ---
 
-## 1. Yang Dilarang
+## 1. What Is Forbidden
 
-### A. Array demo di dalam komponen
+### A. Demo arrays inside components
 
 ```vue
-<!-- ❌ DILARANG -->
+<!-- ❌ FORBIDDEN -->
 <script setup lang="ts">
 const products = [
-  { id: '1', name: 'Produk A', price: 100000 },
-  { id: '2', name: 'Produk B', price: 200000 },
+  { id: '1', name: 'Product A', price: 100000 },
+  { id: '2', name: 'Product B', price: 200000 },
 ]
 </script>
 ```
 
-### B. Fallback demo saat data kosong
+### B. Demo fallback when data is empty
 
 ```ts
-// ❌ DILARANG: menutupi empty state dengan data palsu
+// ❌ FORBIDDEN: hides the empty state with fake data
 const items = await fetchProducts()
 const rows = items.length ? items : DEMO_PRODUCTS
 ```
 
-Empty state adalah state nyata yang wajib dirancang. Jangan menipu pengguna (dan diri sendiri) dengan data palsu.
+An empty state is a real state that must be designed. Do not fool users (or yourself) with fake data.
 
-### C. API/controller mengembalikan data hardcoded
+### C. API/controller returns hardcoded data
 
 ```ts
-// ❌ DILARANG: endpoint "sementara" yang lolos ke produksi
+// ❌ FORBIDDEN: "temporary" endpoint that leaks into production
 app.get('/api/products', () => [
-  { id: '1', name: 'Produk A', price: 100000 },
+  { id: '1', name: 'Product A', price: 100000 },
 ])
 ```
 
-### D. Statistik, testimoni, logo, dan rating palsu di UI
+### D. Fake stats, testimonials, logos, and ratings in UI
 
 ```html
-<!-- ❌ DILARANG -->
-<p>Dipercaya 10.000+ pengguna</p>
-<blockquote>"Aplikasi terbaik!" — Budi, CEO</blockquote>
+<!-- ❌ FORBIDDEN -->
+<p>Trusted by 10,000+ users</p>
+<blockquote>"Best app ever!" — Budi, CEO</blockquote>
 ```
 
-Angka sosial dan testimoni wajib berasal dari data nyata, atau tidak ditampilkan sama sekali.
+Social proof numbers and testimonials must come from real data, or not be shown at all.
 
-### E. Fixture inline di test sebagai pengganti database
+### E. Inline fixtures in tests as a database substitute
 
 ```ts
-// ❌ DILARANG untuk integration/E2E
-const tenant = { id: 't1', name: 'Toko A' }
+// ❌ FORBIDDEN for integration/E2E
+const tenant = { id: 't1', name: 'Store A' }
 ```
 
-Test integration/E2E wajib memakai **factory + test DB** (lihat [Testing Strategy](./testing-strategy.md)), bukan objek literal yang tidak pernah menyentuh skema.
+Integration/E2E tests must use a **factory + test DB** (see [Testing Strategy](./testing-strategy.md)), not object literals that never touch the schema.
 
-### F. Mode demo tersembunyi di kode produksi
+### F. Hidden demo mode in production code
 
 ```ts
-// ❌ DILARANG
+// ❌ FORBIDDEN
 if (import.meta.env.DEV) return MOCK_DATA
 ```
 
-Jika butuh data contoh, jalankan seed. Jangan menaruh cabang demo di jalur produksi.
+If you need sample data, run a seed. Do not put a demo branch in the production path.
 
 ---
 
-## 2. Mengapa
+## 2. Why
 
-- **Empty state tidak pernah diuji** → bug produksi saat data benar-benar kosong.
-- **Data palsu bocor ke produksi** → pengguna melihat "Produk A" atau angka karangan.
-- **Drift skema** → mock tidak mengikuti kolom, constraint, dan aturan tenant.
-- **Test tidak representatif** → lulus dengan mock, gagal dengan SQL nyata.
-- **Keamanan & i18n tidak teruji** → mock tidak punya `tenantId`, mata uang, timezone, atau terjemahan.
-- **Sulit dibersihkan** → data demo tersebar di puluhan file.
+- **Empty state never tested** → production bug when data is truly empty.
+- **Fake data leaks to production** → users see "Product A" or invented numbers.
+- **Schema drift** → mocks don't follow columns, constraints, and tenant rules.
+- **Tests are not representative** → pass with mocks, fail with real SQL.
+- **Security & i18n not tested** → mocks have no `tenantId`, currency, timezone, or translations.
+- **Hard to clean up** → demo data spreads across dozens of files.
 
 ---
 
-## 3. Satu Sumber: Skrip Seed
+## 3. Single Source: Seed Scripts
 
-Lokasi standar: `src/server/db/seed.ts` (atau `src/server/core/db/seed.ts`). Dipecah per domain, bukan satu file raksasa.
+Standard location: `src/server/db/seed.ts` (or `src/server/core/db/seed.ts`). Split by domain, not one giant file.
 
 ```text
 src/server/db/
 ├── schema.ts
-├── seed.ts              # orchestrator: pilih domain + environment guard
+├── seed.ts              # orchestrator: select domain + environment guard
 └── seeds/
     ├── users.ts
     ├── tenants.ts
     ├── products.ts
-    └── reference.ts     # role, plan, provinsi, pajak (boleh di prod)
+    └── reference.ts     # role, plan, province, tax (may run in prod)
 ```
 
-Seed wajib punya 6 sifat:
+A seed must have 6 properties:
 
-| Sifat | Arti |
+| Property | Meaning |
 | :--- | :--- |
-| **Deterministik** | ID, waktu, dan nilai tetap; dijalankan dua kali menghasilkan data yang sama. |
-| **Idempoten** | Aman dijalankan ulang; memakai upsert, bukan insert buta. |
-| **Terisolasi environment** | Menolak produksi kecuali reference seed dengan izin eksplisit. |
-| **Transaksional** | Satu transaksi; gagal di tengah = tidak ada data setengah jadi. |
-| **Tanpa network** | Tidak memanggil API eksternal saat seed. |
-| **Berversi** | Ada `SEED_VERSION`; perubahan data demo tercatat. |
+| **Deterministic** | Fixed IDs, times, and values; running twice produces the same data. |
+| **Idempotent** | Safe to rerun; uses upsert, not blind insert. |
+| **Environment-isolated** | Rejects production except reference seed with explicit permission. |
+| **Transactional** | One transaction; fails midway = no half-written data. |
+| **Network-free** | Does not call external APIs during seeding. |
+| **Versioned** | Has `SEED_VERSION`; demo data changes are recorded. |
 
 ---
 
-## 4. Determinisme
+## 4. Determinism
 
 ```ts
-// ✅ waktu tetap, bukan Date.now()
+// ✅ fixed time, not Date.now()
 export const SEED_NOW = new Date('2026-01-01T00:00:00+07:00')
 
-// ✅ ID tetap dan mudah dibaca, bukan UUID acak
+// ✅ fixed, readable IDs, not random UUIDs
 const OWNER_ID = 'usr_seed_owner'
 const PRODUCT_ID = 'prd_seed_kopi_susu'
 ```
 
-Aturan:
-- Do not `Date.now()`, `new Date()` tanpa argumen, `Math.random()`, atau `crypto.randomUUID()` di data demo.
-- Jika memakai faker, set **seed tetap** dan versi library yang dipin; output harus stabil antar mesin.
-- Uang memakai integer unit terkecil (IDR rupiah penuh) dan nilai tetap.
-- Waktu memakai offset eksplisit (`+07:00`), bukan bergantung timezone mesin.
-- Urutan insert deterministik agar snapshot/log stabil.
+Rules:
+- No `Date.now()`, no argument-less `new Date()`, no `Math.random()`, and no `crypto.randomUUID()` in demo data.
+- If using faker, set a **fixed seed** and pin the library version; output must be stable across machines.
+- Money uses minor integer units (full IDR rupiah) and fixed values.
+- Time uses an explicit offset (`+07:00`), not machine timezone.
+- Insert order is deterministic so snapshots/logs are stable.
 
 ---
 
-## 5. Idempotensi
+## 5. Idempotency
 
-Gunakan **upsert berdasarkan natural key atau ID tetap**.
+Use **upsert based on a natural key or fixed ID**.
 
 ```ts
 await tx.insert(users).values({
   id: OWNER_ID,
   email: 'owner@seed.local',
-  name: 'Owner Seed',
+  name: 'Seed Owner',
   role: 'admin',
   createdAt: SEED_NOW,
-  updatedAt: SEED_NOW,
 }).onConflictDoUpdate({
-  target: users.id,
-  set: { name: 'Owner Seed', role: 'admin', updatedAt: SEED_NOW },
+  target: users.email,
+  set: { name: 'Seed Owner', role: 'admin' },
 })
 ```
 
-Aturan:
-- Jangan `DELETE` lalu `INSERT` ulang di environment bersama; itu memutus referensi dan menghapus data nyata.
-- `--reset` hanya untuk lokal/test, wajib butuh flag eksplisit dan **menolak produksi**.
-- Seed ulang tidak boleh menggandakan baris (uji: jalankan dua kali, hitung baris sama).
-- Jika data sudah diubah pengguna, seed tidak boleh menimpanya tanpa `--force`.
+Do not hard-delete the whole table at the start of seed (dangerous and breaks audit). The exception is an isolated local DB that is explicitly reset.
 
 ---
 
-## 6. Environment Guard
+## 6. Environment Gate
 
 ```ts
-function assertSeedAllowed(mode: 'demo' | 'reference', opts: { force?: boolean }) {
-  const isProd = process.env.NODE_ENV === 'production'
-  if (mode === 'reference') return // reference data boleh, tetap idempoten
-  if (!isProd) return
-  if (opts.force && process.env.SEED_ALLOW_PRODUCTION === 'true') return
-  throw new Error(
-    'Menolak seed demo di production. Pakai --force + SEED_ALLOW_PRODUCTION=true hanya untuk reference data.'
-  )
+const isProd = process.env.NODE_ENV === 'production'
+const allowProd = process.env.ALLOW_PROD_SEED === '1'
+const kind = process.env.SEED_KIND ?? 'demo' // 'demo' | 'reference'
+
+if (isProd && kind === 'demo') {
+  throw new Error('Demo seed is forbidden in production. Use SEED_KIND=reference.')
+}
+if (isProd && !allowProd) {
+  throw new Error('Production seed requires ALLOW_PROD_SEED=1 (explicit).')
 }
 ```
 
-Aturan:
-- **Default menolak** produksi untuk data demo.
-- Dua gerbang: flag CLI **dan** env eksplisit; jangan satu.
-- Seed produksi hanya untuk **reference data** (role, permission, plan, pajak, provinsi), bukan user/order/testimoni palsu.
-- Log environment + mode di awal seed agar jelas apa yang dijalankan.
+**Reference seed** (roles, plans, provinces, tax categories) may run in production because it is part of the system, not demo. **Demo seed** (fake store, fake products, fake transactions) is forbidden in production.
 
 ---
 
-## 7. Seed vs Factory vs Fixture
+## 7. Transactions & Relations
 
-| Alat | Dipakai untuk | Menyentuh DB? |
-| :--- | :--- | :--- |
-| **Seed** | Kondisi awal dev/demo/E2E | Ya, database nyata |
-| **Factory** | Membuat objek per-test dengan override | Ya (test DB) |
-| **Fixture** | Input parser/formatter, payload webhook | Tidak |
-| **Test double** | Meniru API eksternal (payment, email) | Tidak |
+A seed fills a **full story** (coherent tenant), not disconnected rows.
 
-- Seed **bukan** pengganti factory. Test tetap membuat data sendiri lewat factory agar terisolasi.
-- Fixture statis hanya untuk unit test parsing; jangan dirender sebagai data produk.
-- Test double hanya untuk dependency eksternal, bukan untuk database sendiri.
-
----
-
-## 8. Empty State Adalah Default
-
-UI wajib dirancang untuk 0 item:
-
-- loading → skeleton sesuai dimensi;
-- kosong → empty state bermartabat + aksi jelas ("Tambah produk pertama");
-- error → pesan jujur + tombol coba lagi;
-- ada data → render data nyata.
-
-Dilarang:
-- `if (!items.length) items = DEMO_ITEMS`;
-- menyembunyikan section kosong tanpa menjelaskan;
-- menampilkan angka/grafik karangan saat data belum ada.
-
----
-
-## 9. Reference Data di Produksi
-
-Sebagian data memang harus ada di setiap environment (role, permission, plan, tarif pajak, daftar provinsi). Perlakukan seperti migrasi:
-
-- disimpan di `seeds/reference.ts`, bukan di komponen;
-- idempoten + berversi;
-- dijalankan saat deploy/migrasi, bukan manual;
-- perubahan reference data lewat review, bukan edit langsung di DB.
-
-Yang **tidak boleh** di-seed ke produksi: user demo, order demo, testimoni, rating, statistik sosial.
-
----
-
-## 10. CI, E2E & Demo
-
-- E2E: jalankan `bun run db:seed:e2e` sebelum suite; reset lewat transaksi/truncate, bukan `--reset` ke DB bersama.
-- CI tidak boleh butuh network untuk seed.
-- Demo environment memakai seed yang sama dengan lokal; jangan data terpisah yang tidak terawat.
-- Seed harus selesai cepat (< 5 detik untuk data kecil) dan memberi ringkasan jumlah baris.
-
----
-
-## 11. Audit: Cara Menemukan Pelanggaran
-
-Cari pola berikut di PR:
-
-```bash
-# array literal besar di komponen/route
-rg -n "const (mock|dummy|sample|demo|fallback)[A-Za-z]*\s*=\s*\[" src
-
-# cabang demo tersembunyi
-rg -n "import\.meta\.env\.DEV|NODE_ENV.*development" src/client src/server
-
-# angka/testimoni karangan
-rg -n "10\.000\+|dipercaya|testimoni|rating" src/client
-
-# objek literal di test integration
-rg -n "const .* = \{ id: '" src/__tests__
+```ts
+await db.transaction(async (tx) => {
+  await seedReference(tx)     // roles/plans
+  const tenant = await seedTenant(tx, { ownerId: OWNER_ID })
+  const products = await seedProducts(tx, { tenantId: tenant.id })
+  await seedOrder(tx, { tenantId: tenant.id, productId: products[0].id })
+})
 ```
 
-Tambahkan aturan lint/kode-review: **tidak ada array data domain di `src/client` atau `src/server/routes`.** Data domain hanya boleh berasal dari DB/API.
+Rules:
+- Insert parents before children.
+- All relations are valid (remember: no FK in DB, so seed is responsible for integrity).
+- Set tenant/status/state so UI covers: active, empty, pending, paid, expired.
+- One deterministic asset path (or local SVG) — not a random external URL.
 
 ---
 
-## 12. Checklist
+## 8. UI & API: Handle Empty State, Don't Fill Fake Data
 
-- [ ] Tidak ada array data demo di komponen, composable, atau route.
-- [ ] Tidak ada fallback demo saat API kosong/error.
-- [ ] Tidak ada statistik, testimoni, logo, atau rating karangan.
-- [ ] Seed berada di `src/server/db/seed*.ts` dan dipecah per domain.
-- [ ] Seed deterministik (ID/waktu/nilai tetap, tanpa random tak ter-seed).
-- [ ] Seed idempoten (upsert), aman dijalankan dua kali.
-- [ ] Seed menolak produksi untuk data demo; reference data terpisah dan berversi.
-- [ ] `--reset` hanya lokal/test dan eksplisit.
-- [ ] E2E memakai seed + factory, bukan fixture inline.
-- [ ] Empty state, loading, dan error state dirancang untuk 0 data.
-- [ ] Audit `rg` di §11 bersih di PR.
+```vue
+<script setup lang="ts">
+const { data: products, pending, error, refresh } = await useProducts()
+</script>
+
+<template>
+  <ProductSkeleton v-if="pending" />
+  <ErrorState v-else-if="error" :retry="refresh" />
+  <EmptyState
+    v-else-if="products.length === 0"
+    title="No products yet"
+    body="Add your first product to start selling."
+    action-label="Add product"
+    @action="openCreate()"
+  />
+  <ProductList v-else :items="products" />
+</template>
+```
+
+Empty state is not "blank". It must explain the condition and give the next action.
+
+---
+
+## 9. Tests: Factories, Not Inline Literals
+
+Use a factory that writes to the test DB. Factories may use fixed sequence/defaults, but still go through the real schema.
+
+```ts
+// src/__tests__/factories/product.factory.ts
+export async function makeProduct(db: Db, over: Partial<NewProduct> = {}) {
+  const [row] = await db.insert(products).values({
+    id: over.id ?? `prd_test_${seq('product')}`,
+    tenantId: over.tenantId ?? TEST_TENANT_ID,
+    name: over.name ?? 'Test Product',
+    price: over.price ?? 50000,
+    createdAt: SEED_NOW,
+    ...over,
+  }).returning()
+  return row
+}
+```
+
+The difference: **seed** = initial/dev data, run manually/CI. **Factory** = per-test data, isolated, cleaned up/rolled back.
+
+---
+
+## 10. Commands & Workflow
+
+```bash
+bun run db:seed            # demo seed (local/sandbox)
+bun run db:seed:reference  # reference seed (safe/idempotent)
+bun run db:reset           # reset local DB + migrate + seed (NEVER production)
+```
+
+Checklist before commit:
+- [ ] No demo arrays in `src/client` or `src/server/routes|services|controllers`.
+- [ ] No `DEMO_*`/`MOCK_*`/`DUMMY_*` constants outside `src/server/db/seeds/`.
+- [ ] No fake fallback when empty.
+- [ ] New seed data added in `src/server/db/seeds/` (deterministic + upsert).
+- [ ] UI has empty/skeleton/error states.
+- [ ] Integration/E2E tests use factory, not inline literal for business entities.
+
+---
+
+## 11. AI Agent Instructions
+
+When asked to "add sample data so the page is not empty":
+
+1. **Refuse to hardcode** in component/route.
+2. Add/update a seed file in `src/server/db/seeds/<domain>.ts`.
+3. Register it in the seed orchestrator.
+4. Ensure the UI has a proper empty state.
+5. Run `bun run db:seed` and verify the UI reads from the real API/DB.
+6. Report: "Data added via seed, not hardcoded."
+
+If the user explicitly asks for a quick prototype without DB, say clearly that it is temporary, mark `TODO(seed):` and do not leave it as the final pattern.

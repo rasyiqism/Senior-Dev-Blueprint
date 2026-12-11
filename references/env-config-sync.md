@@ -1,28 +1,28 @@
 # Env Single-Source & Sync Law
 
-Masalah klasik: `.env.example` diperbarui, `.env` dan `.env.production` lupa. Key lama yang sudah tidak dipakai menumpuk bertahun-tahun. Tidak ada yang tahu file mana yang benar, sampai deploy gagal karena satu variabel kosong.
+Classic problem: `.env.example` gets updated, but `.env` and `.env.production` are forgotten. Old unused keys pile up for years. Nobody knows which file is correct until deploy fails because one variable is empty.
 
-Hukumnya satu: **`.env` bukan sumber kebenaran. `config/env.manifest.json` adalah kontrak.** Semua file env adalah turunan yang wajib sinkron dengannya.
+The law is one: **`.env` is not the source of truth. `config/env.manifest.json` is the contract.** All env files are derived artifacts that must stay in sync with it.
 
-Dokumen ini melengkapi [Architecture & Patterns](./architecture-patterns.md) dan [Deployment & CI/CD](./deployment-cicd.md). Berlaku untuk semua proyek, semua style.
+This complements [Architecture & Patterns](./architecture-patterns.md) and [Deployment & CI/CD](./deployment-cicd.md). Applies to all projects and all styles.
 
 ---
 
-## 1. Empat Kegagalan yang Dicegah
+## 1. Four Failures Prevented
 
-| Kegagalan | Gejala | Dicegah oleh |
+| Failure | Symptom | Prevented by |
 | :--- | :--- | :--- |
-| **Example-only update** | AI menambah key ke `.env.example`, tapi `.env`/`.env.sandbox`/`.env.production` tidak. | `env:check` membandingkan key set semua file |
-| **Key mati** | Variabel sudah tidak dipakai kode, tapi masih ada di 4 file dan dokumentasi. | deteksi `unused` + `env:prune` |
-| **Drift diam-diam** | Satu environment punya key yang lain tidak; tidak ada yang sadar. | laporan per file, exit 1 |
-| **Secret bocor** | Nilai rahasia ditempel ke `.env.example`, atau key server diberi prefix client. | larangan nilai secret di template + validasi scope |
-| **Reference tanpa definisi** | Kode memakai `process.env.NEW_KEY` yang tidak ada di manifest. | pemindaian kode dua arah |
+| **Example-only update** | AI adds key to `.env.example`, but `.env`/`.env.sandbox`/`.env.production` do not get it. | `env:check` compares key sets across all files |
+| **Dead key** | Variable no longer used by code, but still exists in 4 files and docs. | `unused` detection + `env:prune` |
+| **Silent drift** | One environment has a key others don't; nobody notices. | per-file report, exit 1 |
+| **Secret leak** | Secret value pasted into `.env.example`, or server key gets a client prefix. | no secret values in template + scope validation |
+| **Reference without definition** | Code uses `process.env.NEW_KEY` that is not in manifest. | two-way code scan |
 
 ---
 
-## 2. Satu Sumber: Manifest
+## 2. Single Source: Manifest
 
-Lokasi: **`config/env.manifest.json`**. Dibuat oleh `init-project.sh`, di-commit, dibaca manusia dan agen.
+Location: **`config/env.manifest.json`**. Created by `init-project.sh`, committed, readable by humans and agents.
 
 ```json
 {
@@ -41,197 +41,162 @@ Lokasi: **`config/env.manifest.json`**. Dibuat oleh `init-project.sh`, di-commit
       "secret": true,
       "required": ["local", "sandbox", "production"],
       "devValue": "postgres://postgres:postgres@localhost:5432/app",
-      "description": "Connection string Postgres."
+      "description": "Postgres connection string."
     },
     {
       "key": "VITE_API_BASE_URL",
       "scope": "client",
       "default": "http://localhost:3000",
-      "description": "Base URL API untuk bundle client."
+      "description": "API base URL for client bundle."
     }
   ]
 }
 ```
 
-Mengapa manifest, bukan `.env.example`:
+Why manifest, not `.env.example`:
 
-- `.env.example` hanya daftar; ia tidak tahu key mana **wajib**, mana **secret**, mana **client**, dan untuk **environment** apa.
-- Manifest memaksa mendefinisikan aturan sebelum menulis nilai.
-- `.env.example` bisa **dibangkitkan** dari manifest, sehingga mustahil tertinggal.
+- `.env.example` is only a list; it doesn't know which key is **required**, which is **secret**, which is **client**, and for which **environment**.
+- The manifest forces defining rules before writing values.
+- `.env.example` can be **generated** from the manifest, so it cannot be forgotten.
 
-### Field wajib
+### Required Fields
 
-| Field | Arti |
+| Field | Meaning |
 | :--- | :--- |
-| `key` | Nama variabel `UPPER_SNAKE_CASE`, unik. |
-| `scope` | `server` (rahasia/internal) atau `client` (masuk bundle). |
-| `secret` | `true` = nilainya tidak boleh muncul di `.env.example` dan tidak boleh berprefix client. |
-| `required` | Environment yang mewajibkan nilai **tidak kosong**. |
-| `default` | Nilai aman untuk lokal bila key tidak diisi. |
-| `example` | Nilai contoh non-secret untuk `.env.example`. |
-| `devValue` | Nilai lokal untuk secret yang punya default aman (mis. DATABASE_URL lokal). |
-| `allowUnused` | `true` untuk key infrastruktur yang dipakai di luar kode aplikasi. |
-| `description` | Satu baris; muncul sebagai komentar di template. |
+| `key` | Variable name `UPPER_SNAKE_CASE`, unique. |
+| `scope` | `server` (secret/internal) or `client` (bundled). |
+| `secret` | `true` = value must not appear in `.env.example` and must not use a client prefix. |
+| `required` | Environments where the value must be **non-empty**. |
+| `default` | Safe local value when key is not set. |
+| `example` | Non-secret example value for `.env.example`. |
+| `devValue` | Local value for secrets that have a safe local default (e.g. local DATABASE_URL). |
+| `allowUnused` | `true` for infrastructure keys used outside app code. |
+| `description` | One line; appears as a comment in template. |
 
 ---
 
-## 3. Key Set Harus Identik di Semua File
+## 3. Key Set Must Be Identical in All Files
 
-Aturan inti: **setiap file env memiliki key yang sama persis dengan manifest** — tidak kurang, tidak lebih.
+Core rule: **every env file has the exact same key set as the manifest** — no missing, no extra.
 
-- Key kurang → **error** (drift).
-- Key lebih (tidak ada di manifest) → **error** (key mati).
-- Key duplikat dalam satu file → **error**.
-- File belum ada → **warning** (bisa dibuat dengan `--init`/`--fix`).
+- Missing key → **error** (drift).
+- Extra key (not in manifest) → **error** (dead key).
+- Duplicate key in one file → **error**.
+- File not yet created → **warning** (can be created with `--init`/`--fix`).
 
-Nilai boleh berbeda antar environment. Yang tidak boleh berbeda adalah **daftar key-nya**.
+Values may differ per environment. What must not differ is the **key list**.
 
 ---
 
 ## 4. Scope & Secret
 
-| Aturan | Salah | Benar |
+| Rule | Wrong | Right |
 | :--- | :--- | :--- |
-| Variabel client wajib berprefix `VITE_`/`PUBLIC_` | `API_URL` | `VITE_API_BASE_URL` |
-| Variabel server dilarang berprefix client | `VITE_DATABASE_URL` | `DATABASE_URL` |
-| Variabel client tidak boleh secret | `VITE_PAYMENT_KEY` | `PAYMENT_API_KEY` (server) |
-| Secret tidak boleh punya nilai di template | `SESSION_SECRET=abc123` | `SESSION_SECRET=` |
-| Placeholder wajib jelas | `changeme` | `<fill-me>` lalu diisi |
+| Client variable must use `VITE_`/`PUBLIC_` prefix | `API_URL` | `VITE_API_BASE_URL` |
+| Server variable must not use client prefix | `VITE_DATABASE_URL` | `DATABASE_URL` |
+| Client variable must not be secret | `VITE_PAYMENT_KEY` | `PAYMENT_API_KEY` (server) |
+| Secret must not have a value in template | `SESSION_SECRET=abc123` | `SESSION_SECRET=` |
+| Placeholder must be explicit | `changeme` | `<fill-me>` then fill it |
 
-Prefix client berarti nilainya **ikut terkirim ke browser**. Tidak ada rahasia di sana. Pernah lihat `VITE_STRIPE_SECRET`? Itu kebocoran, bukan konfigurasi.
-
----
-
-## 5. Alur Menambah Variabel (Must Urut)
-
-1. **Manifest dulu**: tambah entri di `config/env.manifest.json` (key, scope, secret, required, default).
-2. **Sinkronkan semua file**: `bun run env:fix`.
-3. **Isi nilai** di `.env`, `.env.sandbox`, `.env.production` sesuai environment.
-4. **Pakai di kode** lewat satu modul config tervalidasi, bukan `process.env` tersebar.
-5. **Verifikasi**: `bun run env:check`.
-
-`env:fix` menambahkan key yang hilang ke **semua** file sekaligus. Inilah yang mencegah "cuma update example".
+A client prefix means the value is **sent to the browser**. No secrets there. Ever seen `VITE_STRIPE_SECRET`? That's a leak, not configuration.
 
 ---
 
-## 6. Alur Rename & Hapus
+## 5. Flow for Adding a Variable (Must Follow Order)
 
-1. Ubah/hapus key di manifest.
-2. Ganti semua pemakaian di kode (TypeScript akan menangkap jika memakai modul config bertipe).
-3. `bun run env:prune` — menghapus key yang tidak ada di manifest dari semua file.
-4. `bun run env:check --strict` — pastikan tidak ada sisa referensi.
+1. **Manifest first**: add entry in `config/env.manifest.json` (key, scope, secret, required, default).
+2. **Sync all files**: `bun run env:fix`.
+3. **Fill values** in `.env`, `.env.sandbox`, `.env.production` per environment.
+4. **Use in code** via one validated config module, not scattered `process.env`.
+5. **Verify**: `bun run env:check`.
 
-Do not membiarkan key mati "untuk jaga-jaga". Kalau tidak dipakai, hapus. Riwayat ada di git.
+`env:fix` adds missing keys to **all** files at once. This prevents "only updated example".
 
 ---
 
-## 7. Perintah
+## 6. Rename & Delete Flow
 
-| Perintah | Fungsi | Mutasi file? |
+1. Change/remove key in manifest.
+2. Replace all code usages (TypeScript will catch if using a typed config module).
+3. `bun run env:prune` — removes keys not in manifest from all files.
+4. `bun run env:check --strict` — ensure no leftover references.
+
+Do not keep dead keys "just in case". If unused, delete. History is in git.
+
+---
+
+## 7. Commands
+
+| Command | Function | Mutates files? |
 | :--- | :--- | :--- |
-| `bun run env:check` | Validasi lengkap; error → exit 1 | Tidak |
-| `bun run env:check --strict` | Key tak terpakai di kode → error | Tidak |
-| `bun run env:check --json` | Output mesin untuk agen/CI | Tidak |
-| `bun run env:fix` | Isi key hilang di semua file + regenerate `.env.example` | Ya |
-| `bun run env:prune` | Hapus key yang tidak ada di manifest | Ya |
-| `bun run env:init` | Buat file env & `.gitignore` dari manifest | Ya |
+| `bun run env:check` | Full validation; error → exit 1 | No |
+| `bun run env:check --strict` | Unused-in-code key → error | No |
+| `bun run env:check --json` | Machine output for agents/CI | No |
+| `bun run env:fix` | Fill missing keys in all files + regenerate `.env.example` | Yes |
+| `bun run env:prune` | Remove keys not in manifest | Yes |
+| `bun run env:init` | Create env files & `.gitignore` from manifest | Yes |
 
-`--fix` tidak pernah mengisi secret palsu. Secret yang wajib diisi mendapat `<fill-me>` dan memunculkan warning; secret lokal tanpa `devValue` dibangkitkan acak.
-
----
-
-## 8. Apa yang Diperiksa Checker
-
-1. **Manifest valid**: key unik, `UPPER_SNAKE_CASE`, scope valid, prefix client benar, client tidak secret, `required` hanya environment yang dikenal.
-2. **Drift**: setiap var ada di setiap file; tidak ada key yatim.
-3. **Duplikat** dalam satu file.
-4. **Must kosong**: `required` berisi environment tersebut tetapi nilainya `""`.
-5. **Placeholder**: `<fill-me>`, `changeme`, `todo`, dan sejenisnya → warning.
-6. **Secret pendek** (<16 karakter) → warning.
-7. **Secret di template**: `.env.example` tidak boleh punya nilai untuk `secret: true`.
-8. **Kode → manifest**: `process.env.X`, `Bun.env.X`, `import.meta.env.X` yang tidak terdefinisi → error.
-9. **Manifest → kode**: key yang tidak pernah muncul di kode → warning (error saat `--strict`), kecuali `allowUnused`.
-10. **`.gitignore`**: `.env` wajib diabaikan, `.env.example` wajib tidak diabaikan.
-
-Pemindaian kode mencakup `.ts`, `.tsx`, `.js`, `.vue`, `.astro`, `.svelte`, `.sh`, `.yml`, `.yaml`, `.toml`, dan `Dockerfile`.
+`--fix` never fills fake secrets. Required secrets get `<fill-me>` and emit a warning; local secrets without `devValue` are generated randomly.
 
 ---
 
-## 9. Nilai per Environment
-
-| Environment | Sumber nilai | Secret |
-| :--- | :--- | :--- |
-| `local` (`.env`) | Dev default / `devValue` / acak untuk secret | Boleh nyata, file di-.gitignore |
-| `sandbox` (`.env.sandbox`) | Kredensial tes gateway | Diisi manual, tidak di-commit |
-| `production` (`.env.production`) | Secret platform / vault | Tidak di-commit; di server diisi env platform |
-| `example` (`.env.example`) | Hanya nilai non-secret + default | **Kosong** |
-
-Untuk produksi, file `.env.production` boleh tidak ada di server jika platform menyuntikkan env langsung. Yang wajib sinkron adalah `.env.example` dan file yang memang ada. Menambah key baru tetap wajib lewat manifest, dan pipeline produksi wajib memverifikasi key tersedia.
-
----
-
-## 10. Modul Config Tunggal
-
-Jangan baca `process.env` di 40 file. Baca sekali, validasi, ekspor bertipe.
+## 8. Single Door in Code
 
 ```ts
-// src/server/core/config.ts
+// src/server/config/env.ts
 import { z } from 'zod'
 
-const schema = z.object({
+const Env = z.object({
   DATABASE_URL: z.string().url(),
   SESSION_SECRET: z.string().min(32),
-  PORT: z.coerce.number().default(3000),
-  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  VITE_API_BASE_URL: z.string().url(),
 })
 
-export const config = schema.parse(process.env)
+export const env = Env.parse(process.env)
 ```
 
-Manfaat: gagal cepat saat start (bukan saat request pertama), tipe aman, dan key yang dipakai sudah jelas. Checker tetap memindai nama key, termasuk yang lewat `config`.
+Rules:
+- Only this module reads `process.env` directly.
+- The rest of the app imports `env`.
+- `VITE_*` is accessed on the client via `import.meta.env.VITE_*` (only client scope).
+- No server secret may be imported by client code.
 
 ---
 
-## 11. CI & Deploy
+## 9. Git & CI
 
-```yaml
-# .github/workflows/ci.yml (potongan)
-- run: bun run env:check
-- run: bun run typecheck
-- run: bun test
-- run: bun run build
+`.gitignore` (minimum):
+
+```gitignore
+.env
+.env.*
+!.env.example
+!.env.manifest.json
 ```
 
-- CI memakai `.env.example` + secret CI; tidak butuh `.env.production` asli.
-- Deploy wajib gagal jika key manifest tidak tersedia di environment target.
-- Jangan pernah men-echo nilai env ke log; cetak nama key saja.
+CI/pre-commit:
+
+```bash
+bun run env:check --strict
+```
+
+Real values are stored in a secret manager / CI secrets (GitHub Actions Secrets/Variables per environment), not in repo.
 
 ---
 
-## 12. Anti-Pattern
+## 10. Review Checklist (Reject PR If Fails)
 
-- Menambah key hanya ke `.env.example`.
-- Menambah key ke `.env` lokal lalu berharap yang lain ikut.
-- Menyalin `.env.production` ke `.env.example` (secret bocor).
-- Memberi prefix `VITE_` pada key server agar "gampang dibaca".
-- Membiarkan key mati karena "takut ada yang butuh".
-- `Boolean(process.env.FEATURE)` untuk flag boolean (`"false"` bernilai truthy).
-- Dua tempat membaca setting yang sama dengan default berbeda.
-- Menyimpan `.env.production` di git karena "repo private".
-- Menghapus key dari kode tanpa menghapus dari manifest dan file env.
+- [ ] New env key exists in `config/env.manifest.json`.
+- [ ] `bun run env:check` passes.
+- [ ] All env files have the same key set (no "example only").
+- [ ] No dead key left after rename/delete (`env:prune`).
+- [ ] No secret value in `.env.example` or client code.
+- [ ] No server secret using `VITE_`/`PUBLIC_` prefix.
+- [ ] No scattered `process.env.X` outside config module.
+- [ ] Documentation changes the manifest, not random `.env` files.
 
 ---
 
-## 13. Checklist
+## 11. Summary
 
-- [ ] `config/env.manifest.json` ada dan mendefinisikan semua key.
-- [ ] `bun run env:check` lulus tanpa error.
-- [ ] Tidak ada key yang hanya ada di satu file.
-- [ ] Tidak ada key mati (`--strict` lulus atau `allowUnused` beralasan).
-- [ ] Secret tidak punya nilai di `.env.example`.
-- [ ] Key client berprefix `VITE_`/`PUBLIC_`; key server tidak.
-- [ ] `.gitignore` mengabaikan `.env*` kecuali `.env.example`.
-- [ ] Modul config tunggal memvalidasi env saat start.
-- [ ] CI menjalankan `env:check` sebelum build.
-- [ ] Value env/secret yang dibutuhkan CI/CD/production disimpan di **GitHub Actions Secrets/Variables** (fitur GitHub, per environment), selaras dengan manifest; jangan di-commit ke repo/release notes.
-- [ ] Setiap key baru di PR muncul di manifest **dan** semua file yang relevan.
+Manifest is the contract. Env files are derivatives. `env:check` is the gate. **No key is added, renamed, or removed without touching the manifest and syncing all files.**
