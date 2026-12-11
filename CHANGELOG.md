@@ -12,6 +12,11 @@ Release notes on GitHub should be generated from commits (`gh release create --g
 ### Added
 - (add unreleased items here)
 
+## [1.19.1] - 2026-12-11
+
+### Changed
+- Clarify greenfield stack selection from lightest to heaviest by resource budget and SEO (`Static Astro` → `Astro + @astrojs/vue islands` → `Vue 3 SPA` → `Nuxt 3 SSR`; `Bun + Elysia/Hono` with `Rust` for CPU-bound hot paths), while always honoring explicit user or existing repo stack choices first (`SKILL.md`, `references/stack-tooling.md`).
+
 ## [1.19.0] - 2026-12-11
 
 ### Changed
