@@ -11,3 +11,7 @@ Thumbs.db
 *.log
 .temp/
 .cache/
+
+# Local agent / tool workspace state (keep .agents/plugins/ tracked)
+.agents/skills/
+.emocis/
