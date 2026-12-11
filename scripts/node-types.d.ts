@@ -42,3 +42,20 @@ declare const process: {
   cwd(): string
   exit(code?: number): never
 }
+
+interface ImportMeta {
+  readonly main: boolean
+}
+
+declare module 'bun:test' {
+  export function describe(name: string, fn: () => void): void
+  export function test(name: string, fn: () => void): void
+  export function expect(actual: unknown): {
+    toBe(expected: unknown): void
+    toEqual(expected: unknown): void
+    toBeGreaterThanOrEqual(expected: number): void
+    toBeLessThan(expected: number): void
+    toContain(expected: unknown): void
+    toBeNull(): void
+  }
+}

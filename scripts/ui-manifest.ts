@@ -59,7 +59,9 @@ function fail(message: string): void {
   errors.push(message)
 }
 
-function parseHexColor(hex: string): [number, number, number] | null {
+export type ContrastResult = { pair: string; ratio: number; pass: boolean }
+
+export function parseHexColor(hex: string): [number, number, number] | null {
   const clean = hex.trim().replace(/^#/, '')
   if (/^[0-9a-fA-F]{3}$/.test(clean)) {
     return [
@@ -78,7 +80,7 @@ function parseHexColor(hex: string): [number, number, number] | null {
   return null
 }
 
-function relativeLuminance([r, g, b]: [number, number, number]): number {
+export function relativeLuminance([r, g, b]: [number, number, number]): number {
   const toLinear = (c: number): number => {
     const s = c / 255
     return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4
@@ -86,7 +88,7 @@ function relativeLuminance([r, g, b]: [number, number, number]): number {
   return 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b)
 }
 
-function contrastRatio(fgHex: string, bgHex: string): number | null {
+export function contrastRatio(fgHex: string, bgHex: string): number | null {
   const fg = parseHexColor(fgHex)
   const bg = parseHexColor(bgHex)
   if (!fg || !bg) return null
@@ -97,7 +99,62 @@ function contrastRatio(fgHex: string, bgHex: string): number | null {
   return Math.round(((lighter + 0.05) / (darker + 0.05)) * 100) / 100
 }
 
-if (!fs.existsSync(manifestPath)) {
+export function checkContrastPairs(
+  colors: Record<string, unknown>,
+  prefix = '',
+): { results: ContrastResult[]; failures: string[] } {
+  const pairs: Array<[string, string]> = [
+    ['ink', 'canvas'],
+    ['ink', 'surface'],
+    ['ink', 'surfaceRaised'],
+    ['textSecondary', 'canvas'],
+    ['textSecondary', 'surface'],
+  ]
+  const results: ContrastResult[] = []
+  const failures: string[] = []
+  for (const [fgKey, bgKey] of pairs) {
+    const fgVal = colors[fgKey]
+    const bgVal = colors[bgKey]
+    if (typeof fgVal !== 'string' || typeof bgVal !== 'string') continue
+    const ratio = contrastRatio(fgVal, bgVal)
+    if (ratio === null) continue
+    const pass = ratio >= 4.5
+    const label = prefix ? `${prefix}:${fgKey}/${bgKey}` : `${fgKey}/${bgKey}`
+    results.push({ pair: label, ratio, pass })
+    if (!pass) {
+      failures.push(`WCAG AA contrast fail for ${label} (${fgVal} on ${bgVal}): ${ratio}:1 < 4.5:1`)
+    }
+  }
+  return { results, failures }
+}
+
+export function extractDarkCssColors(cssText: string): Record<string, string> {
+  const darkBlockMatch = cssText.match(/(?:\.dark|\[data-theme=["']dark["']\])[^{]*\{([^}]*)\}/s)
+  if (!darkBlockMatch) return {}
+  const body = darkBlockMatch[1]
+  const readVar = (names: string[]): string | undefined => {
+    for (const name of names) {
+      const m = body.match(new RegExp(`${name}\\s*:\\s*(#[0-9a-fA-F]{3,6})`))
+      if (m) return m[1]
+    }
+    return undefined
+  }
+  const out: Record<string, string> = {}
+  const ink = readVar(['--ds-text-primary', '--color-ink', '--ink'])
+  const textSecondary = readVar(['--ds-text-secondary', '--color-text-secondary', '--text-secondary'])
+  const canvas = readVar(['--ds-canvas', '--color-canvas', '--canvas'])
+  const surface = readVar(['--ds-surface', '--color-surface', '--surface'])
+  const surfaceRaised = readVar(['--ds-surface-raised', '--color-surface-raised', '--surface-raised'])
+  if (ink) out.ink = ink
+  if (textSecondary) out.textSecondary = textSecondary
+  if (canvas) out.canvas = canvas
+  if (surface) out.surface = surface
+  if (surfaceRaised) out.surfaceRaised = surfaceRaised
+  return out
+}
+
+if (import.meta.main) {
+  if (!fs.existsSync(manifestPath)) {
   fail(`Manifest not found: ${manifestPath}. Run init-project.sh or create the file.`)
 } else {
   let raw: unknown
@@ -194,31 +251,24 @@ if (!fs.existsSync(manifestPath)) {
       }
     }
 
-    // WCAG AA contrast check on tokens.colors pairs
+    // WCAG AA contrast check on tokens.colors pairs (light) and .dark CSS block
+    const allContrastResults: ContrastResult[] = []
     if (isRecord(raw.tokens) && isRecord(raw.tokens.colors)) {
-      const colors = raw.tokens.colors
-      const pairs: Array<[string, string]> = [
-        ['ink', 'canvas'],
-        ['ink', 'surface'],
-        ['ink', 'surfaceRaised'],
-        ['textSecondary', 'canvas'],
-        ['textSecondary', 'surface'],
-      ]
-      const contrastResults: Array<{ pair: string; ratio: number; pass: boolean }> = []
-      for (const [fgKey, bgKey] of pairs) {
-        const fgVal = colors[fgKey]
-        const bgVal = colors[bgKey]
-        if (typeof fgVal !== 'string' || typeof bgVal !== 'string') continue
-        const ratio = contrastRatio(fgVal, bgVal)
-        if (ratio === null) continue
-        const pass = ratio >= 4.5
-        contrastResults.push({ pair: `${fgKey}/${bgKey}`, ratio, pass })
-        if (!pass) {
-          fail(`WCAG AA contrast fail for ${fgKey} (${fgVal}) on ${bgKey} (${bgVal}): ${ratio}:1 < 4.5:1`)
-        }
-      }
-      if (contrastResults.length > 0) summary.contrastChecks = contrastResults
+      const { results, failures } = checkContrastPairs(raw.tokens.colors)
+      allContrastResults.push(...results)
+      for (const msg of failures) fail(msg)
     }
+    if (!skipFiles && isRecord(design) && typeof design.tokensFile === 'string') {
+      const resolvedTokens = path.resolve(root, design.tokensFile)
+      if (fs.existsSync(resolvedTokens)) {
+        const cssText = fs.readFileSync(resolvedTokens, 'utf-8')
+        const darkColors = extractDarkCssColors(cssText)
+        const { results, failures } = checkContrastPairs(darkColors, 'dark')
+        allContrastResults.push(...results)
+        for (const msg of failures) fail(msg)
+      }
+    }
+    if (allContrastResults.length > 0) summary.contrastChecks = allContrastResults
   } else {
     fail('Manifest content must be a JSON object.')
   }
@@ -306,3 +356,4 @@ if (jsonMode) {
 }
 
 if (errors.length > 0) process.exit(1)
+}

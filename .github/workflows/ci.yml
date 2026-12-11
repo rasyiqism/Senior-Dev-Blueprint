@@ -21,6 +21,9 @@ jobs:
       - name: Validate Skill Integrity
         run: bun scripts/validate-skill.ts
 
+      - name: Run Script Unit Tests
+        run: bun test scripts/ui-manifest.test.ts
+
       - name: Check Shell Scripts Syntax
         run: |
           for script in scripts/*.sh; do
@@ -39,3 +42,4 @@ jobs:
           bun run env:check
           bun run structure:check
           bun run db:check
+          bun run ui:check
