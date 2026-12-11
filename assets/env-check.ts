@@ -2,16 +2,16 @@
 /**
  * Env Single-Source Checker.
  *
- * `config/env.manifest.json` adalah kontrak. File `.env*` hanyalah turunan.
+ * `config/env.manifest.json` is the contract. `.env*` files are only derived outputs.
  *
- *   bun run env:check              # validasi drift, key yatim, secret bocor
- *   bun run env:check --strict     # key tak terpakai di kode = error (cocok untuk CI)
- *   bun run env:fix                # isi key yang hilang di SEMUA file + regenerate .env.example
- *   bun run env:prune              # hapus key yang tidak ada di manifest
- *   bun run env:init               # buat file env + .gitignore dari manifest
- *   bun run env:check --json       # output mesin
+ *   bun run env:check              # validate drift, orphan keys, and leaked secrets
+ *   bun run env:check --strict     # unused keys in code = error (suitable for CI)
+ *   bun run env:fix                # fill missing keys in ALL files + regenerate .env.example
+ *   bun run env:prune              # remove keys that are not in the manifest
+ *   bun run env:init               # create env files + .gitignore from the manifest
+ *   bun run env:check --json       # machine-readable output
  *
- * Exit 1 jika ada error (atau warning unused saat --strict).
+ * Exit 1 if there are errors (or unused-key warnings in --strict mode).
  */
 import fs from 'node:fs'
 import path from 'node:path'
@@ -53,11 +53,11 @@ if (has('--help') || has('-h')) {
   console.log(`Env Single-Source Checker
 
   --manifest <path>   default: config/env.manifest.json
-  --json              output JSON untuk agen/CI
-  --strict            key tak terpakai di kode dianggap error
-  --fix               isi key hilang di semua file + regenerate .env.example
-  --prune             hapus key yang tidak ada di manifest
-  --init              buat file env & .gitignore dari manifest
+  --json              JSON output for agents/CI
+  --strict            treat unused code keys as errors
+  --fix               fill missing keys in all files + regenerate .env.example
+  --prune             remove keys that are not in the manifest
+  --init              create env files & .gitignore from the manifest
 `)
   process.exit(0)
 }
@@ -146,8 +146,8 @@ function exampleValue(variable: VarDef): string {
 
 function renderExample(manifest: Manifest): string {
   const lines: string[] = [
-    '# Env template — DIBANGKITKAN dari config/env.manifest.json.',
-    '# Jangan edit manual. Ubah manifest lalu jalankan: bun run env:fix',
+    '# Env template — GENERATED from config/env.manifest.json.',
+    '# Do not edit manually. Update the manifest, then run: bun run env:fix',
     '',
   ]
   for (const variable of manifest.vars) {
@@ -193,7 +193,7 @@ function ensureGitignore(): void {
   if (ignoresEnv && (hasNegation || !lines.some((l) => l === '.env*' || l === '.env.*'))) return
   const block = [
     '',
-    '# env — rahasia tidak boleh masuk git',
+    '# env — secrets must not be committed',
     '.env',
     '.env.*',
     '!.env.example',
@@ -254,14 +254,14 @@ function scanCode(manifest: Manifest, manifestFile: string): string {
     if (key) referenced.add(key)
   }
   for (const key of referenced) {
-    if (!manifestKeys.has(key)) fail(`Kode memakai "${key}" tetapi tidak ada di manifest.`)
+    if (!manifestKeys.has(key)) fail(`Code references "${key}" but it is not in the manifest.`)
   }
-  return `${manifestKeys.size} key, ${referenced.size} referensi kode`
+  return `${manifestKeys.size} keys, ${referenced.size} code references`
 }
 
 // ---------------------------------------------------------------- load
 if (!fs.existsSync(manifestPath)) {
-  console.error(`❌ Manifest tidak ditemukan: ${manifestPath}\n   Buat dari templates, atau jalankan: bun scripts/env-check.ts --init`)
+  console.error(`❌ Manifest not found: ${manifestPath}\n   Create it from templates, or run: bun scripts/env-check.ts --init`)
   process.exit(1)
 }
 
@@ -269,37 +269,37 @@ let manifest: Manifest
 try {
   manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf-8')) as Manifest
 } catch (error) {
-  console.error(`❌ Manifest bukan JSON valid: ${error instanceof Error ? error.message : String(error)}`)
+  console.error(`❌ Manifest is not valid JSON: ${error instanceof Error ? error.message : String(error)}`)
   process.exit(1)
 }
 
 const envNames = Array.isArray(manifest.environments) ? manifest.environments : []
 const files = manifest.files ?? {}
 
-if (!Array.isArray(manifest.vars) || manifest.vars.length === 0) fail('Manifest wajib punya "vars" berisi minimal satu variabel.')
-if (envNames.length === 0) fail('Manifest wajib punya "environments" (mis. ["local","sandbox","production"]).')
-if (typeof files.example !== 'string') fail('Manifest "files.example" wajib ada.')
+if (!Array.isArray(manifest.vars) || manifest.vars.length === 0) fail('Manifest must have "vars" with at least one variable.')
+if (envNames.length === 0) fail('Manifest must have "environments" (e.g. ["local","sandbox","production"]).')
+if (typeof files.example !== 'string') fail('Manifest "files.example" is required.')
 
 const seenKeys = new Set<string>()
 for (const [index, variable] of (manifest.vars ?? []).entries()) {
   const label = variable?.key ?? `vars[${index}]`
   if (!variable || typeof variable.key !== 'string') {
-    fail(`${label}: "key" wajib berupa string.`)
+    fail(`${label}: "key" must be a string.`)
     continue
   }
-  if (!KEY_PATTERN.test(variable.key)) fail(`${label}: key harus UPPER_SNAKE_CASE.`)
-  if (seenKeys.has(variable.key)) fail(`Key duplikat di manifest: ${variable.key}.`)
+  if (!KEY_PATTERN.test(variable.key)) fail(`${label}: key must be UPPER_SNAKE_CASE.`)
+  if (seenKeys.has(variable.key)) fail(`Duplicate key in manifest: ${variable.key}.`)
   seenKeys.add(variable.key)
   if (variable.scope !== 'server' && variable.scope !== 'client') {
-    fail(`${label}: "scope" harus "server" atau "client".`)
+    fail(`${label}: "scope" must be "server" or "client".`)
   }
   const isClient = variable.scope === 'client'
   const prefixed = CLIENT_PREFIXES.some((prefix) => variable.key.startsWith(prefix))
-  if (isClient && !prefixed) fail(`${label}: variabel client wajib berprefix VITE_ atau PUBLIC_.`)
-  if (!isClient && prefixed) fail(`${label}: variabel server tidak boleh berprefix VITE_/PUBLIC_ (bocor ke bundle).`)
-  if (isClient && variable.secret) fail(`${label}: variabel client tidak boleh secret.`)
+  if (isClient && !prefixed) fail(`${label}: client variables must use a VITE_ or PUBLIC_ prefix.`)
+  if (!isClient && prefixed) fail(`${label}: server variables must not use VITE_/PUBLIC_ prefixes (they leak into the bundle).`)
+  if (isClient && variable.secret) fail(`${label}: client variables must not be secret.`)
   for (const env of variable.required ?? []) {
-    if (!envNames.includes(env)) fail(`${label}: "required" memuat environment tak dikenal: ${env}.`)
+    if (!envNames.includes(env)) fail(`${label}: "required" contains unknown environment: ${env}.`)
   }
 }
 
@@ -317,7 +317,7 @@ if (doInit) {
     const file = files[env]
     if (!file || fs.existsSync(file)) continue
     const lines = vars.map((variable) => `${variable.key}=${valueFor(env, variable)}`)
-    writeText(file, `# ${env} — dibangkitkan dari ${manifestPath}\n${lines.join('\n')}\n`)
+    writeText(file, `# ${env} — generated from ${manifestPath}\n${lines.join('\n')}\n`)
   }
   ensureGitignore()
 }
@@ -350,72 +350,72 @@ const exampleText = readText(files.example)
 for (const env of envNames) {
   const file = files[env]
   if (!file) {
-    fail(`Manifest tidak punya "files.${env}".`)
+    fail(`Manifest is missing "files.${env}".`)
     continue
   }
   const text = readText(file)
   if (text === null) {
-    warn(`File ${file} belum ada (jalankan --init atau --fix).`)
+    warn(`File ${file} does not exist yet (run --init or --fix).`)
     continue
   }
   const parsed = parseEnv(text)
-  for (const duplicate of parsed.duplicates) fail(`${file}: key duplikat "${duplicate}".`)
+  for (const duplicate of parsed.duplicates) fail(`${file}: duplicate key "${duplicate}".`)
   for (const variable of manifest.vars) {
     if (!parsed.entries.has(variable.key)) {
-      fail(`${file}: "${variable.key}" hilang (drift). Jalankan: bun run env:fix`)
+      fail(`${file}: "${variable.key}" is missing (drift). Run: bun run env:fix`)
       continue
     }
     const value = parsed.entries.get(variable.key) ?? ''
     if ((variable.required ?? []).includes(env) && value === '') {
-      fail(`${file}: "${variable.key}" wajib untuk ${env} tetapi kosong.`)
+      fail(`${file}: "${variable.key}" is required for ${env} but is empty.`)
     }
-    if (value !== '' && PLACEHOLDER.test(value)) warn(`${file}: "${variable.key}" masih placeholder.`)
+    if (value !== '' && PLACEHOLDER.test(value)) warn(`${file}: "${variable.key}" is still a placeholder.`)
     else if (variable.secret && value !== '' && value.length < 16) {
-      warn(`${file}: "${variable.key}" pendek (<16 karakter) untuk sebuah secret.`)
+      warn(`${file}: "${variable.key}" is short (<16 characters) for a secret.`)
     }
   }
   const known = new Set(manifest.vars.map((v) => v.key))
   for (const key of parsed.entries.keys()) {
-    if (!known.has(key)) fail(`${file}: "${key}" tidak ada di manifest (key mati). Jalankan: bun run env:prune`)
+    if (!known.has(key)) fail(`${file}: "${key}" is not in the manifest (dead key). Run: bun run env:prune`)
   }
 }
 
 if (exampleText === null) {
-  fail(`${files.example} belum ada. Jalankan: bun run env:fix`)
+  fail(`${files.example} does not exist. Run: bun run env:fix`)
 } else {
   const parsed = parseEnv(exampleText)
-  for (const duplicate of parsed.duplicates) fail(`${files.example}: key duplikat "${duplicate}".`)
+  for (const duplicate of parsed.duplicates) fail(`${files.example}: duplicate key "${duplicate}".`)
   const known = new Set(manifest.vars.map((v) => v.key))
   for (const variable of manifest.vars) {
-    if (!parsed.entries.has(variable.key)) fail(`${files.example}: "${variable.key}" hilang. Jalankan: bun run env:fix`)
+    if (!parsed.entries.has(variable.key)) fail(`${files.example}: "${variable.key}" is missing. Run: bun run env:fix`)
   }
   for (const key of parsed.entries.keys()) {
-    if (!known.has(key)) fail(`${files.example}: "${key}" tidak ada di manifest. Jalankan: bun run env:prune`)
+    if (!known.has(key)) fail(`${files.example}: "${key}" is not in the manifest. Run: bun run env:prune`)
   }
   for (const variable of manifest.vars) {
     const value = parsed.entries.get(variable.key) ?? ''
-    if (variable.secret && value !== '') fail(`${files.example}: secret "${variable.key}" tidak boleh punya nilai di template.`)
+    if (variable.secret && value !== '') fail(`${files.example}: secret "${variable.key}" must not have a value in the template.`)
   }
 }
 
 // gitignore
 const gitignore = readText('.gitignore')
 if (gitignore === null) {
-  fail('.gitignore tidak ada. Secret bisa ikut ter-commit. Jalankan: bun run env:check --init')
+  fail('.gitignore is missing. Secrets could be committed. Run: bun run env:check --init')
 } else {
   const lines = gitignore.split(/\r?\n/).map((line) => line.trim())
   const ignoresEnv = lines.some((line) => ['.env', '/.env', '.env*', '.env.*', '*.env'].includes(line))
   const broadPattern = lines.some((line) => line === '.env*' || line === '.env.*')
   const negation = lines.includes('!.env.example')
-  if (!ignoresEnv) fail('.gitignore belum mengabaikan .env (jalankan: bun run env:check --init).')
-  if (broadPattern && !negation) warn('.gitignore memakai .env* tanpa "!.env.example"; template ikut terabaikan.')
+  if (!ignoresEnv) fail('.gitignore does not ignore .env (run: bun run env:check --init).')
+  if (broadPattern && !negation) warn('.gitignore uses .env* without "!.env.example"; the template will also be ignored.')
 }
 
 scanCode(manifest, manifestPath)
 
 for (const key of unused) {
-  if (strict) fail(`Manifest "${key}" tidak dipakai di kode. Hapus, atau tandai "allowUnused": true.`)
-  else warn(`Manifest "${key}" tidak dipakai di kode. Hapus, atau tandai "allowUnused": true.`)
+  if (strict) fail(`Manifest key "${key}" is not used in code. Remove it, or mark "allowUnused": true.`)
+  else warn(`Manifest key "${key}" is not used in code. Remove it, or mark "allowUnused": true.`)
 }
 
 // ---------------------------------------------------------------- report
@@ -436,23 +436,23 @@ function report(): void {
   }
   console.log('🔐 Env Single-Source Check\n')
   console.log(`Manifest : ${manifestPath}`)
-  console.log(`Env      : ${envNames.join(', ')} (${manifest.vars.length} variabel)`)
+  console.log(`Env      : ${envNames.join(', ')} (${manifest.vars.length} variables)`)
   if (changed.length > 0) {
-    console.log('\n✍️  Diubah:')
+    console.log('\n✍️  Changed:')
     for (const file of [...new Set(changed)]) console.log(`  - ${file}`)
   }
   if (warnings.length > 0) {
-    console.log('\n⚠️  Peringatan:')
+    console.log('\n⚠️  Warnings:')
     for (const warning of warnings.slice(0, 40)) console.log(`  ! ${warning}`)
-    if (warnings.length > 40) console.log(`  ! ...dan ${warnings.length - 40} lainnya.`)
+    if (warnings.length > 40) console.log(`  ! ...and ${warnings.length - 40} more.`)
   }
   if (errors.length > 0) {
-    console.log('\n❌ Error:')
+    console.log('\n❌ Errors:')
     for (const error of errors.slice(0, 60)) console.log(`  ✗ ${error}`)
-    if (errors.length > 60) console.log(`  ✗ ...dan ${errors.length - 60} lainnya.`)
-    console.log('\nDrift diperbaiki dengan: bun run env:fix && bun run env:prune')
+    if (errors.length > 60) console.log(`  ✗ ...and ${errors.length - 60} more.`)
+    console.log('\nFix drift with: bun run env:fix && bun run env:prune')
   } else {
-    console.log('\n✅ Semua file env sinkron dengan manifest.')
+    console.log('\n✅ All env files are in sync with the manifest.')
   }
 }
 

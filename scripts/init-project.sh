@@ -182,9 +182,9 @@ fi
 if command -v bun >/dev/null 2>&1; then
   echo "Initializing env files from config/env.manifest.json..."
   (cd "$RESOLVED_TARGET" && bun scripts/env-check.ts --init >/dev/null 2>&1) || \
-    echo "  ! env:init gagal; jalankan manual: bun run env:init"
+    echo "  ! env:init failed; run manually: bun run env:init"
 else
-  echo "  ! Bun tidak ditemukan; jalankan manual: bun run env:init"
+  echo "  ! Bun not found; run manually: bun run env:init"
 fi
 
 # 5. Link Senior Dev Blueprint into the Project
@@ -196,11 +196,11 @@ echo "🎉 Project scaffolded successfully at $RESOLVED_TARGET!"
 echo "To get started:"
 echo "  cd $RESOLVED_TARGET"
 echo "  bun install"
-echo "  bun run db:seed   # data demo hanya lewat seed, bukan hardcoded di UI"
-echo "  bun run ui:check  # validasi docs/ui-manifest.json (memori UI proyek)"
-echo "  bun run env:check # pastikan semua file .env sinkron dengan manifest"
-echo "  bun run structure:check # budget baris, siklus & barrel file"
-echo "  bun run db:check         # tidak ada foreign key di database"
+echo "  bun run db:seed   # demo data only via seed, never hardcoded in UI"
+echo "  bun run ui:check  # validate docs/ui-manifest.json (project UI memory)"
+echo "  bun run env:check # ensure all .env files are in sync with the manifest"
+echo "  bun run structure:check # line budgets, cycles & barrel files"
+echo "  bun run db:check         # no foreign keys in the database"
 echo "  bun run dev"
   echo "  # release/deploy: prebuilt image in CI, pull image by digest on VPS (docs/release-runbook.md)"
 echo "=========================================================="

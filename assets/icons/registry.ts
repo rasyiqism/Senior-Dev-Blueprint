@@ -8,8 +8,8 @@ import AiLogoIcon from './AiLogoIcon.vue'
 import SystemIcon from './SystemIcon.vue'
 
 /**
- * Peta nama ikon -> komponen kategori. Nama pertama menang, jadi alias historis
- * (mis. 'home' vs 'beranda') tetap menunjuk ikon yang sama.
+ * Icon name -> category component map. The first name wins, so historical
+ * aliases (e.g. 'home' vs 'beranda') still point to the same icon.
  */
 const ICONS: Record<string, Component> = {
   home: NavIcon, beranda: NavIcon, explore: NavIcon, jelajah: NavIcon, sibio: NavIcon, bio: NavIcon,
@@ -68,5 +68,5 @@ const ICONS: Record<string, Component> = {
 
 export const resolveIcon = (name: string): Component | undefined => ICONS[name]
 
-/** Semua nama ikon yang didukung, urut abjad. */
+/** All supported icon names, sorted alphabetically. */
 export const ICON_NAMES: string[] = Object.keys(ICONS).sort()

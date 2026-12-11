@@ -3,27 +3,27 @@
  *
  * Copy to `src/server/db/seed.ts` (init-project.sh does this automatically).
  *
- * Hukum:
- *  - Semua data demo HANYA hidup di sini, bukan di komponen/route.
- *  - Deterministik: ID, waktu, dan nilai tetap.
- *  - Idempoten: upsert, aman dijalankan berkali-kali.
- *  - Menolak produksi untuk data demo (butuh dua gerbang eksplisit).
- *  - Satu transaksi: gagal di tengah = tidak ada data setengah jadi.
+ * Rules:
+ *  - All demo data lives ONLY here, not in components/routes.
+ *  - Deterministic: IDs, timestamps, and values are fixed.
+ *  - Idempotent: upsert, safe to run multiple times.
+ *  - Rejects production for demo data (requires two explicit gates).
+ *  - One transaction: a mid-run failure leaves no half-written data.
  *
- * Pemakaian:
- *   bun run db:seed            # isi data demo (non-production)
- *   bun run db:seed --reset    # hapus lalu isi ulang (non-production)
- *   bun run db:seed:reference  # hanya reference data, boleh di production
+ * Usage:
+ *   bun run db:seed            # fill demo data (non-production)
+ *   bun run db:seed --reset    # delete then refill (non-production)
+ *   bun run db:seed:reference  # reference data only, allowed in production
  */
 import { eq } from 'drizzle-orm'
 import { db, users, orders } from './schema'
 
 export const SEED_VERSION = 1
 
-/** Waktu tetap agar output stabil di semua mesin. */
+/** Fixed timestamp so output is stable across machines. */
 export const SEED_NOW = new Date('2026-01-01T00:00:00+07:00')
 
-/** ID tetap dan mudah dibaca — bukan UUID acak. */
+/** Fixed, readable IDs — not random UUIDs. */
 const IDS = {
   owner: 'usr_seed_owner',
   staff: 'usr_seed_staff',
@@ -61,30 +61,30 @@ function isProduction(): boolean {
 }
 
 /**
- * Dua gerbang untuk produksi: flag CLI (`--force`) DAN env eksplisit.
- * Data demo tetap dilarang di produksi, bahkan dengan kedua gerbang.
+ * Two gates for production: CLI flag (`--force`) AND an explicit env var.
+ * Demo data remains forbidden in production, even with both gates.
  */
 function assertSeedAllowed(mode: SeedMode, opts: SeedOptions): void {
   if (!isProduction()) return
   if (mode === 'reference') return
   if (opts.force && process.env.SEED_ALLOW_PRODUCTION === 'true') {
     throw new Error(
-      'Data demo tidak boleh di-seed ke production. Gunakan mode reference untuk role/plan/pajak.',
+      'Demo data must not be seeded into production. Use reference mode for roles/plans/taxes.',
     )
   }
   throw new Error(
-    'Menolak seed demo di production. Set NODE_ENV≠production, atau jalankan seed:reference.',
+    'Refusing to seed demo data in production. Set NODE_ENV!=production, or run seed:reference.',
   )
 }
 
 function assertResetAllowed(reset: boolean): void {
   if (reset && isProduction()) {
-    throw new Error('--reset dilarang di production. Hapus data secara eksplisit lewat prosedur aman.')
+    throw new Error('--reset is forbidden in production. Delete data explicitly through a safe procedure.')
   }
 }
 
 async function resetDemoData(): Promise<void> {
-  // Urutan: anak dulu, induk kemudian (meski tanpa FK, tetap rapi).
+  // Order: children first, then parents (keeps things tidy even without FKs).
   for (const order of SEED_ORDERS) {
     await db.delete(orders).where(eq(orders.id, order.id))
   }
@@ -99,7 +99,7 @@ export async function seedDemo(opts: SeedOptions = {}): Promise<void> {
 
   if (opts.reset) {
     await resetDemoData()
-    console.log('[seed] demo data direset')
+    console.log('[seed] demo data reset')
   }
 
   await db.transaction(async (tx) => {
@@ -130,17 +130,17 @@ export async function seedDemo(opts: SeedOptions = {}): Promise<void> {
   })
 
   console.log(
-    `[seed] v${SEED_VERSION} selesai: ${SEED_USERS.length} users, ${SEED_ORDERS.length} orders`,
+    `[seed] v${SEED_VERSION} done: ${SEED_USERS.length} users, ${SEED_ORDERS.length} orders`,
   )
 }
 
 /**
- * Reference data (role, permission, plan, pajak, provinsi) boleh masuk production.
- * Tetap idempoten dan berversi. Jangan masukkan user/order/testimoni di sini.
+ * Reference data (roles, permissions, plans, taxes, provinces) may be seeded in production.
+ * Still idempotent and versioned. Do not put users/orders/testimonials here.
  */
 export async function seedReference(): Promise<void> {
-  // Contoh: await db.insert(plans).values(REFERENCE_PLANS).onConflictDoNothing()
-  console.log(`[seed] v${SEED_VERSION} reference data (idempoten) selesai`)
+  // Example: await db.insert(plans).values(REFERENCE_PLANS).onConflictDoNothing()
+  console.log(`[seed] v${SEED_VERSION} reference data (idempotent) done`)
 }
 
 if (import.meta.main) {
@@ -151,7 +151,7 @@ if (import.meta.main) {
   seedReference()
     .then(() => (referenceOnly ? undefined : seedDemo({ reset, force })))
     .catch((error) => {
-      console.error('[seed] gagal:', error)
+      console.error('[seed] failed:', error)
       process.exit(1)
     })
 }

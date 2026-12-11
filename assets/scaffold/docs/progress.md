@@ -1,21 +1,21 @@
 # Progress Log
 
-Catat progres per checkpoint. Satu entri = satu tahap/masalah yang selesai + verifikasi + commit.
+Record progress per checkpoint. One entry = one completed stage/issue + verification + commit.
 
-## Format entri
+## Entry format
 
-### YYYY-MM-DD HH:MM — <judul checkpoint>
-- **Scope:** apa yang dikerjakan (dan yang sengaja tidak dikerjakan)
-- **Perubahan:** file/perilaku utama
-- **Verifikasi:** perintah yang dijalankan + hasil ringkas (atau blocker yang jujur)
-- **Risiko/next:** risiko tersisa, follow-up, atau keputusan
+### YYYY-MM-DD HH:MM — <checkpoint title>
+- **Scope:** what was done (and what was intentionally not done)
+- **Changes:** main files/behavior
+- **Verification:** commands run + brief result (or an honest blocker)
+- **Risks/next:** remaining risks, follow-ups, or decisions
 - **Commit:** `<sha> <conventional-commit-message>`
 
-## Entri
+## Entries
 
-### <isi tanggal> — Scaffold initialized
+### <fill date> — Scaffold initialized
 - **Scope:** initial scaffold
-- **Perubahan:** project structure, guardrails, env manifest, UI manifest, deploy templates
-- **Verifikasi:** `bun run typecheck` / `bun run build` / `bun test` (catat hasil)
-- **Risiko/next:** isi env real via GitHub Actions Secrets/Variables; set deploy target
+- **Changes:** project structure, guardrails, env manifest, UI manifest, deploy templates
+- **Verification:** `bun run typecheck` / `bun run build` / `bun test` (record results)
+- **Risks/next:** fill real env values via GitHub Actions Secrets/Variables; set deploy target
 - **Commit:** <sha>

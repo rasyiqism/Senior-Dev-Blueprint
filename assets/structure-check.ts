@@ -2,15 +2,15 @@
 /**
  * Structure & Modularity Checker.
  *
- * Menegakkan hukum codebase: file tidak menumpuk, dependensi satu arah,
- * tanpa barrel, tanpa siklus, tanpa util "gudang sampah".
+ * Enforces codebase rules: no bloated files, one-way dependencies,
+ * no barrels, no cycles, no "junk drawer" utils.
  *
  *   bun run structure:check
  *   bun run structure:check --json
- *   bun run structure:check --strict   # warning ikut menggagalkan
+ *   bun run structure:check --strict   # treat warnings as errors
  *   bun run structure:check --config path/to/structure.config.json
  *
- * Exit 1 jika ada pelanggaran keras.
+ * Exit 1 if there are hard violations.
  */
 import fs from 'node:fs'
 import path from 'node:path'
@@ -52,8 +52,8 @@ if (has('--help') || has('-h')) {
   console.log(`Structure & Modularity Checker
 
   --config <path>   default: structure.config.json
-  --json            output mesin
-  --strict          warning ikut dianggap error
+  --json            machine-readable output
+  --strict          treat warnings as errors
 `)
   process.exit(0)
 }
@@ -78,11 +78,11 @@ if (fs.existsSync(configPath)) {
   try {
     config = JSON.parse(fs.readFileSync(configPath, 'utf-8')) as Config
   } catch (error) {
-    console.error(`❌ Config bukan JSON valid: ${error instanceof Error ? error.message : String(error)}`)
+    console.error(`❌ Config is not valid JSON: ${error instanceof Error ? error.message : String(error)}`)
     process.exit(1)
   }
 } else {
-  warn(`Config ${configPath} tidak ada; memakai default longgar.`)
+  warn(`Config ${configPath} not found; using loose defaults.`)
 }
 
 const include = config.include ?? ['src']
@@ -185,7 +185,7 @@ for (const [file, text] of contents) {
   if (limit === undefined) continue
   if (lines > limit) {
     const label = budget?.label ?? 'file'
-    fail(`${file}: ${lines} baris > batas ${limit} (${label}). Pecah sekarang, jangan menunda.`)
+    fail(`${file}: ${lines} lines > ${limit} limit (${label}). Split it now, don't defer.`)
   }
 }
 sizes.sort((a, b) => b.lines - a.lines)
@@ -265,7 +265,7 @@ if (config.forbidBarrelFiles !== false) {
       .filter((line) => line !== '' && !line.startsWith('//') && !line.startsWith('/*') && !line.startsWith('*') && !line.endsWith('*/'))
     if (meaningful.length === 0) continue
     const onlyReexports = meaningful.every((line) => /^export\s+(?:\*|\{[^}]*\})\s+from\s+['"]/.test(line))
-    if (onlyReexports) fail(`${file}: barrel file (re-export). Impor langsung ke sumbernya.`)
+    if (onlyReexports) fail(`${file}: barrel file (re-export). Import directly from the source.`)
   }
 }
 
@@ -303,7 +303,7 @@ for (const rule of config.forbidCrossLayer ?? []) {
     if (!matches(file, rule.from)) continue
     for (const target of targets) {
       if (!matches(target, rule.to)) continue
-      fail(`${file}: ${rule.message ?? `dilarang mengimpor ${target}`} (${target})`)
+      fail(`${file}: ${rule.message ?? `importing ${target} is forbidden`} (${target})`)
     }
   }
 }
@@ -321,7 +321,7 @@ if (moduleRoot) {
       if (toModule === fromModule) continue
       const inner = rest.slice(toModule.length + 1)
       if (modulePublic.has(inner) || modulePublic.has(path.basename(inner))) continue
-      fail(`${file}: deep import ke internal modul "${toModule}" (${inner}). Gunakan file publik: ${[...modulePublic].join(', ')}.`)
+      fail(`${file}: deep import into internal module "${toModule}" (${inner}). Use a public file: ${[...modulePublic].join(', ')}.`)
     }
   }
 }
@@ -334,11 +334,11 @@ for (const [file, text] of contents) {
   if (isExempt(file)) continue
   const declarations = [...text.matchAll(/^\s*export\s+(?:default\s+)?(?:async\s+)?(function|class|const|let|var|interface|type|enum)\s+([A-Za-z0-9_]+)/gm)]
   if (declarations.length > maxExports) {
-    warn(`${file}: ${declarations.length} export > ${maxExports}. Pecah per peran/domain.`)
+    warn(`${file}: ${declarations.length} exports > ${maxExports}. Split by role/domain.`)
   }
   const base = path.basename(file).replace(/\.[^.]+$/, '')
   if (['utils', 'helpers', 'misc'].includes(base) && declarations.length > junkMax) {
-    warn(`${file}: util "gudang sampah" (${declarations.length} export). Pecah per domain (currency, date, string, ...).`)
+    warn(`${file}: "junk drawer" util (${declarations.length} exports). Split by domain (currency, date, string, ...).`)
   }
   for (const match of declarations) {
     const kind = match[1]
@@ -351,7 +351,7 @@ for (const [file, text] of contents) {
 
 for (const [name, owners] of exportedNames) {
   if (owners.size < 2 || allowDuplicate.has(name) || name.length <= 3) continue
-  warn(`"${name}" didefinisikan di ${owners.size} file (${[...owners].join(', ')}). Kandidat duplikasi — terapkan DRY.`)
+  warn(`"${name}" is defined in ${owners.size} files (${[...owners].join(', ')}). Duplication candidate — apply DRY.`)
 }
 
 // ---------------------------------------------------------------- report
@@ -367,23 +367,23 @@ if (jsonMode) {
   console.log(JSON.stringify({ ok: errors.length === 0, ...summary, errors, warnings }, null, 2))
 } else {
   console.log('🧱 Structure & Modularity Check\n')
-  console.log(`File     : ${summary.files}`)
-  console.log(`Total    : ${summary.totalLines} baris`)
-  console.log('Terbesar :')
+  console.log(`Files    : ${summary.files}`)
+  console.log(`Total    : ${summary.totalLines} lines`)
+  console.log('Largest  :')
   for (const item of summary.largest) console.log(`  - ${item.file} (${item.lines})`)
 
   if (warnings.length > 0) {
-    console.log('\n⚠️  Peringatan:')
+    console.log('\n⚠️  Warnings:')
     for (const warning of warnings.slice(0, 40)) console.log(`  ! ${warning}`)
-    if (warnings.length > 40) console.log(`  ! ...dan ${warnings.length - 40} lainnya.`)
+    if (warnings.length > 40) console.log(`  ! ...and ${warnings.length - 40} more.`)
   }
   if (errors.length > 0) {
-    console.log('\n❌ Error:')
+    console.log('\n❌ Errors:')
     for (const error of errors.slice(0, 60)) console.log(`  ✗ ${error}`)
-    if (errors.length > 60) console.log(`  ✗ ...dan ${errors.length - 60} lainnya.`)
-    console.log('\nPecah file, arahkan impor satu arah, dan hapus barrel. Jangan menunda refactor.')
+    if (errors.length > 60) console.log(`  ✗ ...and ${errors.length - 60} more.`)
+    console.log('\nSplit files, keep imports one-way, and remove barrels. Do not defer refactors.')
   } else {
-    console.log('\n✅ Struktur modular & dependensi satu arah.')
+    console.log('\n✅ Modular structure & one-way dependencies.')
   }
 }
 

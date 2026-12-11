@@ -29,17 +29,17 @@
     {
       "from": "src/client/**",
       "to": "src/server/**",
-      "message": "Client tidak boleh mengimpor kode server (rahasia & bundel bocor)."
+      "message": "Client must not import server code (secrets & bundle leak)."
     },
     {
       "from": "src/server/**",
       "to": "src/client/**",
-      "message": "Server tidak boleh mengimpor kode client (dependency terbalik)."
+      "message": "Server must not import client code (reversed dependency)."
     },
     {
       "from": "src/shared/**",
       "to": "src/{client,server}/**",
-      "message": "Shared harus bebas dari client/server; hanya tipe, validasi, dan konstanta."
+      "message": "Shared must be free of client/server; only types, validation, and constants."
     }
   ],
   "aliases": {

@@ -1,6 +1,6 @@
 /**
  * Generic In-Memory Cache with Request Coalescing (Single-Flight) & Stale-While-Revalidate.
- * Mencegah cache stampede (thundering herd) pada endpoint publik & hot-query database.
+ * Prevents cache stampedes (thundering herd) on public endpoints and hot database queries.
  */
 
 export interface CacheOptions {
@@ -40,7 +40,7 @@ export class InMemoryCache<T = any> {
   }
 
   /**
-   * Mengambil item dari cache jika belum kedaluwarsa.
+   * Retrieves an item from the cache if it has not expired.
    */
   get(key: string): T | undefined {
     const entry = this.store.get(key);
@@ -53,7 +53,7 @@ export class InMemoryCache<T = any> {
   }
 
   /**
-   * Mengambil item dari cache, mengizinkan data stale (basi) jika ada.
+   * Retrieves an item from the cache, allowing stale data if present.
    */
   getRaw(key: string): { data: T; isStale: boolean } | undefined {
     const entry = this.store.get(key);
@@ -63,7 +63,7 @@ export class InMemoryCache<T = any> {
   }
 
   /**
-   * Menyimpan item ke cache dengan TTL tertentu.
+   * Stores an item in the cache with a given TTL.
    */
   set(key: string, data: T, ttlMs?: number): void {
     if (this.store.size >= this.maxEntries) {
@@ -80,7 +80,7 @@ export class InMemoryCache<T = any> {
 
   /**
    * Request coalescing (single-flight) execution.
-   * Semua pemanggil yang meminta key yang sama secara bersamaan akan berbagi SATU Promise compute.
+   * All callers requesting the same key at the same time share ONE compute Promise.
    */
   async singleFlight(key: string, compute: () => Promise<T>): Promise<T> {
     const existing = this.inflight.get(key);
@@ -95,8 +95,8 @@ export class InMemoryCache<T = any> {
   }
 
   /**
-   * Ambil data dari cache jika fresh. Jika miss/expired, lakukan single-flight computation.
-   * Mendukung opsi `staleWhileRevalidate`.
+   * Return cached data when fresh. On miss/expiry, run a single-flight computation.
+   * Supports the `staleWhileRevalidate` option.
    */
   async getOrCompute(
     key: string,
@@ -111,9 +111,9 @@ export class InMemoryCache<T = any> {
       return raw.data;
     }
 
-    // 2. Cache HIT tapi Stale (Stale-While-Revalidate)
+    // 2. Cache HIT but Stale (Stale-While-Revalidate)
     if (raw && raw.isStale && options.staleWhileRevalidate) {
-      // Jalankan background refresh via single-flight tanpa memblokir return
+      // Run a background refresh via single-flight without blocking the return
       this.singleFlight(key, async () => {
         try {
           const fresh = await compute();
@@ -127,7 +127,7 @@ export class InMemoryCache<T = any> {
       return raw.data;
     }
 
-    // 3. Cache MISS atau expired tanpa SWR: Single-flight compute & cache
+    // 3. Cache MISS or expired without SWR: Single-flight compute & cache
     return this.singleFlight(key, async () => {
       const fresh = await compute();
       this.set(key, fresh, ttl);
@@ -136,7 +136,7 @@ export class InMemoryCache<T = any> {
   }
 
   /**
-   * Menghapus cache spesifik berdasarkan key.
+   * Deletes a specific cache entry by key.
    */
   delete(key: string): boolean {
     this.inflight.delete(key);
@@ -144,7 +144,7 @@ export class InMemoryCache<T = any> {
   }
 
   /**
-   * Menghapus seluruh cache yang mengandung prefix tertentu.
+   * Deletes all cache entries whose key starts with the given prefix.
    */
   deleteByPrefix(prefix: string): number {
     let deletedCount = 0;
@@ -158,7 +158,7 @@ export class InMemoryCache<T = any> {
   }
 
   /**
-   * Menghapus seluruh entri cache.
+   * Clears all cache entries.
    */
   clear(): void {
     this.store.clear();
@@ -166,7 +166,7 @@ export class InMemoryCache<T = any> {
   }
 
   /**
-   * Membersihkan entri yang sudah kedaluwarsa.
+   * Removes expired entries.
    */
   cleanup(): number {
     const now = Date.now();
@@ -181,7 +181,7 @@ export class InMemoryCache<T = any> {
   }
 
   /**
-   * Jumlah entri tersimpan saat ini.
+   * Number of entries currently stored.
    */
   get size(): number {
     return this.store.size;
@@ -189,7 +189,7 @@ export class InMemoryCache<T = any> {
 }
 
 /**
- * Factory helper untuk membuat shared cache instan.
+ * Factory helper to create a ready-to-use shared cache.
  */
 export function createInMemoryCache<T = any>(options?: CacheOptions): InMemoryCache<T> {
   return new InMemoryCache<T>(options);

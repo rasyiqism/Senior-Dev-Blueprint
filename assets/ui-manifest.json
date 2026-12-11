@@ -7,7 +7,7 @@
     "tokensFile": "src/client/styles/design-system.css",
     "radiusCeiling": 16,
     "container": "1240px",
-    "notes": "Ganti style ke SIG-01 bila brief commerce/SaaS yang butuh karakter hangat. Baca styleDoc sebelum membangun UI."
+    "notes": "Switch style to SIG-01 for commerce/SaaS briefs that need warm character. Read styleDoc before building UI."
   },
   "tokens": {
     "colors": {
@@ -60,17 +60,17 @@
   "patterns": [
     {
       "name": "hairline-list",
-      "description": "Baris data dipisah divide-y dan border section, bukan kartu bertumpuk.",
+      "description": "Data rows separated by divide-y and section borders, not stacked cards.",
       "doc": "references/open-layout-mobile-first.md"
     },
     {
       "name": "kpi-rail",
-      "description": "KPI sebagai rail/grid hairline (divide-x), bukan empat kartu ber-shadow.",
+      "description": "KPIs as a hairline rail/grid (divide-x), not four shadowed cards.",
       "doc": "references/open-layout-mobile-first.md"
     },
     {
       "name": "empty-state",
-      "description": "State kosong bermartabat dengan aksi jelas; dilarang fallback data demo.",
+      "description": "Dignified empty state with a clear action; demo-data fallback is forbidden.",
       "doc": "references/seed-first-law.md"
     }
   ],
@@ -78,8 +78,8 @@
   "decisions": [
     {
       "date": "2026-01-01",
-      "decision": "Manifest UI dipakai sebagai memori lintas sesi agen.",
-      "reason": "Mencegah komponen duplikat, drift token, dan UI yang tidak konsisten."
+      "decision": "The UI manifest is used as cross-session agent memory.",
+      "reason": "Prevents duplicate components, token drift, and inconsistent UI."
     }
   ],
   "deprecated": []

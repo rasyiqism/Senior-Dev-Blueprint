@@ -2,12 +2,12 @@
 /**
  * No-Foreign-Key Schema Checker.
  *
- * Menegakkan: tidak ada FK di database (Drizzle maupun SQL), kolom relasi
- * wajib punya index eksplisit. Integritas dijaga di application layer.
+ * Enforces: no database foreign keys (Drizzle or SQL), and relation columns
+ * must have an explicit index. Integrity is handled in the application layer.
  *
  *   bun run db:check
  *   bun run db:check --json
- *   bun run db:check --strict        # warning index ikut menggagalkan
+ *   bun run db:check --strict        # treat index warnings as errors
  *   bun run db:check --include src,migrations
  */
 import fs from 'node:fs'
@@ -23,9 +23,9 @@ const valueAfter = (name: string): string | undefined => {
 if (has('--help') || has('-h')) {
   console.log(`No-Foreign-Key Schema Checker
 
-  --include <csv>   direktori yang dipindai (default: src,migrations,drizzle)
-  --json            output mesin
-  --strict          warning index ikut dianggap error
+  --include <csv>   directories to scan (default: src,migrations,drizzle)
+  --json            machine-readable output
+  --strict          treat index warnings as errors
 `)
   process.exit(0)
 }
@@ -61,9 +61,9 @@ const FK_PATTERNS: Array<{ regex: RegExp; label: string }> = [
 const COMMENT = /^\s*(?:\/\/|--|\/\*|\*)/
 
 /**
- * Buang komentar sebelum pemindaian: pola FK mudah muncul di dokumentasi kode
- * (mis. "tanpa .references()"), dan itu bukan pelanggaran. Baris dipertahankan
- * agar nomor baris pada laporan tetap menunjuk sumber aslinya.
+ * Strip comments before scanning: FK patterns can appear in code documentation
+ * (e.g. "without .references()"), and that is not a violation. Lines are
+ * preserved so reported line numbers still point to the original source.
  */
 const stripComments = (text: string): string =>
   text
@@ -107,7 +107,7 @@ for (const file of scanned) {
     }
   })
 
-  // Heuristic: kolom relasi (*Id / *_id) wajib punya index eksplisit.
+  // Heuristic: relation columns (*Id / *_id) must have an explicit index.
   if (isSql(file)) {
     const ids = new Set<string>()
     for (const line of lines) {
@@ -117,7 +117,7 @@ for (const file of scanned) {
     if (ids.size > 0) {
       const indexes = lines.filter((line) => /CREATE\s+(?:UNIQUE\s+)?INDEX/i.test(line)).join('\n').toLowerCase()
       for (const column of ids) {
-        if (!indexes.includes(column)) warn(`${rel}: kolom relasi "${column}" tanpa CREATE INDEX eksplisit.`)
+        if (!indexes.includes(column)) warn(`${rel}: relation column "${column}" has no explicit CREATE INDEX.`)
       }
     }
   } else {
@@ -133,7 +133,7 @@ for (const file of scanned) {
       const text = lines.join('\n')
       for (const [identifier, lineNo] of ids) {
         const referenced = new RegExp(`table\\.${identifier}\\b`).test(text) || new RegExp(`\\b${identifier}\\b`).test(text.match(/\.on\([^)]*\)/g)?.join(' ') ?? '')
-        if (!referenced) warn(`${rel}:${lineNo}: kolom relasi "${identifier}" tanpa index eksplisit (index(...).on(table.${identifier})).`)
+        if (!referenced) warn(`${rel}:${lineNo}: relation column "${identifier}" has no explicit index (index(...).on(table.${identifier})).`)
       }
     }
   }
@@ -158,19 +158,19 @@ if (jsonMode) {
   console.log(JSON.stringify({ ok: errors.length === 0, ...summary, errors, warnings }, null, 2))
 } else {
   console.log('🗄️  No-Foreign-Key Schema Check\n')
-  console.log(`File dipindai : ${summary.files}`)
+  console.log(`Files scanned : ${summary.files}`)
   if (warnings.length > 0) {
-    console.log('\n⚠️  Peringatan:')
+    console.log('\n⚠️  Warnings:')
     for (const warning of warnings.slice(0, 40)) console.log(`  ! ${warning}`)
-    if (warnings.length > 40) console.log(`  ! ...dan ${warnings.length - 40} lainnya.`)
+    if (warnings.length > 40) console.log(`  ! ...and ${warnings.length - 40} more.`)
   }
   if (errors.length > 0) {
-    console.log('\n❌ Error:')
+    console.log('\n❌ Errors:')
     for (const error of errors.slice(0, 40)) console.log(`  ✗ ${error}`)
-    if (errors.length > 40) console.log(`  ✗ ...dan ${errors.length - 40} lainnya.`)
-    console.log('\nHapus FK; gunakan kolom biasa + index + transaksi aplikasi. Lihat references/architecture-patterns.md §F')
+    if (errors.length > 40) console.log(`  ✗ ...and ${errors.length - 40} more.`)
+    console.log('\nRemove FKs; use plain columns + indexes + application transactions. See references/architecture-patterns.md §F')
   } else {
-    console.log('\n✅ Tidak ada foreign key. Integritas dijaga di application layer.')
+    console.log('\n✅ No foreign keys found. Integrity is enforced in the application layer.')
   }
 }
 

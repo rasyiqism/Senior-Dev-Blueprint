@@ -1,16 +1,16 @@
 #!/usr/bin/env bun
 /**
- * UI Manifest checker — memori UI proyek.
+ * UI Manifest checker — project UI memory.
  *
- * Pemakaian:
- *   bun run scripts/ui-manifest.ts                 # baca docs/ui-manifest.json
+ * Usage:
+ *   bun run scripts/ui-manifest.ts                 # read docs/ui-manifest.json
  *   bun run scripts/ui-manifest.ts path/to.json
- *   bun run scripts/ui-manifest.ts --json          # output mesin
- *   bun run scripts/ui-manifest.ts --no-files      # lewati cek file
+ *   bun run scripts/ui-manifest.ts --json          # machine-readable output
+ *   bun run scripts/ui-manifest.ts --no-files      # skip file checks
  *   bun run scripts/ui-manifest.ts --audit src/client
  *
- * Exit code 1 jika manifest tidak valid atau file komponen hilang.
- * `--audit` bersifat heuristik (warning, tidak menggagalkan build).
+ * Exit code 1 if the manifest is invalid or component files are missing.
+ * `--audit` is heuristic (warnings, does not fail the build).
  */
 import fs from 'node:fs'
 import path from 'node:path'
@@ -60,34 +60,34 @@ function fail(message: string): void {
 }
 
 if (!fs.existsSync(manifestPath)) {
-  fail(`Manifest tidak ditemukan: ${manifestPath}. Jalankan init-project.sh atau buat file-nya.`)
+  fail(`Manifest not found: ${manifestPath}. Run init-project.sh or create the file.`)
 } else {
   let raw: unknown
   try {
     raw = JSON.parse(fs.readFileSync(manifestPath, 'utf-8'))
   } catch (error) {
-    fail(`JSON tidak valid: ${error instanceof Error ? error.message : String(error)}`)
+    fail(`Invalid JSON: ${error instanceof Error ? error.message : String(error)}`)
   }
 
   if (isRecord(raw)) {
     const root = process.cwd()
 
-    if (typeof raw.version !== 'number') fail('"version" wajib berupa angka.')
+    if (typeof raw.version !== 'number') fail('"version" must be a number.')
     if (typeof raw.updatedAt !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(raw.updatedAt)) {
-      fail('"updatedAt" wajib berupa tanggal YYYY-MM-DD.')
+      fail('"updatedAt" must be a YYYY-MM-DD date.')
     }
 
     const design = raw.design
     if (!isRecord(design)) {
-      fail('"design" wajib berupa objek (style, tokensFile, radiusCeiling, container).')
+      fail('"design" must be an object (style, tokensFile, radiusCeiling, container).')
     } else {
       for (const key of ['style', 'tokensFile']) {
-        if (typeof design[key] !== 'string' || design[key] === '') fail(`"design.${key}" wajib diisi.`)
+        if (typeof design[key] !== 'string' || design[key] === '') fail(`"design.${key}" is required.`)
       }
-      if (typeof design.radiusCeiling !== 'number') fail('"design.radiusCeiling" wajib berupa angka.')
-      if (typeof design.container !== 'string') fail('"design.container" wajib berupa string.')
+      if (typeof design.radiusCeiling !== 'number') fail('"design.radiusCeiling" must be a number.')
+      if (typeof design.container !== 'string') fail('"design.container" must be a string.')
       if (!skipFiles && typeof design.tokensFile === 'string' && !fileExists(design.tokensFile, root)) {
-        warnings.push(`tokensFile belum ada: ${design.tokensFile}`)
+        warnings.push(`tokensFile does not exist yet: ${design.tokensFile}`)
       }
       summary.style = design.style
       summary.radiusCeiling = design.radiusCeiling
@@ -96,34 +96,34 @@ if (!fs.existsSync(manifestPath)) {
 
     const components = raw.components
     if (!Array.isArray(components)) {
-      fail('"components" wajib berupa array.')
+      fail('"components" must be an array.')
     } else {
       const seen = new Set<string>()
       for (const [index, item] of components.entries()) {
         if (!isRecord(item)) {
-          fail(`components[${index}] wajib berupa objek.`)
+          fail(`components[${index}] must be an object.`)
           continue
         }
         const name = item.name
         if (typeof name !== 'string' || name === '') {
-          fail(`components[${index}].name wajib diisi.`)
+          fail(`components[${index}].name is required.`)
           continue
         }
-        if (seen.has(name)) fail(`Nama komponen duplikat: ${name}.`)
+        if (seen.has(name)) fail(`Duplicate component name: ${name}.`)
         seen.add(name)
 
-        if (typeof item.file !== 'string' || item.file === '') fail(`components[${index}].file wajib diisi.`)
-        if (typeof item.kind !== 'string' || item.kind === '') fail(`components[${index}].kind wajib diisi.`)
+        if (typeof item.file !== 'string' || item.file === '') fail(`components[${index}].file is required.`)
+        if (typeof item.kind !== 'string' || item.kind === '') fail(`components[${index}].kind is required.`)
 
         const status = item.status
         if (typeof status !== 'string' || !STATUSES.has(status)) {
-          fail(`components[${index}].status harus draft|stable|deprecated (dapat: ${String(status)}).`)
+          fail(`components[${index}].status must be draft|stable|deprecated (got: ${String(status)}).`)
         }
-        if (asStringArray(item.variants) === null) fail(`components[${index}].variants wajib array string.`)
-        if (asStringArray(item.states) === null) fail(`components[${index}].states wajib array string.`)
+        if (asStringArray(item.variants) === null) fail(`components[${index}].variants must be a string array.`)
+        if (asStringArray(item.states) === null) fail(`components[${index}].states must be a string array.`)
 
         if (!skipFiles && typeof item.file === 'string' && !fileExists(item.file, root)) {
-          warnings.push(`File komponen belum ada: ${item.file} (${name})`)
+          warnings.push(`Component file does not exist yet: ${item.file} (${name})`)
         }
       }
       summary.components = components.length
@@ -136,7 +136,7 @@ if (!fs.existsSync(manifestPath)) {
       const value = raw[key]
       if (value === undefined) continue
       if (!Array.isArray(value)) {
-        fail(`"${key}" wajib berupa array.`)
+        fail(`"${key}" must be an array.`)
         continue
       }
       summary[key] = value.length
@@ -145,22 +145,22 @@ if (!fs.existsSync(manifestPath)) {
     if (Array.isArray(raw.pages)) {
       for (const [index, page] of raw.pages.entries()) {
         if (!isRecord(page)) {
-          fail(`pages[${index}] wajib berupa objek.`)
+          fail(`pages[${index}] must be an object.`)
           continue
         }
-        if (typeof page.route !== 'string') fail(`pages[${index}].route wajib diisi.`)
-        if (typeof page.file !== 'string') fail(`pages[${index}].file wajib diisi.`)
+        if (typeof page.route !== 'string') fail(`pages[${index}].route is required.`)
+        if (typeof page.file !== 'string') fail(`pages[${index}].file is required.`)
         if (!skipFiles && typeof page.file === 'string' && !fileExists(page.file, root)) {
-          warnings.push(`File halaman belum ada: ${page.file}`)
+          warnings.push(`Page file does not exist yet: ${page.file}`)
         }
       }
     }
   } else {
-    fail('Isi manifest wajib berupa objek JSON.')
+    fail('Manifest content must be a JSON object.')
   }
 }
 
-// Heuristik audit: hex/arbitrary value di atribut class.
+// Heuristic audit: hex/arbitrary values in class attributes.
 if (auditDir) {
   const SKIP_DIRS = new Set(['node_modules', '.git', 'dist', '.output', 'coverage'])
   const EXT = new Set(['.vue', '.ts', '.tsx', '.js', '.jsx', '.html'])
