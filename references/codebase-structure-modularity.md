@@ -1,81 +1,81 @@
 # Codebase Structure & Modularity Law
 
-Dua kegagalan yang paling sering terjadi:
+Two failures happen most often:
 
-1. **God file** — satu komponen 800 baris berisi template, state, validasi, fetch, dan format angka. Semua "nanti dirapikan", tidak pernah.
-2. **Folder berantakan** — `utils.ts` berisi 30 fungsi tak berhubungan, tipe didefinisikan ulang di 5 file, komponen duplikat dengan nama berbeda.
+1. **God file** — one 800-line component holding template, state, validation, fetch, and number formatting. Everything is "cleaned up later", never.
+2. **Messy folders** — `utils.ts` holding 30 unrelated functions, types redefined in 5 files, duplicate components under different names.
 
-Hukumnya: **tulis kode dalam bentuk finalnya sejak awal.** Modularitas bukan fase refactor setelah fitur jalan. Ia bagian dari cara menulis fitur itu sendiri.
+The law: **write code in its final shape from the start.** Modularity is not a refactor phase after the feature works. It is part of how the feature is written.
 
-Dokumen ini melengkapi [Architecture & Patterns](./architecture-patterns.md) §5, [Testing Strategy](./testing-strategy.md), dan [UI Consistency & Memory Law](./ui-consistency-memory.md).
-
----
-
-## 1. Hukum Inti
-
-1. **Rencanakan file map sebelum mengetik.** Tidak ada kode yang lahir di file yang salah lalu dipindah belakangan.
-2. **Satu file, satu peran.** Route bukan service, service bukan repository, komponen bukan halaman.
-3. **Batas ukuran adalah kontrak, bukan saran.** Lewat batas = pecah sekarang, di perubahan yang sama.
-4. **Arah dependensi satu arah.** Tipe → core → service → route → client. Tidak pernah balik.
-5. **DRY untuk pengetahuan, bukan kebetulan.** Aturan bisnis yang sama di dua tempat wajib diekstrak; kemiripan bentuk tunggu sampai pemakaian ketiga.
-6. **Impor eksplisit, tanpa barrel.** Setiap impor menyebut file sumbernya.
-7. **Tipe dari satu sumber.** Skema validasi → tipe turunan (`z.infer`), bukan interface tulis ulang.
-8. **Tidak ada `any`, `@ts-ignore`, atau `as` untuk menyembunyikan masalah struktur.**
-9. **Verifikasi otomatis.** `bun run structure:check` harus hijau sebelum tugas dianggap selesai.
+This document complements [Architecture & Patterns](./architecture-patterns.md) §5, [Testing Strategy](./testing-strategy.md), and [UI Consistency & Memory Law](./ui-consistency-memory.md).
 
 ---
 
-## 2. File Map Sebelum Mengetik (WAJIB)
+## 1. Core Laws
 
-Sebelum menulis fitur, buat tabel ini di `docs/progress.md` atau deskripsi PR:
+1. **Plan the file map before typing.** No code is born in the wrong file and moved later.
+2. **One file, one role.** A route is not a service, a service is not a repository, a component is not a page.
+3. **Size limits are a contract, not a suggestion.** Over the limit = split now, in the same change.
+4. **Dependencies flow one way.** Types → core → service → route → client. Never back.
+5. **DRY for knowledge, not coincidence.** The same business rule in two places must be extracted; shape similarity waits until the third use.
+6. **Explicit imports, no barrels.** Every import names its source file.
+7. **Types from one source.** Validation schema → derived type (`z.infer`), not a rewritten interface.
+8. **No `any`, `@ts-ignore`, or `as` to hide structural problems.**
+9. **Automated verification.** `bun run structure:check` must be green before a task is considered done.
 
-| File | Peran | Isi |
+---
+
+## 2. File Map Before Typing (MANDATORY)
+
+Before writing a feature, build this table in `docs/progress.md` or the PR description:
+
+| File | Role | Contents |
 | :--- | :--- | :--- |
-| `src/shared/validation/order.ts` | schema | Zod schema + tipe turunan |
-| `src/server/modules/orders/schema.ts` | tabel | Definisi Drizzle |
-| `src/server/modules/orders/repository.ts` | data | Query murni, tenant-scoped |
-| `src/server/modules/orders/service.ts` | bisnis | Transaksi, aturan, otorisasi |
-| `src/server/modules/orders/routes.ts` | HTTP | Validasi input, panggil service, map error |
+| `src/shared/validation/order.ts` | schema | Zod schema + derived type |
+| `src/server/modules/orders/schema.ts` | table | Drizzle definition |
+| `src/server/modules/orders/repository.ts` | data | Pure queries, tenant-scoped |
+| `src/server/modules/orders/service.ts` | business | Transactions, rules, authorization |
+| `src/server/modules/orders/routes.ts` | HTTP | Input validation, call service, map errors |
 | `src/client/composables/useOrders.ts` | state | Fetch, cache, error, loading |
-| `src/client/components/orders/OrderCard.vue` | presentasi | Props + emit, tanpa fetch |
-| `src/client/components/orders/OrderForm.vue` | presentasi | Form + validasi klien |
-| `src/client/views/OrderListView.vue` | halaman | Susun komponen + composable |
-| `src/__tests__/unit/orders/service.test.ts` | test | Aturan bisnis |
+| `src/client/components/orders/OrderCard.vue` | presentation | Props + emit, no fetch |
+| `src/client/components/orders/OrderForm.vue` | presentation | Form + client validation |
+| `src/client/views/OrderListView.vue` | page | Compose components + composable |
+| `src/__tests__/unit/orders/service.test.ts` | test | Business rules |
 
-Jika tabel ini punya file dengan peran ganda, pecah sebelum menulis. Jika ada file yang tidak jelas perannya, desainnya belum selesai.
+If this table has a file with a dual role, split it before writing. If a file's role is unclear, the design is not finished.
 
 ---
 
-## 3. Batas Ukuran
+## 3. Size Limits
 
-| Jenis file | Maksimum | Catatan |
+| File type | Maximum | Note |
 | :--- | ---: | :--- |
-| Komponen `.vue` | **250** | Template + script + style |
-| Halaman/view `.vue` | **300** | Hanya menyusun, bukan logika |
-| Composable | **200** | Satu domain state |
-| Route handler | **150** | Validasi + panggil service |
-| File modul server | **300** | service/repository/schema masing-masing |
-| Core / shared | **300 / 200** | Tanpa dependensi domain |
-| Util | **200** | Satu kategori (currency, date, string) |
-| Default | **400** | Selain kategori di atas |
-| Test | bebas | Tidak dihitung |
+| `.vue` component | **250** | Template + script + style |
+| `.vue` page/view | **300** | Composition only, no logic |
+| Composable | **200** | One state domain |
+| Route handler | **150** | Validation + call service |
+| Server module file | **300** | service/repository/schema each |
+| Core / shared | **300 / 200** | No domain dependencies |
+| Util | **200** | One category (currency, date, string) |
+| Default | **400** | Other than the categories above |
+| Test | free | Not counted |
 
-Angka ini ada di `structure.config.json` dan ditegakkan `structure:check`.
+These numbers live in `structure.config.json` and are enforced by `structure:check`.
 
-Batas fungsi (review law, bukan otomatis):
+Function limits (review law, not automated):
 
-- Fungsi ≤ **40 baris**; jika lebih, hampir selalu ada dua tanggung jawab.
-- Parameter ≤ **3**; lebih dari itu pakai objek bernama.
-- Nesting ≤ **3** level; pakai early return.
-- Tanpa boolean flag parameter (`render(true)` → `render({ compact: true })`).
-- Ekspor fungsi publik punya return type eksplisit.
-- Tanpa magic number/string; jadikan konstanta bernama.
+- Functions ≤ **40 lines**; beyond that there are almost always two responsibilities.
+- Parameters ≤ **3**; more than that, use a named object.
+- Nesting ≤ **3 levels**; use early returns.
+- No boolean flag parameters (`render(true)` → `render({ compact: true })`).
+- Public function exports have explicit return types.
+- No magic numbers/strings; make them named constants.
 
 ---
 
-## 4. Blueprint Folder
+## 4. Folder Blueprint
 
-Feature-first, bukan type-first. Satu domain memiliki semua lapisannya.
+Feature-first, not type-first. One domain owns all its layers.
 
 ```text
 src/
@@ -85,57 +85,57 @@ src/
 │   │   └── <domain>/          # OrderCard, OrderForm, OrderStatusBadge
 │   ├── composables/           # useOrders, useCheckout, useToast
 │   ├── views/                 # OrderListView, OrderDetailView
-│   ├── utils/                 # currency.ts, date.ts, string.ts (per kategori)
-│   ├── types/                 # tipe khusus UI (props, view models)
-│   └── styles/                # token & style
+│   ├── utils/                 # currency.ts, date.ts, string.ts (per category)
+│   ├── types/                 # UI-specific types (props, view models)
+│   └── styles/                # tokens & styles
 │
 ├── server/
 │   ├── modules/
 │   │   └── orders/
-│   │       ├── routes.ts      # HTTP: validasi, status code, panggil service
-│   │       ├── service.ts     # aturan bisnis, transaksi, otorisasi
-│   │       ├── repository.ts  # query DB, tenant-scoped
-│   │       ├── schema.ts      # tabel Drizzle
-│   │       └── types.ts       # tipe domain internal
-│   ├── core/                  # config, db, cache, http, auth, utils lintas domain
-│   └── db/                    # seed, migrasi, schema aggregate
+│   │       ├── routes.ts      # HTTP: validation, status codes, call service
+│   │       ├── service.ts     # business rules, transactions, authorization
+│   │       ├── repository.ts  # DB queries, tenant-scoped
+│   │       ├── schema.ts      # Drizzle tables
+│   │       └── types.ts       # internal domain types
+│   ├── core/                  # config, db, cache, http, auth, cross-domain utils
+│   └── db/                    # seed, migrations, aggregate schema
 │
-├── shared/                    # dipakai client & server — tanpa rahasia
+├── shared/                    # used by client & server — no secrets
 │   ├── types/                 # DTO, view model contract
-│   ├── validation/            # Zod schema + tipe turunan
-│   └── constants/             # enum, kode status, limit
+│   ├── validation/            # Zod schema + derived types
+│   └── constants/             # enums, status codes, limits
 │
 └── __tests__/
-    ├── unit/                  # mirror struktur src/
-    ├── integration/           # DB nyata + rollback
-    └── e2e/                   # alur penuh
+    ├── unit/                  # mirrors src/ structure
+    ├── integration/           # real DB + rollback
+    └── e2e/                   # full flows
 ```
 
-Aturan folder:
+Folder rules:
 
-- **Jangan** membuat `src/utils/` global sebagai tempat buang. Util tinggal di domain atau `core/utils/` bila benar-benar lintas domain.
-- **Jangan** membuat folder baru untuk satu file yang belum jelas domainnya; taruh di domain terdekat, pindahkan saat jelas.
-- `shared/` tidak boleh mengimpor `client/` atau `server/`.
-- `server/` tidak boleh mengimpor `client/`.
-- Modul tidak boleh mengimpor internal modul lain; hanya file publiknya.
+- **Do not** create a global `src/utils/` as a dumping ground. Utils live in the domain or `core/utils/` when truly cross-domain.
+- **Do not** create a new folder for one file whose domain is unclear; put it in the nearest domain, move it once clear.
+- `shared/` must not import `client/` or `server/`.
+- `server/` must not import `client/`.
+- Modules must not import another module's internals; only its public files.
 
 ---
 
-## 5. Peran Tiap Lapisan
+## 5. Role of Each Layer
 
-| Lapisan | Boleh | Do not |
+| Layer | Allowed | Not allowed |
 | :--- | :--- | :--- |
-| `routes.ts` | Parse/validasi input, panggil service, map error → HTTP | Query DB, aturan bisnis, format UI |
-| `service.ts` | Aturan bisnis, transaksi, otorisasi, panggil repository | Tahu `Request`/`Response`, SQL mentah |
-| `repository.ts` | Query Drizzle, filter tenant, pagination | Aturan bisnis, lempar error HTTP |
-| `schema.ts` | Definisi tabel, index, constraint | Logika, query |
-| `types.ts` | Tipe domain | Implementasi |
-| `composable` | State, fetch, cache, error/loading | Markup, akses `document` global |
-| `component` | Props, emit, presentasi, aksesibilitas | Fetch langsung, aturan bisnis |
-| `view` | Susun komponen + composable, layout halaman | Query DB, logika bisnis |
-| `util` | Fungsi murni, satu kategori | State, I/O, dependensi domain |
+| `routes.ts` | Parse/validate input, call service, map errors → HTTP | DB queries, business rules, UI formatting |
+| `service.ts` | Business rules, transactions, authorization, call repository | Know `Request`/`Response`, raw SQL |
+| `repository.ts` | Drizzle queries, tenant filter, pagination | Business rules, throw HTTP errors |
+| `schema.ts` | Table definitions, indexes, constraints | Logic, queries |
+| `types.ts` | Domain types | Implementation |
+| `composable` | State, fetch, cache, error/loading | Markup, global `document` access |
+| `component` | Props, emit, presentation, accessibility | Direct fetch, business rules |
+| `view` | Compose components + composable, page layout | DB queries, business logic |
+| `util` | Pure functions, one category | State, I/O, domain dependencies |
 
-Contoh pemisahan yang benar:
+Example of a correct split:
 
 ```ts
 // routes.ts
@@ -156,7 +156,7 @@ import { orders } from './schema'
 import { insertOrder } from './repository'
 
 export async function createOrder(auth: AuthContext, input: CreateOrderInput) {
-  const tenantId = auth.tenantId // dari sesi, bukan input
+  const tenantId = auth.tenantId // from session, not input
   return db.transaction(async (tx) => insertOrder(tx, { ...input, tenantId }))
 }
 ```
@@ -178,55 +178,55 @@ export async function findOrder(tx: Tx, tenantId: string, id: string) {
 
 ---
 
-## 6. DRY yang Tepat
+## 6. Correct DRY
 
-DRY bukan "semua yang mirip harus disatukan". DRY adalah **satu sumber untuk satu pengetahuan**.
+DRY is not "everything similar must be merged". DRY is **one source for one piece of knowledge**.
 
-| Situasi | Tindakan |
+| Situation | Action |
 | :--- | :--- |
-| Aturan bisnis sama di 2 tempat (pajak, diskon, ongkir) | **Ekstrak sekarang** ke fungsi murni + test |
-| Format yang sama (rupiah, tanggal, nomor telepon) | **Ekstrak sekarang** ke util per kategori |
-| Tipe yang sama ditulis ulang di client & server | **Satu schema**, turunkan tipe (`z.infer`) |
-| Konstanta yang sama (status, limit, kode error) | Satu konstanta di `shared/constants` |
-| Dua komponen mirip tapi beda peran | Varian/props, bukan salin-tempel |
-| Dua fungsi kebetulan mirip bentuknya | Tunggu pemakaian **ketiga** (rule of three) |
-| Abstraksi spekulatif "biar fleksibel" | **Jangan** (YAGNI) |
+| Same business rule in 2 places (tax, discount, shipping) | **Extract now** into a pure function + test |
+| Same format (rupiah, date, phone number) | **Extract now** into a per-category util |
+| Same type rewritten on client & server | **One schema**, derive types (`z.infer`) |
+| Same constant (status, limit, error code) | One constant in `shared/constants` |
+| Two similar components with different roles | Variant/props, not copy-paste |
+| Two functions that happen to look alike | Wait for the **third** use (rule of three) |
+| Speculative abstraction "to be flexible" | **Don't** (YAGNI) |
 
-Yang dilarang:
+What is forbidden:
 
 ```ts
-// ❌ dua implementasi aturan yang sama
+// ❌ two implementations of the same rule
 const totalA = subtotal + subtotal * 0.11
 const totalB = subtotal * 1.11
 ```
 
 ```ts
-// ✅ satu sumber
+// ✅ one source
 export const PPN_RATE = 0.11
 export const applyTax = (amount: number) => amount * (1 + PPN_RATE)
 ```
 
-Tanda duplikasi yang perlu dicurigai:
+Signs of duplication worth suspecting:
 
-- Nama fungsi sama di dua file (dilaporkan `structure:check`).
-- Blok `if` panjang yang identik di dua route.
-- Dua schema Zod untuk entitas yang sama.
-- Dua cara memformat uang/tanggal.
-- Dua definisi status order.
+- Same function name in two files (reported by `structure:check`).
+- Long identical `if` block in two routes.
+- Two Zod schemas for the same entity.
+- Two ways to format money/date.
+- Two definitions of order status.
 
 ---
 
-## 7. Komponen & Composable
+## 7. Components & Composables
 
-- **Komponen presentasi** menerima props, memancarkan event, tidak fetch. Jika butuh data, composable disuntik dari view.
-- **Composable** mengurus state, fetch, cache, error, loading, dan membuang resource di `onBeforeUnmount`.
-- **View** menyusun. Jika view > 300 baris, hampir pasti ada section yang harus menjadi komponen.
-- **Satu komponen, satu peran.** `OrderCard` bukan juga `OrderForm`.
-- **Varian, bukan klon.** Tombol hapus = `AppButton variant="danger"`, bukan `DeleteButton`.
-- Setiap komponen/halaman baru **wajib** terdaftar di `docs/ui-manifest.json` (lihat [UI Consistency & Memory Law](./ui-consistency-memory.md)).
+- **Presentational components** receive props, emit events, do not fetch. If data is needed, a composable is injected from the view.
+- **Composables** handle state, fetch, cache, error, loading, and release resources in `onBeforeUnmount`.
+- **Views** compose. If a view > 300 lines, there is almost certainly a section that must become a component.
+- **One component, one role.** `OrderCard` is not also `OrderForm`.
+- **Variants, not clones.** A delete button = `AppButton variant="danger"`, not `DeleteButton`.
+- Every new component/page **must** be registered in `docs/ui-manifest.json` (see [UI Consistency & Memory Law](./ui-consistency-memory.md)).
 
 ```vue
-<!-- ❌ komponen mengambil data sendiri + format + aturan bisnis -->
+<!-- ❌ component fetches its own data + formatting + business rules -->
 <script setup lang="ts">
 const orders = await fetch('/api/orders').then((r) => r.json())
 const total = orders.reduce((sum, o) => sum + o.total * 1.11, 0)
@@ -234,7 +234,7 @@ const total = orders.reduce((sum, o) => sum + o.total * 1.11, 0)
 ```
 
 ```vue
-<!-- ✅ presentasi murni -->
+<!-- ✅ pure presentation -->
 <script setup lang="ts">
 defineProps<{ orders: OrderView[]; total: number }>()
 defineEmits<{ select: [id: string] }>()
@@ -243,13 +243,13 @@ defineEmits<{ select: [id: string] }>()
 
 ---
 
-## 8. Impor & Ekspor
+## 8. Imports & Exports
 
-- **Tanpa barrel file.** `index.ts` yang hanya re-export dilarang; `structure:check` menggagalkannya.
-- **Impor eksplisit** ke file sumber, bukan folder.
-- **Ekspor seminimal mungkin.** Helper internal tidak diekspor.
-- **Tanpa siklus.** Jika A butuh B dan B butuh A, pindahkan kontrak bersama ke `types.ts` atau `shared/`.
-- **Alias konsisten** (`@/` → `src/`) dan tidak mencampur gaya impor.
+- **No barrel files.** An `index.ts` that only re-exports is forbidden; `structure:check` fails it.
+- **Explicit imports** to the source file, not the folder.
+- **Minimal exports.** Internal helpers are not exported.
+- **No cycles.** If A needs B and B needs A, move the shared contract to `types.ts` or `shared/`.
+- **Consistent alias** (`@/` → `src/`) and no mixing of import styles.
 
 ```ts
 // ❌
@@ -260,102 +260,102 @@ import { formatRupiah } from '@/client/utils/currency'
 
 ---
 
-## 9. Test & Struktur
+## 9. Tests & Structure
 
-- Unit test mirror struktur: `src/server/modules/orders/service.ts` → `src/__tests__/unit/orders/service.test.ts`.
-- Integration/E2E di folder terpisah, memakai test DB dan seed/factory ([Testing Strategy](./testing-strategy.md)).
-- Test tidak dihitung dalam budget baris.
-- Setiap fungsi murni baru (util, kalkulasi) wajib punya test di perubahan yang sama.
-- Bug fix wajib disertai regression test.
+- Unit tests mirror the structure: `src/server/modules/orders/service.ts` → `src/__tests__/unit/orders/service.test.ts`.
+- Integration/E2E in separate folders, using a test DB and seed/factory ([Testing Strategy](./testing-strategy.md)).
+- Tests are not counted in the line budget.
+- Every new pure function (util, calculation) must have a test in the same change.
+- A bug fix must ship with a regression test.
 
 ---
 
-## 10. Urutan "Sekali Jalan"
+## 10. One-Pass Order
 
-Saat membangun fitur, ikuti urutan ini tanpa melompat:
+When building a feature, follow this order without skipping:
 
-1. **Kontrak** — schema validasi + tipe di `shared/` atau `types.ts`.
-2. **Skema DB** — `schema.ts` + index.
-3. **Repository** — query murni + filter tenant.
-4. **Service** — aturan bisnis + transaksi + otorisasi.
-5. **Route** — validasi input + map error.
+1. **Contract** — validation schema + types in `shared/` or `types.ts`.
+2. **DB schema** — `schema.ts` + indexes.
+3. **Repository** — pure queries + tenant filter.
+4. **Service** — business rules + transactions + authorization.
+5. **Route** — input validation + error mapping.
 6. **Composable** — state/fetch/error/loading.
-7. **Komponen** — presentasi + state matrix + aksesibilitas.
-8. **View** — susun.
-9. **Test** — unit untuk aturan, integration untuk alur kritis.
-10. **Verifikasi** — `structure:check`, `ui:check`, `env:check`, `typecheck`, `test`, `build`.
+7. **Component** — presentation + state matrix + accessibility.
+8. **View** — compose.
+9. **Test** — unit for rules, integration for critical flows.
+10. **Verification** — `structure:check`, `ui:check`, `env:check`, `typecheck`, `test`, `build`.
 
-Do not menulis semuanya di satu file "supaya cepat", lalu berjanji memecah nanti. Refactor yang ditunda = utang yang tidak dibayar.
+Do not write everything in one file "to go fast", then promise to split it later. A postponed refactor = debt you never pay.
 
 ---
 
-## 11. Penegakan Otomatis
+## 11. Automated Enforcement
 
-`structure.config.json` mendefinisikan batas dan aturan. `structure:check` memeriksa:
+`structure.config.json` defines limits and rules. `structure:check` verifies:
 
-| Pemeriksaan | Tingkat |
+| Check | Level |
 | :--- | :--- |
-| File melebihi budget baris | Error |
+| File exceeds line budget | Error |
 | Barrel file | Error |
 | Circular dependency | Error |
-| Client impor server, server impor client, shared impor keduanya | Error |
-| Deep import ke internal modul lain | Error |
-| Terlalu banyak export per file | Warning |
-| Util "gudang sampah" (> 8 export) | Warning |
-| Nama fungsi sama di beberapa file (kandidat duplikasi) | Warning |
+| Client imports server, server imports client, shared imports either | Error |
+| Deep import into another module's internals | Error |
+| Too many exports per file | Warning |
+| "Junk drawer" util (> 8 exports) | Warning |
+| Same function name across files (duplication candidate) | Warning |
 
 ```bash
-bun run structure:check            # gate wajib
-bun run structure:check --strict   # warning juga menggagalkan (CI ketat)
-bun run structure:check --json     # ringkasan untuk agen
+bun run structure:check            # mandatory gate
+bun run structure:check --strict   # warnings also fail (strict CI)
+bun run structure:check --json     # summary for agents
 ```
 
-CI menjalankan `structure:check` setelah typecheck dan sebelum build.
+CI runs `structure:check` after typecheck and before build.
 
 ---
 
-## 12. Migrasi Codebase Lama
+## 12. Migrating a Legacy Codebase
 
-Jangan big-bang. Lakukan bertahap tanpa menambah utang baru:
+Do not big-bang. Do it incrementally without adding new debt:
 
-1. **Inventaris** file > budget; catat di `docs/progress.md`.
-2. **Tetapkan file kanonik** per peran; tandai duplikat.
-3. **Strangler**: buat modul baru, alihkan pemakaian sedikit demi sedikit.
-4. **Ratchet**: setiap PR menurunkan atau mempertahankan jumlah pelanggaran, tidak menambah.
-5. **Hapus** file lama setelah tidak ada pemakaian.
-6. Setelah bersih, aktifkan `--strict` di CI.
+1. **Inventory** files > budget; record them in `docs/progress.md`.
+2. **Establish the canonical file** per role; mark duplicates.
+3. **Strangler**: create the new module, switch usage over bit by bit.
+4. **Ratchet**: every PR lowers or holds the violation count, never adds.
+5. **Delete** old files once nothing uses them.
+6. Once clean, enable `--strict` in CI.
 
-Aturan: sentuh file lama untuk fitur baru = wajib memecahnya jika melewati budget.
+Rule: touching an old file for a new feature = you must split it if it exceeds budget.
 
 ---
 
-## 13. Anti-Pattern
+## 13. Anti-Patterns
 
-| Anti-pattern | Akibat | Ganti dengan |
+| Anti-pattern | Consequence | Replace with |
 | :--- | :--- | :--- |
-| God component | Sulit diuji, konflik merge | Komponen kecil + composable |
-| `utils.ts` 30 fungsi | Tidak ketemu, duplikasi | Util per kategori |
-| Tipe ditulis ulang | Drift client/server | Schema + `z.infer` |
-| Route berisi query DB | Tidak bisa diuji, tenant bocor | Repository |
-| Service tahu `Request` | Terikat framework | Service murni |
-| `index.ts` barrel | Siklus, tree-shaking rusak | Impor eksplisit |
-| Duplikasi aturan pajak | Angka berbeda antar halaman | Satu fungsi murni |
-| Abstraksi spekulatif | Kompleks tanpa manfaat | YAGNI |
-| `catch {}` kosong | Bug senyap | Tangani atau lempar |
-| `any` / `@ts-ignore` | Bug lolos compile | Tipe benar |
+| God component | Hard to test, merge conflicts | Small components + composables |
+| `utils.ts` with 30 functions | Can't find anything, duplication | Per-category utils |
+| Rewritten types | Client/server drift | Schema + `z.infer` |
+| Route contains DB queries | Untestable, tenant leak | Repository |
+| Service knows `Request` | Tied to framework | Pure service |
+| `index.ts` barrel | Cycles, broken tree-shaking | Explicit imports |
+| Duplicated tax rules | Different numbers across pages | One pure function |
+| Speculative abstraction | Complexity with no benefit | YAGNI |
+| Empty `catch {}` | Silent bugs | Handle or rethrow |
+| `any` / `@ts-ignore` | Bugs escape compile | Correct types |
 
 ---
 
-## 14. Checklist Definition of Done
+## 14. Definition of Done Checklist
 
-- [ ] File map dibuat sebelum menulis kode.
-- [ ] Setiap file punya satu peran yang jelas.
-- [ ] Tidak ada file melebihi budget; `structure:check` hijau.
-- [ ] Tidak ada barrel, siklus, atau deep import internal.
-- [ ] Arah dependensi satu arah (client → shared, server → shared, bukan sebaliknya).
-- [ ] Tipe berasal dari schema (tidak ada interface duplikat).
-- [ ] Tidak ada util "gudang sampah"; util per kategori + test.
-- [ ] Komponen presentasi tidak fetch; logika di composable.
-- [ ] Test unit ditambahkan untuk aturan baru; regression test untuk bug fix.
-- [ ] Komponen/halaman baru tercatat di `docs/ui-manifest.json`.
-- [ ] `typecheck`, `test`, `build`, `structure:check`, `env:check`, `ui:check` lulus.
+- [ ] File map created before writing code.
+- [ ] Every file has one clear role.
+- [ ] No file exceeds budget; `structure:check` green.
+- [ ] No barrels, cycles, or deep imports into internals.
+- [ ] Dependencies flow one way (client → shared, server → shared, not the reverse).
+- [ ] Types come from the schema (no duplicate interfaces).
+- [ ] No "junk drawer" utils; per-category utils + tests.
+- [ ] Presentational components do not fetch; logic lives in composables.
+- [ ] Unit tests added for new rules; regression test for bug fixes.
+- [ ] New components/pages recorded in `docs/ui-manifest.json`.
+- [ ] `typecheck`, `test`, `build`, `structure:check`, `env:check`, `ui:check` pass.

@@ -1,43 +1,43 @@
 # Rasyiqi Background Jobs & Queue Specification
 
-Pekerjaan lambat, tidak pasti, atau bisa gagal berulang **tidak boleh** dijalankan di dalam request HTTP. Request harus cepat dan bisa diulang; pekerjaan berat dipindahkan ke queue dengan status yang bisa diamati.
+Slow, unreliable, or repeatedly failing work **must not** run inside an HTTP request. Requests must be fast and repeatable; heavy work moves to a queue with observable status.
 
 ---
 
-## 1. Kapan Memakai Queue
+## 1. When to Use a Queue
 
-Pakai job untuk:
-- email/notifikasi, webhook keluar, panggilan API pihak ketiga;
-- generate gambar/PDF/laporan, resize/upload media;
-- backfill migrasi data, rekonsiliasi pembayaran;
-- pekerjaan terjadwal (cron: laporan harian, kedaluwarsa langganan, pengingat).
+Use jobs for:
+- email/notifications, outbound webhooks, third-party API calls;
+- image/PDF/report generation, media resize/upload;
+- data migration backfills, payment reconciliation;
+- scheduled work (cron: daily reports, subscription expiry, reminders).
 
-Jangan pakai job untuk:
-- hal yang harus **atomik** dengan response (mis. validasi input, penulisan inti transaksi);
-- pekerjaan yang hasilnya dibutuhkan langsung oleh pengguna (kecuali status "sedang diproses" yang jelas).
+Do not use jobs for:
+- things that must be **atomic** with the response (e.g. input validation, core transaction writes);
+- work whose result the user needs immediately (unless there is a clear "processing" status).
 
-**Outbox pattern**: jika job harus dibuat bersamaan dengan data bisnis, tulis job ke tabel yang sama **di dalam transaksi** yang sama. Jangan enqueue ke broker eksternal sebelum commit—bisa mengirim job untuk transaksi yang gagal.
-
----
-
-## 2. Semantik Pengiriman
-
-- **At-least-once** adalah default realistis. Anggap setiap job bisa dijalankan lebih dari sekali.
-- **Exactly-once hampir mustahil**; yang benar adalah **at-least-once + handler idempoten**.
-- Handler wajib memeriksa state sebelum berefek: "sudah dikirim?", "sudah dibayar?", "sudah pernah diproses job key ini?".
+**Outbox pattern**: if a job must be created together with business data, write the job to the same table **inside** the same transaction. Do not enqueue to an external broker before commit—it can send jobs for failed transactions.
 
 ---
 
-## 3. Skema Queue Berbasis Database
+## 2. Delivery Semantics
 
-Untuk skala kecil–menengah, queue di Postgres sudah cukup dan menghilangkan broker tambahan.
+- **At-least-once** is the realistic default. Assume every job can run more than once.
+- **Exactly-once is nearly impossible**; the correct thing is **at-least-once + idempotent handler**.
+- Handlers must check state before acting: "already sent?", "already paid?", "has this job key already been processed?".
+
+---
+
+## 3. Database-Backed Queue Schema
+
+For small–medium scale, a Postgres queue is enough and removes an extra broker.
 
 ```sql
 CREATE TABLE jobs (
   id            bigserial PRIMARY KEY,
   type          text NOT NULL,
   payload       jsonb NOT NULL,
-  idempotency_key text UNIQUE,          -- NULL jika tidak wajib unik
+  idempotency_key text UNIQUE,          -- NULL if uniqueness is not required
   status        text NOT NULL DEFAULT 'pending', -- pending|running|done|failed|dead
   attempts      int  NOT NULL DEFAULT 0,
   max_attempts  int  NOT NULL DEFAULT 8,
@@ -53,7 +53,7 @@ CREATE INDEX jobs_claim_idx ON jobs (status, run_at)
   WHERE status = 'pending';
 ```
 
-Klaim job secara atomik dengan `FOR UPDATE SKIP LOCKED` agar banyak worker tidak berebut:
+Claim jobs atomically with `FOR UPDATE SKIP LOCKED` so many workers do not contend:
 
 ```sql
 WITH claimed AS (
@@ -93,85 +93,85 @@ while (running) {
   }))
 }
 
-process.on('SIGTERM', () => { running = false }) // berhenti ambil job baru, selesaikan yang jalan
+process.on('SIGTERM', () => { running = false }) // stop claiming new jobs, finish the ones running
 ```
 
-Aturan worker:
-- **Idempoten**: aman dijalankan dua kali. Gunakan `idempotency_key` atau cek state di DB.
-- **Backoff eksponensial + jitter**: `min(cap, base * 2^attempts) * (0.5 + random()/2)`. Hindari retry serentak.
-- **Batas percobaan**: setelah `max_attempts`, pindah ke `dead` dan picu alert—jangan retry selamanya.
-- **Timeout per job**: job yang menggantung harus dianggap gagal dan di-recover.
-- **Visibility timeout**: job `running` dengan `locked_at` terlalu lama dikembalikan ke `pending` oleh sweeper.
-- **Graceful shutdown**: berhenti mengklaim, selesaikan job aktif, lepas lock.
-- **Logging**: `jobId`, `type`, `attempt`, `duration`, `outcome` (tanpa payload sensitif).
+Worker rules:
+- **Idempotent**: safe to run twice. Use `idempotency_key` or check state in the DB.
+- **Exponential backoff + jitter**: `min(cap, base * 2^attempts) * (0.5 + random()/2)`. Avoid simultaneous retries.
+- **Attempt limit**: after `max_attempts`, move to `dead` and fire an alert—do not retry forever.
+- **Per-job timeout**: a hanging job must be considered failed and recovered.
+- **Visibility timeout**: a `running` job whose `locked_at` is too old is returned to `pending` by the sweeper.
+- **Graceful shutdown**: stop claiming, finish active jobs, release locks.
+- **Logging**: `jobId`, `type`, `attempt`, `duration`, `outcome` (without sensitive payloads).
 
 ---
 
-## 5. Idempotensi & Deduplikasi
+## 5. Idempotency & Deduplication
 
-Tiga lapis yang saling melengkapi:
+Three complementary layers:
 
-1. **Unique key di queue**: `idempotency_key` mencegah job duplikat dibuat (mis. `email:welcome:user_123`).
-2. **Guard di handler**: cek status domain sebelum efek (`if (order.status === 'PAID') return`).
-3. **Unique constraint di DB**: jaminan terakhir, mis. satu baris `email_log(provider_message_id)`.
+1. **Unique key in the queue**: `idempotency_key` prevents duplicate jobs from being created (e.g. `email:welcome:user_123`).
+2. **Handler guard**: check domain status before acting (`if (order.status === 'PAID') return`).
+3. **DB unique constraint**: the last guarantee, e.g. one row in `email_log(provider_message_id)`.
 
-Untuk API eksternal, kirim **idempotency key** milik provider (mis. Stripe `Idempotency-Key`) agar retry tidak menggandakan efek.
-
----
-
-## 6. Job Terjadwal (Cron)
-
-- Gunakan satu scheduler terpusat (bukan cron di setiap instance) atau advisory lock agar tidak jalan ganda.
-- Simpan jadwal di kode/config, bukan di crontab server yang tak terdokumentasi.
-- Setiap job terjadwal harus **idempoten** dan mencatat `lastRunAt`.
-- Hormati timezone eksplisit (`Asia/Jakarta`), terutama untuk laporan harian dan kedaluwarsa.
-- Untuk job panjang, pecah per batch dengan checkpoint agar bisa dilanjutkan.
+For external APIs, send the provider's **idempotency key** (e.g. Stripe `Idempotency-Key`) so retries do not duplicate effects.
 
 ---
 
-## 7. Pemantauan Queue
+## 6. Scheduled Jobs (Cron)
 
-Must dipantau:
-- **depth**: jumlah `pending`;
-- **age**: umur job tertua (indikator utama macet);
+- Use one centralized scheduler (not cron on every instance) or an advisory lock so it does not run twice.
+- Keep the schedule in code/config, not in an undocumented server crontab.
+- Every scheduled job must be **idempotent** and record `lastRunAt`.
+- Respect an explicit timezone (`Asia/Jakarta`), especially for daily reports and expiry.
+- For long jobs, split into batches with checkpoints so they can resume.
+
+---
+
+## 7. Queue Monitoring
+
+Must be monitored:
+- **depth**: number of `pending`;
+- **age**: age of the oldest job (the main stalled indicator);
 - **failure rate** per `type`;
-- **dead count** dan pertumbuhannya;
-- durasi eksekusi p95 per `type`.
+- **dead count** and its growth;
+- p95 execution duration per `type`.
 
-Alert bila job tertua > 5 menit, dead letter bertambah, atau failure rate > 5% selama 10 menit.
+Alert when the oldest job > 5 minutes, dead letters grow, or failure rate > 5% for 10 minutes.
 
-Sediakan halaman admin untuk: melihat job gagal, retry manual, dan menandai `dead` sebagai selesai. Jangan biarkan retry manual tanpa audit.
+Provide an admin page to: view failed jobs, retry manually, and mark `dead` as done. Do not allow manual retry without an audit trail.
 
-Aturan alat pemulihan:
+Recovery tooling rules:
 
-- **Retry per job dan bulk** dengan permission admin/operator, alasan wajib, dan audit (siapa, kapan, berapa job).
-- Tampilkan `attempts`, error terakhir yang sudah disanitasi, `nextRetryAt`, dan payload teredaksi—bukan hanya status `failed`.
-- Replay harus lewat **handler yang sama** dan idempoten; dilarang mengubah status job langsung di SQL atau menyalin payload manual.
-- Bulk requeue dibatasi (rate limit) agar provider yang sedang down tidak dibanjiri lagi.
-- Menandai `dead` sebagai selesai wajib disertai catatan penyebab; jangan menyembunyikan kegagalan.
-- Sediakan **graceful degradation**: bila provider eksternal down, job tetap antre dengan backoff, UI menampilkan status jujur, dan fitur lain tidak ikut mati.
+- **Per-job and bulk retry** with admin/operator permission, mandatory reason, and audit (who, when, how many jobs).
+- Show `attempts`, the last sanitized error, `nextRetryAt`, and the redacted payload—not just the `failed` status.
+- Replay must go through the **same handler** and be idempotent; changing job status directly in SQL or copying payloads manually is forbidden.
+- Bulk requeue is rate-limited so a provider that is already down is not flooded again.
+- Marking `dead` as done must include a cause note; do not hide failures.
+- Provide **graceful degradation**: when an external provider is down, jobs stay queued with backoff, the UI shows an honest status, and other features do not die with it.
 
 ---
 
-## 8. Anti-Pattern
+## 8. Anti-Patterns
 
-- Menjalankan email/webhook langsung di handler HTTP lalu berharap request tidak timeout.
-- Enqueue sebelum commit transaksi (job untuk data yang tidak jadi tersimpan).
-- Retry tanpa batas atau tanpa backoff.
-- Handler yang tidak idempoten pada queue at-least-once.
-- Cron di setiap instance tanpa lock → pekerjaan ganda.
-- Menyimpan payload berisi PII/token di queue tanpa enkripsi/retensi.
-- Menelan error tanpa log lalu menandai job `done`.
+- Running email/webhooks directly in the HTTP handler and hoping the request does not time out.
+- Enqueueing before the transaction commits (jobs for data that never gets saved).
+- Retrying without a limit or without backoff.
+- A handler that is not idempotent on an at-least-once queue.
+- Cron on every instance without a lock → duplicate work.
+- Storing payloads containing PII/tokens in the queue without encryption/retention.
+- Swallowing errors without logging, then marking the job `done`.
 
 ---
 
 ## 9. Checklist
 
-- [ ] Pekerjaan lambat/fragile dipindahkan ke queue, bukan di request.
-- [ ] Job dibuat dalam transaksi yang sama dengan data bisnis (outbox).
-- [ ] Handler idempoten + `idempotency_key`/unique constraint.
-- [ ] Backoff eksponensial + jitter, `max_attempts`, dead letter + alert.
-- [ ] Klaim atomik `FOR UPDATE SKIP LOCKED`; visibility timeout untuk job macet.
-- [ ] Graceful shutdown worker; job aktif diselesaikan.
-- [ ] Cron terpusat + lock, timezone eksplisit, batch + checkpoint.
-- [ ] Metrik depth/age/failure/dead + halaman admin retry ber-audit.
+- [ ] Slow/fragile work moved to a queue, not the request.
+- [ ] Jobs created in the same transaction as the business data (outbox).
+- [ ] Idempotent handler + `idempotency_key`/unique constraint.
+- [ ] Exponential backoff + jitter, `max_attempts`, dead letter + alert.
+- [ ] Atomic claim with `FOR UPDATE SKIP LOCKED`; visibility timeout for stuck jobs.
+- [ ] Graceful worker shutdown; active jobs finish.
+- [ ] Centralized cron + lock, explicit timezone, batches + checkpoints.
+- [ ] depth/age/failure/dead metrics + audited retry admin page.

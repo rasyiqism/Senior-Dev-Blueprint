@@ -1,59 +1,59 @@
 # Rasyiqi Testing Strategy (Unit, Integration, E2E)
 
-Tujuan testing bukan mengejar angka coverage, tapi **membuat bug yang sama tidak bisa kembali**. Dokumen ini memperluas quality gate di [Tech Stack & Tooling](./stack-tooling.md) dan dipakai bersama [Zero-Bug Lifecycle](./zero-bug-lifecycle.md).
+The goal of testing is not to chase a coverage number, but to **make the same bug unable to return**. This document extends the quality gates in [Tech Stack & Tooling](./stack-tooling.md) and is used alongside [Zero-Bug Lifecycle](./zero-bug-lifecycle.md).
 
 ---
 
-## 1. Prinsip
+## 1. Principles
 
-1. **Uji perilaku, bukan implementasi.** Test terhadap input → output/efek, bukan nama fungsi privat atau urutan pemanggilan internal.
-2. **Piramida, bukan es krim.** Banyak unit cepat, cukup integration untuk batas sistem, sedikit E2E untuk alur uang/kritis.
-3. **Deterministik.** Tidak ada `sleep`, tidak ada waktu nyata, tidak ada network nyata. Test yang flaky diperlakukan sebagai bug.
-4. **Setiap bug dapat regression test.** Perbaikan bug tanpa test penjaga berarti bug itu akan kembali.
-5. **Test adalah dokumentasi hidup.** Nama test menjelaskan perilaku bisnis, bukan nama method.
+1. **Test behavior, not implementation.** Test input → output/effect, not private function names or internal call order.
+2. **Pyramid, not ice cream.** Many fast unit tests, enough integration for system boundaries, few E2E tests for money/critical flows.
+3. **Deterministic.** No `sleep`, no real time, no real network. A flaky test is treated as a bug.
+4. **Every bug gets a regression test.** A bug fix without a guard test means the bug will return.
+5. **Tests are living documentation.** Test names describe business behavior, not method names.
 
-| Layer | Porsi | Kecepatan | Yang diuji |
+| Layer | Share | Speed | What is tested |
 | :--- | :--- | :--- | :--- |
-| Unit | ~70% | ms | Pure function: kalkulasi, kupon, HMAC, sanitasi, permission map, state machine. |
-| Integration | ~20% | < 1s | Route handler + DB nyata (test DB), transaksi, tenant guard, webhook pipeline. |
-| E2E | ~10% | detik | Alur penuh: checkout, login/sesi, isolasi tenant, alur admin kritis. |
+| Unit | ~70% | ms | Pure functions: calculations, coupons, HMAC, sanitization, permission maps, state machines. |
+| Integration | ~20% | < 1s | Route handler + real DB (test DB), transactions, tenant guard, webhook pipeline. |
+| E2E | ~10% | seconds | Full flows: checkout, login/session, tenant isolation, critical admin flows. |
 
 ---
 
-## 2. Unit Test
+## 2. Unit Tests
 
 ```ts
 import { describe, expect, it } from 'bun:test'
 import { applyCoupon } from '@/core/pricing/coupon'
 
 describe('applyCoupon', () => {
-  it('menolak kupon kedaluwarsa', () => {
+  it('rejects an expired coupon', () => {
     const result = applyCoupon({ total: 100_000, coupon: expiredCoupon, now: FIXED_NOW })
     expect(result.ok).toBe(false)
     expect(result.reason).toBe('EXPIRED')
   })
 
-  it('tidak pernah menghasilkan total negatif', () => {
+  it('never produces a negative total', () => {
     const result = applyCoupon({ total: 1_000, coupon: bigDiscount, now: FIXED_NOW })
     expect(result.total).toBe(0)
   })
 })
 ```
 
-Aturan unit:
-- Ekstrak logika bisnis ke **pure function** di `core/` — jangan menguji lewat komponen Vue.
-- Uji **batas**: 0, negatif, angka sangat besar, string kosong, unicode, timezone.
-- Uji **invarian keamanan** secara eksplisit: anti-SSRF, timing-safe compare, tenant filter, CSS escape.
-- Jangan mock fungsi yang sedang diuji. Mock hanya dependency eksternal (waktu, random, network).
+Unit rules:
+- Extract business logic into **pure functions** in `core/` — do not test through Vue components.
+- Test **boundaries**: 0, negative, very large numbers, empty string, unicode, timezone.
+- Test **security invariants** explicitly: anti-SSRF, timing-safe compare, tenant filter, CSS escape.
+- Do not mock the function under test. Mock only external dependencies (time, random, network).
 
 ---
 
-## 3. Integration Test (Handler + Database)
+## 3. Integration Tests (Handler + Database)
 
-Gunakan **database nyata** (Postgres test instance), bukan mock ORM. Banyak bug hanya muncul di SQL, constraint, dan transaksi.
+Use a **real database** (a Postgres test instance), not a mock ORM. Many bugs only appear in SQL, constraints, and transactions.
 
 ```ts
-// test helper: satu skema per worker, migrasi sekali, rollback per test
+// test helper: one schema per worker, migrate once, rollback per test
 export async function withTestDb(fn: (db: Db) => Promise<void>) {
   await db.execute(sql`BEGIN`)
   try {
@@ -65,72 +65,72 @@ export async function withTestDb(fn: (db: Db) => Promise<void>) {
 ```
 
 ```ts
-it('merchant B tidak bisa membaca produk merchant A', async () => {
+it('merchant B cannot read merchant A\'s product', async () => {
   await withTestDb(async (db) => {
     const a = await seedTenant(db, 'A')
     const b = await seedTenant(db, 'B')
     const product = await seedProduct(db, a.id)
 
     const res = await app.handle(requestAs(b.session, 'GET', `/api/products/${product.id}`))
-    expect(res.status).toBe(404) // bukan 403: jangan bocorkan keberadaan resource
+    expect(res.status).toBe(404) // not 403: do not leak resource existence
   })
 })
 ```
 
-Aturan integration:
-- Pakai **test DB terpisah**; jangan pernah menjalankan test terhadap DB development/produksi.
-- Migrasi dijalankan di CI sebelum suite, bukan saat test berjalan.
-- Test **race condition** dengan `Promise.allSettled` pada endpoint yang mengubah saldo/stok/kuota.
-- Test **idempotency**: kirim webhook/job yang sama dua kali → efek hanya sekali.
-- Test **otorisasi negatif** lebih banyak daripada happy path: tanpa sesi, sesi tenant lain, role kurang, resource tenant lain.
-- Data test dibuat lewat **factory** yang menulis ke test DB, bukan objek literal inline. Untuk data awal gunakan seed deterministik — lihat [Seed-First Data Law](./seed-first-law.md).
+Integration rules:
+- Use a **separate test DB**; never run tests against the development/production DB.
+- Migrations run in CI before the suite, not while tests run.
+- Test **race conditions** with `Promise.allSettled` on endpoints that change balance/stock/quota.
+- Test **idempotency**: send the same webhook/job twice → effect only once.
+- Test **negative authorization** more than the happy path: no session, another tenant's session, insufficient role, another tenant's resource.
+- Test data is created via a **factory** that writes to the test DB, not inline literal objects. For initial data use a deterministic seed — see [Seed-First Data Law](./seed-first-law.md).
 
 ---
 
-## 4. E2E Test (Playwright)
+## 4. E2E Tests (Playwright)
 
-E2E hanya untuk alur yang jika rusak membuat bisnis berhenti.
+E2E only for flows whose failure stops the business.
 
-Skenario wajib:
-1. **Checkout**: pilih produk → buat pesanan → webhook `PAID` terverifikasi → saldo/entitlement benar.
-2. **Auth lifecycle**: register → verifikasi → login → akses rute terproteksi → logout → sesi mati.
-3. **Isolasi tenant**: akun B tidak bisa membuka URL resource akun A.
-4. **Alur admin kritis**: ubah harga/stok → tampil di publik → rollback aman.
+Mandatory scenarios:
+1. **Checkout**: select product → create order → verified `PAID` webhook → correct balance/entitlement.
+2. **Auth lifecycle**: register → verify → login → access protected route → logout → session dead.
+3. **Tenant isolation**: account B cannot open account A's resource URL.
+4. **Critical admin flow**: change price/stock → appears publicly → safe rollback.
 
 ```ts
 // playwright.config.ts
 export default defineConfig({
   testDir: 'src/__tests__/e2e',
-  retries: process.env.CI ? 1 : 0, // retry hanya untuk mendeteksi flake, bukan menutupinya
+  retries: process.env.CI ? 1 : 0, // retry only to detect flakes, not to hide them
   use: { baseURL: process.env.E2E_BASE_URL, trace: 'on-first-retry' },
   webServer: { command: 'bun run preview', url: process.env.E2E_BASE_URL, reuseExistingServer: !process.env.CI },
 })
 ```
 
-Aturan E2E:
-- Seed data lewat API/CLI, bukan klik UI berlapis.
-- Jangan bergantung pada teks copy yang sering berubah; gunakan `data-testid`.
-- Screenshot visual regression hanya untuk halaman stabil, bukan halaman dengan animasi/relative time.
-- Setiap E2E harus bisa jalan paralel (data unik per test).
+E2E rules:
+- Seed data via API/CLI, not layered UI clicks.
+- Do not depend on frequently changing copy text; use `data-testid`.
+- Visual regression screenshots only for stable pages, not pages with animations/relative time.
+- Every E2E must run in parallel (unique data per test).
 
 ---
 
-## 5. Determinisme: Waktu, Random, Network
+## 5. Determinism: Time, Random, Network
 
-- **Waktu**: inject `now()` atau gunakan fake clock. Do not `Date.now()` langsung di logika bisnis.
-- **Random**: inject RNG atau seed eksplisit untuk kode/token.
-- **Network**: inject fetcher; untuk HTTP eksternal gunakan mock server lokal. Jangan pernah memanggil provider nyata di CI.
-- **Timezone**: set `TZ=Asia/Jakarta` di CI dan uji kasus `+07:00` serta pergantian hari.
+- **Time**: inject `now()` or use a fake clock. Do not call `Date.now()` directly in business logic.
+- **Random**: inject RNG or an explicit seed for codes/tokens.
+- **Network**: inject the fetcher; for external HTTP use a local mock server. Never call a real provider in CI.
+- **Timezone**: set `TZ=Asia/Jakarta` in CI and test `+07:00` cases plus day rollover.
 
 ---
 
-## 6. Coverage & Gerbang Mutu
+## 6. Coverage & Quality Gates
 
-Coverage adalah indikator, bukan target. Yang diwajibkan:
+Coverage is an indicator, not a target. What is required:
 
 - **Security 100%**: `safeOutboundFetch`, `resolveClientIp`, `safeCompareStrings`, `verifySettledAmountAndCurrency`, `normalizeCssEscapes`, tenant guard.
-- **Logic ≥ 85%**: kalkulasi harga/kupon/pajak, kuota, state machine pesanan, RBAC permission map.
-- **Tidak ada** penurunan coverage pada file yang diubah (ratchet), kecuali dijelaskan di PR.
+- **Logic ≥ 85%**: price/coupon/tax calculations, quotas, order state machine, RBAC permission map.
+- **No** coverage drop in changed files (ratchet), unless explained in the PR.
 
 ```json
 {
@@ -142,47 +142,47 @@ Coverage adalah indikator, bukan target. Yang diwajibkan:
 }
 ```
 
-Gerbang sebelum merge:
-1. `bun run typecheck` → 0 error.
-2. `bun run lint` → 0 warning.
-3. `bun test` → semua lulus, < 30 detik untuk unit.
-4. Coverage security 100%, logic ≥ 85%.
-5. E2E kritis lulus di CI.
+Gates before merge:
+1. `bun run typecheck` → 0 errors.
+2. `bun run lint` → 0 warnings.
+3. `bun test` → all pass, < 30 seconds for unit.
+4. Security coverage 100%, logic ≥ 85%.
+5. Critical E2E passes in CI.
 
 ---
 
 ## 7. Flaky Test Policy
 
-Test flaky adalah utang yang menutupi bug nyata.
+A flaky test is debt that hides real bugs.
 
-- Do not menambah `retry` untuk membuat test hijau.
-- Test flaky dipindahkan ke daftar karantina, diberi tiket, dan **diperbaiki dalam sprint yang sama**.
-- Penyebab umum: `sleep`, waktu nyata, urutan test saling bergantung, data global, port tetap, animasi.
-- Jika bug tidak bisa direproduksi, tambahkan logging/observability, bukan menghapus test.
+- Do not add `retry` to make a test green.
+- Flaky tests are moved to a quarantine list, given a ticket, and **fixed in the same sprint**.
+- Common causes: `sleep`, real time, interdependent test order, global data, fixed ports, animations.
+- If a bug cannot be reproduced, add logging/observability, do not delete the test.
 
 ---
 
-## 8. Anti-Pattern
+## 8. Anti-Patterns
 
-- Snapshot seluruh halaman untuk mengejar coverage.
-- Mock database lalu mengklaim "integration test".
-- Menguji getter/setter trivial tanpa nilai bisnis.
-- Test yang selalu lulus karena assertion kosong (`expect(true)`).
-- Menjalankan test terhadap DB produksi/development bersama.
-- Menyembunyikan error dengan `try/catch` kosong di test.
-- Menguji implementasi privat (nama fungsi internal) sehingga refactor selalu memecahkan test.
+- Snapshotting entire pages to chase coverage.
+- Mocking the database and then claiming "integration test".
+- Testing trivial getters/setters with no business value.
+- Tests that always pass because of empty assertions (`expect(true)`).
+- Running tests against a shared production/development DB.
+- Hiding errors with empty `try/catch` in tests.
+- Testing private implementation (internal function names) so every refactor breaks the test.
 
 ---
 
 ## 9. Checklist
 
-- [ ] Logika bisnis ada di pure function dan punya unit test batas.
-- [ ] Security helper punya coverage 100% dan kasus serangan eksplisit.
-- [ ] Integration test memakai DB nyata terpisah + rollback.
-- [ ] Ada test otorisasi negatif (tanpa sesi, tenant lain, role kurang).
-- [ ] Ada test race condition (`Promise.allSettled`) dan idempotency.
-- [ ] E2E menutup checkout, auth lifecycle, dan isolasi tenant.
-- [ ] Waktu/random/network di-inject; tidak ada `sleep` atau network nyata di CI.
-- [ ] Bug fix selalu disertai regression test.
-- [ ] Test flaky dikarantina dan diperbaiki, bukan di-retry.
-- [ ] Semua gerbang mutu hijau sebelum merge.
+- [ ] Business logic lives in pure functions and has boundary unit tests.
+- [ ] Security helpers have 100% coverage and explicit attack cases.
+- [ ] Integration tests use a real, separate DB + rollback.
+- [ ] Negative authorization tests exist (no session, other tenant, insufficient role).
+- [ ] Race condition (`Promise.allSettled`) and idempotency tests exist.
+- [ ] E2E covers checkout, auth lifecycle, and tenant isolation.
+- [ ] Time/random/network are injected; no `sleep` or real network in CI.
+- [ ] Every bug fix ships with a regression test.
+- [ ] Flaky tests are quarantined and fixed, not retried.
+- [ ] All quality gates green before merge.

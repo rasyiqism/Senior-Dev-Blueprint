@@ -1,24 +1,24 @@
 # Rasyiqi Observability & Incident Response
 
-Sistem yang tidak bisa diamati tidak bisa dipercaya. Observability bukan "pasang Sentry lalu selesai"; ia menjawab tiga pertanyaan: **apa yang terjadi, di mana, dan mengapa**—tanpa harus menebak atau menambah log sambil panik.
+A system you cannot observe cannot be trusted. Observability is not "install Sentry and done"; it answers three questions: **what happened, where, and why**—without guessing or adding logs in a panic.
 
 ---
 
-## 1. Tiga Pilar
+## 1. Three Pillars
 
-| Pilar | Menjawab | Alat minimal |
+| Pillar | Answers | Minimal tool |
 | :--- | :--- | :--- |
-| **Logs** | Apa yang terjadi pada satu request/kejadian? | JSON log terstruktur ke stdout |
-| **Metrics** | Seberapa sering/cepat/lambat secara agregat? | Counter, histogram, gauge |
-| **Traces** | Di mana waktu habis di sepanjang request? | Span per query/HTTP call |
+| **Logs** | What happened on one request/event? | Structured JSON logs to stdout |
+| **Metrics** | How often/fast/slow in aggregate? | Counters, histograms, gauges |
+| **Traces** | Where does time go across a request? | Span per query/HTTP call |
 
-Mulai dari log + metrics; tambah tracing saat ada banyak service/IO. Jangan menunda log terstruktur sampai produksi.
+Start with logs + metrics; add tracing when there are many services/IO. Do not postpone structured logging until production.
 
 ---
 
-## 2. Log Terstruktur
+## 2. Structured Logs
 
-Satu baris JSON per event, bukan string bersambung.
+One JSON line per event, not a concatenated string.
 
 ```ts
 type Level = 'debug' | 'info' | 'warn' | 'error'
@@ -32,141 +32,141 @@ export function log(level: Level, event: string, fields: Record<string, unknown>
     release: process.env.GIT_SHA,
     ...fields,
   }
-  // redaksi field sensitif sebelum ditulis
+  // redact sensitive fields before writing
   process.stdout.write(JSON.stringify(redact(line)) + '\n')
 }
 ```
 
-Aturan:
-- **Wajib** sertakan `requestId` (dibuat di edge/middleware) dan, bila relevan, `userId`/`tenantId` (hash bila perlu).
-- **Correlation lintas service/job**: teruskan `requestId`/`traceId` ke outbound HTTP, queue payload, webhook, dan worker. Satu request pengguna harus bisa ditelusuri dari log API → job → email. Jangan membuat ID baru di tengah alur.
-- **Jangan** log password, token, cookie, API key, isi kartu, atau PII mentah. Redaksi terpusat, bukan ingat-ingat.
-- Level: `debug` (lokal), `info` (peristiwa bisnis), `warn` (degradasi, retry), `error` (gagal yang butuh perhatian).
-- Log sekali di boundary (handler/worker), jangan mengulang log yang sama di tiap layer.
-- Sertakan durasi (`ms`), status code, dan error `code` yang stabil—bukan hanya `error.message`.
+Rules:
+- **Must** include `requestId` (generated at the edge/middleware) and, when relevant, `userId`/`tenantId` (hashed if needed).
+- **Cross-service/job correlation**: pass `requestId`/`traceId` to outbound HTTP, queue payloads, webhooks, and workers. One user request must be traceable from API log → job → email. Do not create a new ID mid-flow.
+- **Do not** log passwords, tokens, cookies, API keys, card data, or raw PII. Centralized redaction, not memory.
+- Levels: `debug` (local), `info` (business events), `warn` (degradation, retry), `error` (failures needing attention).
+- Log once at the boundary (handler/worker), do not repeat the same log in every layer.
+- Include duration (`ms`), status code, and a stable error `code`—not just `error.message`.
 
 ---
 
 ## 3. Error Tracking
 
-- Kirim error server + client ke tracker (mis. Sentry) dengan `release`/`GIT_SHA`, environment, dan `requestId`.
-- **Source map** di-upload saat build agar stack trace terbaca; jangan publikasikan source map mentah jika tidak perlu.
-- Kelompokkan berdasarkan fingerprint (error + lokasi), bukan pesan mentah yang mengandung ID.
-- Tangkap error di boundary: HTTP handler, worker job, Vue `onErrorCaptured`/error boundary.
-- Jangan mengirim data sensitif ke tracker; gunakan `beforeSend` untuk scrub.
-- Tandai error yang **diharapkan** (validasi 4xx) agar tidak membanjiri alert.
+- Send server + client errors to the tracker (e.g. Sentry) with `release`/`GIT_SHA`, environment, and `requestId`.
+- **Source maps** are uploaded at build so stack traces are readable; do not publish raw source maps if not needed.
+- Group by fingerprint (error + location), not raw messages containing IDs.
+- Catch errors at boundaries: HTTP handlers, worker jobs, Vue `onErrorCaptured`/error boundary.
+- Do not send sensitive data to the tracker; use `beforeSend` to scrub.
+- Mark **expected** errors (4xx validation) so they do not flood alerts.
 
 ---
 
 ## 4. Metrics
 
-Gunakan pola **RED** untuk endpoint dan **USE** untuk resource:
+Use the **RED** pattern for endpoints and **USE** for resources:
 
-| Pola | Metrik |
+| Pattern | Metrics |
 | :--- | :--- |
-| RED | Rate (req/detik), Errors (5xx & 4xx), Duration (p50/p95/p99) |
-| USE | Utilization, Saturation, Errors (CPU, RAM, koneksi DB, disk) |
+| RED | Rate (req/sec), Errors (5xx & 4xx), Duration (p50/p95/p99) |
+| USE | Utilization, Saturation, Errors (CPU, RAM, DB connections, disk) |
 
-Metrik bisnis yang wajib (sedikit tapi bermakna):
-- pesanan dibuat vs dibayar, tingkat gagal checkout;
-- login gagal, 403 tenant-boundary;
-- panjang & umur antrean job;
-- email terkirim/gagal/bounce;
-- webhook diterima/ditolak.
+Required business metrics (few but meaningful):
+- orders created vs paid, checkout failure rate;
+- failed logins, 403 tenant-boundary;
+- job queue depth & age;
+- emails sent/failed/bounced;
+- webhooks received/rejected.
 
-Aturan:
-- **Low cardinality**: jangan jadikan `userId`/`orderId` label metrik.
-- Histogram untuk latency, bukan rata-rata saja (rata-rata menyembunyikan ekor).
-- Alert berbasis gejala pengguna (error rate, latency, antrean menua), bukan CPU 80% semata.
+Rules:
+- **Low cardinality**: do not make `userId`/`orderId` metric labels.
+- Histograms for latency, not just averages (averages hide the tail).
+- Alerts based on user symptoms (error rate, latency, aging queues), not just 80% CPU.
 
 ---
 
-## 5. Health Check
+## 5. Health Checks
 
 ```ts
-// liveness: proses hidup, TANPA dependency
+// liveness: process alive, NO dependencies
 GET /healthz -> 200 { ok: true }
 
-// readiness: siap menerima trafik
-GET /readyz -> cek DB (SELECT 1), cache, dan dependency kritis
-             -> 200 jika siap, 503 jika tidak
+// readiness: ready to receive traffic
+GET /readyz -> check DB (SELECT 1), cache, and critical dependencies
+             -> 200 if ready, 503 if not
 ```
 
-- Liveness yang mengecek DB akan menyebabkan restart loop saat DB down—jangan.
-- Readiness boleh gagal sementara; load balancer berhenti mengirim trafik.
-- Jangan bocorkan versi/detail internal di response publik.
+- A liveness check that queries the DB will cause a restart loop when the DB is down—do not.
+- Readiness may fail temporarily; the load balancer stops sending traffic.
+- Do not leak version/internal details in public responses.
 
 ---
 
-## 6. Audit Log (Keamanan)
+## 6. Audit Log (Security)
 
-Berbeda dari log aplikasi: audit log adalah catatan **siapa melakukan apa**, tahan lama dan tidak bisa diubah pengguna.
+Different from application logs: an audit log is a record of **who did what**, durable and not user-modifiable.
 
-Catat minimal:
-- login sukses/gagal, logout, reset password, perubahan role;
-- pembuatan/pencabutan API token & sesi;
-- perubahan data sensitif (harga, payout, konfigurasi tenant);
-- akses ditolak (403) dan percobaan boundary lintas tenant.
+Record at minimum:
+- successful/failed login, logout, password reset, role changes;
+- creation/revocation of API tokens & sessions;
+- sensitive data changes (prices, payouts, tenant configuration);
+- denied access (403) and cross-tenant boundary attempts.
 
-Simpan `actorUserId`, `tenantId`, `action`, `targetType`, `targetId`, `ipHash`, `createdAt`. Jangan simpan PII berlebihan. Retensi sesuai kebijakan (mis. 90–365 hari).
+Store `actorUserId`, `tenantId`, `action`, `targetType`, `targetId`, `ipHash`, `createdAt`. Do not store excessive PII. Retention per policy (e.g. 90–365 days).
 
 ---
 
-## 7. Alert & On-Call
+## 7. Alerts & On-Call
 
-Alert yang baik: **gejala yang dialami pengguna**, **bisa ditindaklanjuti**, dan **tidak berisik**.
+A good alert: **a symptom the user experiences**, **actionable**, and **not noisy**.
 
-Contoh ambang awal (sesuaikan baseline):
-- error rate 5xx > 2% selama 5 menit;
-- p95 latency endpoint kritis > 1s selama 10 menit;
-- job tertua di antrean > 5 menit;
-- webhook gagal > 5% selama 10 menit;
-- login gagal melonjak 10× baseline.
+Example initial thresholds (adjust to baseline):
+- 5xx error rate > 2% for 5 minutes;
+- p95 latency of critical endpoints > 1s for 10 minutes;
+- oldest job in the queue > 5 minutes;
+- webhook failures > 5% for 10 minutes;
+- failed logins spike 10× baseline.
 
-Aturan:
-- Setiap alert punya **runbook**: apa artinya, cara cek, cara mitigasi, kapan rollback.
-- Hindari alert per-error; agregasi dan deduplikasi.
-- Bedakan halaman (page, butuh respons segera) vs tiket (tidak mendesak).
-- Tinjau alert setelah insiden: hapus yang tidak pernah actionable.
+Rules:
+- Every alert has a **runbook**: what it means, how to check, how to mitigate, when to roll back.
+- Avoid per-error alerts; aggregate and deduplicate.
+- Distinguish pages (need immediate response) from tickets (non-urgent).
+- Review alerts after incidents: remove ones that are never actionable.
 
 ---
 
 ## 8. Frontend Observability
 
-- Laporkan **Web Vitals** (LCP, INP, CLS) dari pengguna nyata, dengan sampling.
-- Tangkap error global + `unhandledrejection`; kirim dengan rilis & route.
-- Ukur funnel kritis (mulai checkout → bayar) tanpa mengirim PII.
-- Hormati consent/privacy: jangan kirim data pribadi ke analytics pihak ketiga tanpa dasar.
+- Report **Web Vitals** (LCP, INP, CLS) from real users, with sampling.
+- Catch global errors + `unhandledrejection`; send them with release & route.
+- Measure critical funnels (start checkout → pay) without sending PII.
+- Respect consent/privacy: do not send personal data to third-party analytics without a basis.
 
 ---
 
-## 9. Insiden: Alur Singkat
+## 9. Incident: Short Flow
 
-1. **Deteksi** (alert/laporan) → buka insiden, tetapkan satu incident commander.
-2. **Mitigasi dulu, akar masalah kemudian**: rollback, feature flag off, scale up, atau nonaktifkan job bermasalah.
-3. **Komunikasi** status ke pengguna/tim secara berkala dan jujur.
-4. **Verifikasi** pulih lewat metrik & smoke test.
-5. **Postmortem tanpa menyalahkan**: timeline, akar penyebab, mengapa lolos, aksi perbaikan dengan pemilik & tenggat.
+1. **Detect** (alert/report) → open an incident, assign one incident commander.
+2. **Mitigate first, root cause later**: roll back, feature flag off, scale up, or disable the failing job.
+3. **Communicate** status to users/team regularly and honestly.
+4. **Verify** recovery via metrics & smoke tests.
+5. **Blameless postmortem**: timeline, root cause, why it slipped through, remediation actions with owner & deadline.
 
-### Operasional & pemulihan untuk tim support
+### Operational & Recovery for the Support Team
 
-- **Runbook per integrasi**: gejala, cara cek kesehatan, retry manual, kontak vendor, dan kill switch—bukan hanya nama alert.
-- **Penelusuran**: support bisa mencari `requestId`, user/tenant, job, dan webhook dalam satu tampilan; jangan minta mereka membaca log mentah.
-- **Retry manual yang aman**: permission-gated, idempoten, ber-alasan, dan diaudit (lihat [Background Jobs](./background-jobs-queue.md) §7).
-- **Graceful degradation**: bila layanan eksternal down, tampilkan status terbatas yang jujur dan tetap layani fitur inti; jangan biarkan satu provider mematikan seluruh aplikasi.
-- **Status & komunikasi**: halaman status internal/publik, estimasi pemulihan, dan catatan setelah insiden.
-- **Verifikasi pemulihan**: jalankan smoke test dan rekonsiliasi data, bukan hanya memastikan alert berhenti.
+- **Runbook per integration**: symptoms, how to check health, manual retry, vendor contacts, and kill switch—not just alert names.
+- **Tracing**: support can look up `requestId`, user/tenant, job, and webhook in one view; do not make them read raw logs.
+- **Safe manual retry**: permission-gated, idempotent, reasoned, and audited (see [Background Jobs](./background-jobs-queue.md) §7).
+- **Graceful degradation**: when an external service is down, show an honest limited status and keep serving core features; do not let one provider take down the whole application.
+- **Status & communication**: internal/public status page, recovery estimates, and post-incident notes.
+- **Recovery verification**: run smoke tests and data reconciliation, not just confirm the alert stopped.
 
 ---
 
 ## 10. Checklist
 
-- [ ] Log JSON terstruktur dengan `requestId`, `release`, dan redaksi PII.
-- [ ] `requestId`/`traceId` diteruskan ke outbound call, queue payload, webhook, dan worker (satu alur bisa ditelusuri ujung ke ujung).
-- [ ] Error tracker menerima error server + client dengan source map.
-- [ ] Metrics RED + USE + metrik bisnis kunci; kardinalitas terkendali.
-- [ ] `/healthz` tanpa dependency; `/readyz` mengecek dependency kritis.
-- [ ] Audit log untuk event auth & perubahan sensitif, retensi jelas.
-- [ ] Alert berbasis gejala, punya runbook, tidak berisik.
-- [ ] Web Vitals & error frontend terpantau.
-- [ ] Ada alur insiden + postmortem tanpa blame.
+- [ ] Structured JSON logs with `requestId`, `release`, and PII redaction.
+- [ ] `requestId`/`traceId` passed to outbound calls, queue payloads, webhooks, and workers (one flow traceable end to end).
+- [ ] Error tracker receives server + client errors with source maps.
+- [ ] RED + USE metrics + key business metrics; controlled cardinality.
+- [ ] `/healthz` without dependencies; `/readyz` checks critical dependencies.
+- [ ] Audit log for auth events & sensitive changes, clear retention.
+- [ ] Symptom-based alerts with runbooks, not noisy.
+- [ ] Web Vitals & frontend errors monitored.
+- [ ] Incident flow + blameless postmortem exist.
