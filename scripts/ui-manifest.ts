@@ -96,8 +96,9 @@ export async function formatManifestAsToon(
   if (warnList.length > 0) payload.warnings = [...warnList]
 
   try {
-    const { encode } = await import('@toon-format/toon')
-    return encode(payload)
+    const toonPkg = '@toon-format/toon'
+    const mod = (await import(toonPkg)) as { encode: (value: unknown) => string }
+    return mod.encode(payload)
   } catch {
     // Fallback for standalone repos that have not installed @toon-format/toon yet
     const lines: string[] = [`status: ${String(payload.status)}`]
