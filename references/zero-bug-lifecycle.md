@@ -71,7 +71,7 @@ Every time you add a new backend feature/module:
 4. **UI Memory Before & After**: Read `docs/ui-manifest.json` before writing components; use or add existing variants. When done, register new components/pages (file, props, variants, state) in the same manifest and run `bun run ui:check` (see [UI Consistency & Memory Law](./ui-consistency-memory.md)).
 
 ### Stage 4: Pre-Flight Differential Audit & Anti-Regression Test Suite
-Before considering a task/feature done, you must run the checklist + tests for these 6 mandatory scenarios (not just the happy path!):
+Before considering a task/feature done, you must run the checklist + tests for these 8 mandatory checks (not just the happy path!):
 - [ ] **Race Condition Test (`Promise.allSettled`)**: Fire 2–5 concurrent requests (ticket check-in, last coupon use, upload to the last quota slot, simultaneous ad click) and assert the maximum is exactly the quota/1 success.
 - [ ] **Anti-SSRF & IP Spoofing Test**: Assert a 302 redirect to `127.0.0.1` is blocked by `safeOutboundFetch`, and a fake `X-Forwarded-For` header from a public socket is ignored by `resolveClientIp`.
 - [ ] **Sanitization Bypass & XSS Test**: Test `sanitizeCss` with a CSS hex escape (`\6a\61\76\61\73\63\72\69\70\74:`) and `sanitizeHtml` in a runtime without `window`/`DOMParser`.
