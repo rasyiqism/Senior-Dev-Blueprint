@@ -59,6 +59,44 @@ function fail(message: string): void {
   errors.push(message)
 }
 
+function parseHexColor(hex: string): [number, number, number] | null {
+  const clean = hex.trim().replace(/^#/, '')
+  if (/^[0-9a-fA-F]{3}$/.test(clean)) {
+    return [
+      Number.parseInt(clean[0] + clean[0], 16),
+      Number.parseInt(clean[1] + clean[1], 16),
+      Number.parseInt(clean[2] + clean[2], 16),
+    ]
+  }
+  if (/^[0-9a-fA-F]{6}$/.test(clean)) {
+    return [
+      Number.parseInt(clean.slice(0, 2), 16),
+      Number.parseInt(clean.slice(2, 4), 16),
+      Number.parseInt(clean.slice(4, 6), 16),
+    ]
+  }
+  return null
+}
+
+function relativeLuminance([r, g, b]: [number, number, number]): number {
+  const toLinear = (c: number): number => {
+    const s = c / 255
+    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4
+  }
+  return 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b)
+}
+
+function contrastRatio(fgHex: string, bgHex: string): number | null {
+  const fg = parseHexColor(fgHex)
+  const bg = parseHexColor(bgHex)
+  if (!fg || !bg) return null
+  const l1 = relativeLuminance(fg)
+  const l2 = relativeLuminance(bg)
+  const lighter = Math.max(l1, l2)
+  const darker = Math.min(l1, l2)
+  return Math.round(((lighter + 0.05) / (darker + 0.05)) * 100) / 100
+}
+
 if (!fs.existsSync(manifestPath)) {
   fail(`Manifest not found: ${manifestPath}. Run init-project.sh or create the file.`)
 } else {
@@ -155,16 +193,46 @@ if (!fs.existsSync(manifestPath)) {
         }
       }
     }
+
+    // WCAG AA contrast check on tokens.colors pairs
+    if (isRecord(raw.tokens) && isRecord(raw.tokens.colors)) {
+      const colors = raw.tokens.colors
+      const pairs: Array<[string, string]> = [
+        ['ink', 'canvas'],
+        ['ink', 'surface'],
+        ['ink', 'surfaceRaised'],
+        ['textSecondary', 'canvas'],
+        ['textSecondary', 'surface'],
+      ]
+      const contrastResults: Array<{ pair: string; ratio: number; pass: boolean }> = []
+      for (const [fgKey, bgKey] of pairs) {
+        const fgVal = colors[fgKey]
+        const bgVal = colors[bgKey]
+        if (typeof fgVal !== 'string' || typeof bgVal !== 'string') continue
+        const ratio = contrastRatio(fgVal, bgVal)
+        if (ratio === null) continue
+        const pass = ratio >= 4.5
+        contrastResults.push({ pair: `${fgKey}/${bgKey}`, ratio, pass })
+        if (!pass) {
+          fail(`WCAG AA contrast fail for ${fgKey} (${fgVal}) on ${bgKey} (${bgVal}): ${ratio}:1 < 4.5:1`)
+        }
+      }
+      if (contrastResults.length > 0) summary.contrastChecks = contrastResults
+    }
   } else {
     fail('Manifest content must be a JSON object.')
   }
 }
 
-// Heuristic audit: hex/arbitrary values in class attributes.
+// Heuristic audit: hex/arbitrary classes, UI copy-slop, and unreplaced outline:none.
 if (auditDir) {
   const SKIP_DIRS = new Set(['node_modules', '.git', 'dist', '.output', 'coverage'])
   const EXT = new Set(['.vue', '.ts', '.tsx', '.js', '.jsx', '.html'])
+  const UI_EXT = new Set(['.vue', '.tsx', '.jsx', '.html'])
   const CLASS_PATTERN = /class="[^"]*(#[0-9a-fA-F]{3,8}|(?:rounded|p|m|gap|text|w|h)-\[[^\]]+\])/
+  const GENERIC_COPY_PATTERN = /\b(Get Started|Learn More|Try Now|AI Powered|Next Generation|Revolutionary|Seamless|Cutting Edge)\b/
+  const OUTLINE_NONE_PATTERN = /(?:outline-none|outline:\s*none)/
+  const FOCUS_REPLACEMENT_PATTERN = /(?:focus:|focus-visible:|ring-)/
   const findings: string[] = []
 
   function walk(dir: string): void {
@@ -176,11 +244,23 @@ if (auditDir) {
         if (!SKIP_DIRS.has(entry.name)) walk(full)
         continue
       }
-      if (!EXT.has(path.extname(entry.name))) continue
+      const ext = path.extname(entry.name)
+      if (!EXT.has(ext)) continue
       if (entry.name.includes('design-system')) continue
       const lines = fs.readFileSync(full, 'utf-8').split('\n')
+      const rel = path.relative(process.cwd(), full)
       lines.forEach((line, index) => {
-        if (CLASS_PATTERN.test(line)) findings.push(`${path.relative(process.cwd(), full)}:${index + 1}`)
+        const loc = `${rel}:${index + 1}`
+        if (CLASS_PATTERN.test(line)) findings.push(`Hex/arbitrary class: ${loc}`)
+        if (OUTLINE_NONE_PATTERN.test(line) && !FOCUS_REPLACEMENT_PATTERN.test(line)) {
+          findings.push(`Unreplaced outline:none: ${loc}`)
+        }
+        if (UI_EXT.has(ext)) {
+          const trimmed = line.trim()
+          const isComment = trimmed.startsWith('//') || trimmed.startsWith('<!--') || trimmed.startsWith('*')
+          if (!isComment && line.includes('—')) findings.push(`Em dash in UI markup: ${loc}`)
+          if (!isComment && GENERIC_COPY_PATTERN.test(line)) findings.push(`Generic CTA/AI buzzword: ${loc}`)
+        }
       })
     }
   }
@@ -188,7 +268,7 @@ if (auditDir) {
   walk(auditDir)
   summary.auditFindings = findings.length
   for (const finding of findings.slice(0, 50)) {
-    warnings.push(`Hex/arbitrary class: ${finding}`)
+    warnings.push(finding)
   }
   if (findings.length > 50) warnings.push(`...and ${findings.length - 50} more findings.`)
 }
@@ -205,6 +285,12 @@ if (jsonMode) {
   }
   if (typeof summary.pages === 'number') console.log(`Pages     : ${summary.pages}`)
   if (typeof summary.patterns === 'number') console.log(`Patterns  : ${summary.patterns}`)
+  if (Array.isArray(summary.contrastChecks)) {
+    const formatted = (summary.contrastChecks as Array<{ pair: string; ratio: number; pass: boolean }>)
+      .map((c) => `${c.pair} ${c.ratio}:1 ${c.pass ? '✓' : '✗'}`)
+      .join(', ')
+    console.log(`Contrast  : ${formatted}`)
+  }
   if (typeof summary.auditFindings === 'number') console.log(`Audit     : ${summary.auditFindings} findings`)
 
   if (warnings.length > 0) {
