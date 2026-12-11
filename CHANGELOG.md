@@ -12,6 +12,12 @@ Release notes on GitHub should be generated from commits (`gh release create --g
 ### Added
 - (add unreleased items here)
 
+## [1.17.5] - 2026-12-11
+
+### Changed
+- Complete the English-first conversion: all `references/*.md` guides, starter assets, scripts, scaffold samples, and eval prompts are now written in English.
+- Fix stale in-document anchors after heading translation (`architecture-patterns.md`, `auth-rbac-session.md`).
+
 ## [1.17.4] - 2026-12-11
 
 ### Changed
@@ -55,7 +61,8 @@ Release notes on GitHub should be generated from commits (`gh release create --g
 ### Changed
 - Skill renamed/published as `senior-dev-blueprint`.
 
-[Unreleased]: https://github.com/rasyiqism/Senior-Dev-Blueprint/compare/v1.17.4...HEAD
+[Unreleased]: https://github.com/rasyiqism/Senior-Dev-Blueprint/compare/v1.17.5...HEAD
+[1.17.5]: https://github.com/rasyiqism/Senior-Dev-Blueprint/compare/v1.17.4...v1.17.5
 [1.17.4]: https://github.com/rasyiqism/Senior-Dev-Blueprint/compare/v1.17.3...v1.17.4
 [1.17.3]: https://github.com/rasyiqism/Senior-Dev-Blueprint/compare/v1.17.2...v1.17.3
 [1.17.2]: https://github.com/rasyiqism/Senior-Dev-Blueprint/compare/v1.17.1...v1.17.2

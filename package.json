@@ -1,6 +1,6 @@
 {
   "name": "@rasyiqi/senior-dev-blueprint",
-  "version": "1.17.4",
+  "version": "1.17.5",
   "description": "Full-stack engineering blueprint skill for AI coding agents: anti-slop UI/UX, Bun + Vue 3 + Tailwind v4 + Drizzle standards, auth/RBAC, testing, CI/CD, observability, and production guardrails.",
   "keywords": [
     "ai-agent",
