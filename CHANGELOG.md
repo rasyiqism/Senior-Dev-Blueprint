@@ -7,11 +7,6 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 Release notes on GitHub should be generated from commits (`gh release create --generate-notes`) and then verified/completed using the sections below.
 
-## [Unreleased]
-
-### Added
-- (add unreleased items here)
-
 ## [1.22.0] - 2026-12-11
 
 ### Added
