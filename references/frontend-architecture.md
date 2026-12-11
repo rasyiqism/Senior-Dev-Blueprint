@@ -1,112 +1,112 @@
 # Frontend Architecture: State Ownership, Composable Contract, Error Boundary & Form Patterns
 
-Frontend yang rusak jarang rusak karena CSS. Ia rusak karena empat hal yang tidak terlihat di screenshot:
+Broken frontends rarely break because of CSS. They break because of four things invisible in a screenshot:
 
-1. **State bercabang** — data yang sama hidup di `ref` komponen, di composable, dan di cache; setelah mutasi, satu salinan berubah dan yang lain basi.
-2. **Composable tanpa kontrak** — composable mengembalikan apa saja, memanggil `window`, tidak pernah membatalkan request, dan hanya bisa dipakai di satu tempat.
-3. **Error ditelan** — `catch {}` kosong, atau promise rejection yang membuat layar putih tanpa jejak.
-4. **Form setengah jadi** — validasi hanya di klien, tombol bisa diklik dua kali, error tidak menempel di field yang salah.
+1. **Forked state** — the same data lives in a component `ref`, in a composable, and in the cache; after a mutation, one copy changes and the others go stale.
+2. **Composables without a contract** — composables return anything, call `window`, never cancel requests, and can only be used in one place.
+3. **Swallowed errors** — an empty `catch {}`, or a promise rejection that turns the screen white with no trace.
+4. **Half-finished forms** — validation only on the client, buttons that can be double-clicked, errors that do not stick to the wrong field.
 
-Dokumen ini menetapkan siapa memiliki state apa, bentuk kontrak composable, lapisan penangkap error, dan pola form yang tahan submit ganda. Ia melengkapi [Codebase Structure & Modularity Law](./codebase-structure-modularity.md) §7, [Architecture & Patterns](./architecture-patterns.md) §6, [Testing Strategy](./testing-strategy.md), dan [UI Consistency & Memory Law](./ui-consistency-memory.md).
-
----
-
-## 1. Hukum Inti
-
-1. **Satu sumber kebenaran per data.** Setiap potong state punya tepat satu pemilik. Salinan kedua hanya boleh ada sebagai `computed`, bukan `ref` yang disinkron manual.
-2. **State sedekat mungkin dengan pemakainya.** Naikkan ke induk hanya saat ada dua konsumen nyata. Jangan jadikan global karena "mungkin nanti dipakai".
-3. **Server state ≠ UI state.** Data dari API diurus lapisan query (composable/`useX`); pilihan tab, filter sementara, dan `isOpen` tidak boleh menumpang di objek yang sama.
-4. **URL adalah state untuk hal yang harus bisa dibagikan.** Filter, pagination, tab, dan pencarian yang bertahan saat reload hidup di query string, bukan `ref` yang hilang.
-5. **Derive, jangan duplikasi.** `total`, `filteredItems`, `isValid`, `hasChanges` dihitung dengan `computed` dari sumbernya.
-6. **Composable adalah API.** Punya bentuk kembalian tetap, input eksplisit, dan cleanup. Kalau tidak bisa dites tanpa mount komponen penuh, kontraknya belum selesai.
-7. **Error tidak boleh hilang.** Setiap `catch` menangani, memetakan, atau melempar ulang. Tidak ada `catch {}` kosong.
-8. **Server adalah hakim validasi.** Klien hanya memberi umpan balik cepat; aturan yang sama tetap dijalankan di server.
-9. **Form punya state machine, bukan boolean berserakan.** `idle → submitting → success | error` dengan guard submit tunggal.
-10. **Semua state punya jalur keluar.** Loading, empty, error, unauthorized, dan sukses harus punya tampilan; bukan hanya happy path.
+This document defines who owns what state, the shape of the composable contract, the error-catching layer, and form patterns that resist double submits. It complements [Codebase Structure & Modularity Law](./codebase-structure-modularity.md) §7, [Architecture & Patterns](./architecture-patterns.md) §6, [Testing Strategy](./testing-strategy.md), and [UI Consistency & Memory Law](./ui-consistency-memory.md).
 
 ---
 
-## 2. Peta Kepemilikan State
+## 1. Core Laws
 
-Sebelum menulis komponen, tentukan tiap potong state masuk kategori mana. Tabel ini wajib diisi di file map ([Codebase Structure & Modularity Law](./codebase-structure-modularity.md) §2) untuk fitur yang punya data.
+1. **One source of truth per piece of data.** Each piece of state has exactly one owner. The only allowed second copy is a `computed`, not a manually synced `ref`.
+2. **Keep state as close as possible to its consumer.** Lift it to the parent only when there are two real consumers. Do not make it global because "it might be used later".
+3. **Server state ≠ UI state.** Data from the API is handled by the query layer (composable/`useX`); tab selection, temporary filters, and `isOpen` must not ride in the same object.
+4. **The URL is state for anything shareable.** Filters, pagination, tabs, and search that survive a reload live in the query string, not in a `ref` that disappears.
+5. **Derive, do not duplicate.** `total`, `filteredItems`, `isValid`, `hasChanges` are computed with `computed` from their source.
+6. **A composable is an API.** It has a fixed return shape, explicit inputs, and cleanup. If it cannot be tested without mounting the full component, the contract is not done.
+7. **Errors must not disappear.** Every `catch` handles, maps, or rethrows. No empty `catch {}`.
+8. **The server is the validation judge.** The client only gives fast feedback; the same rules still run on the server.
+9. **Forms have a state machine, not scattered booleans.** `idle → submitting → success | error` with a single-submit guard.
+10. **All state has an exit path.** Loading, empty, error, unauthorized, and success must each have a view; not just the happy path.
 
-| Jenis state | Contoh | Pemilik | Umur | Sumber |
+---
+
+## 2. State Ownership Map
+
+Before writing a component, decide which category each piece of state falls into. This table must be filled in the map file ([Codebase Structure & Modularity Law](./codebase-structure-modularity.md) §2) for any feature that has data.
+
+| State type | Example | Owner | Lifetime | Source |
 | :--- | :--- | :--- | :--- | :--- |
-| **Server state** | daftar order, detail produk, profil | composable query (`useOrders`) | selama komponen hidup + cache | API |
-| **URL state** | `?page=2&status=paid&q=budi`, tab aktif | router / query string | bertahan saat reload & share | URL |
-| **Form state** | draft nama, email, catatan | komponen form (lokal) | sampai submit/batal | input pengguna |
-| **Ephemeral UI** | `isOpen`, `hoveredId`, `activeIndex` | komponen terdekat | selama interaksi | interaksi |
-| **Global app state** | sesi user, tema, locale, toast | store aplikasi | sepanjang sesi | server/bootstrap |
-| **Derived** | `total`, `filteredOrders`, `isDirty`, `canSubmit` | `computed` dari pemilik di atas | dihitung ulang | turunan |
+| **Server state** | order list, product detail, profile | query composable (`useOrders`) | while the component lives + cache | API |
+| **URL state** | `?page=2&status=paid&q=budi`, active tab | router / query string | survives reload & share | URL |
+| **Form state** | name draft, email, note | form component (local) | until submit/cancel | user input |
+| **Ephemeral UI** | `isOpen`, `hoveredId`, `activeIndex` | nearest component | during interaction | interaction |
+| **Global app state** | user session, theme, locale, toast | app store | for the whole session | server/bootstrap |
+| **Derived** | `total`, `filteredOrders`, `isDirty`, `canSubmit` | `computed` from the owners above | recomputed | derived |
 
-Aturan penempatan:
+Placement rules:
 
-- **Jangan** menaruh data server ke `ref` lokal lalu menyinkronkan dengan `watch` — itu membuat dua kebenaran dan bug urutan update.
-- **Jangan** menjadikan `isOpen` atau index hover sebagai global state.
-- **Jangan** menyimpan sesi user di `localStorage` bila cookie `__Host-` sudah dipakai ([Auth, RBAC & Session](./auth-rbac-session.md)).
-- **Jangan** menyimpan filter di store bila ia harus bisa dishare lewat link; pakai URL.
-- State global hanya untuk hal yang benar-benar lintas halaman dan berumur sesi: identitas, tema, locale, antrean toast.
+- Do **not** put server data into a local `ref` then sync it with `watch` — that creates two truths and update-ordering bugs.
+- Do **not** make `isOpen` or a hover index global state.
+- Do **not** store the user session in `localStorage` if a `__Host-` cookie is already used ([Auth, RBAC & Session](./auth-rbac-session.md)).
+- Do **not** store filters in a store if they must be shareable via link; use the URL.
+- Global state is only for things that genuinely cross pages and live for the session: identity, theme, locale, toast queue.
 
-### 2.1 Alur data satu arah
+### 2.1 One-way data flow
 
 ```text
-API → composable (server state + cache) → view (pilih & susun) → komponen (props in, emit out)
+API → composable (server state + cache) → view (select & compose) → component (props in, emit out)
                                               │
                                               └─ URL state (router) ── filter/pagination
 ```
 
-Komponen **tidak** memanggil `fetch`. View mengoper data dan handler. Aksi pengguna mengalir naik lewat `emit`, lalu view memanggil composable, lalu composable memperbarui cache dan/atau URL.
+Components do **not** call `fetch`. Views pass data and handlers. User actions flow up through `emit`, then the view calls the composable, then the composable updates the cache and/or URL.
 
 ---
 
 ## 3. Server State vs UI State
 
-### 3.1 Aturan
+### 3.1 Rules
 
-- Server state dipegang **satu** composable per domain. Dua komponen yang butuh data sama memakai composable yang sama (dengan cache key sama), bukan dua `fetch` paralel.
-- Setelah mutasi, tentukan **satu** strategi secara eksplisit: `invalidate` (refetch), `optimistic update` + rollback saat gagal, atau patch lokal yang terverifikasi. Jangan biarkan UI menampilkan data usang.
-- Data turunan dihitung, bukan disimpan.
-- Loading/error adalah state turunan dari request, bukan variabel yang di-`false`-kan manual di banyak tempat.
+- Server state is held by **one** composable per domain. Two components that need the same data use the same composable (with the same cache key), not two parallel `fetch`es.
+- After a mutation, choose **one** strategy explicitly: `invalidate` (refetch), `optimistic update` + rollback on failure, or a verified local patch. Never let the UI show stale data.
+- Derived data is computed, not stored.
+- Loading/error are derived state from the request, not variables manually set to `false` in many places.
 
 ```ts
-// ❌ dua sumber kebenaran: salinan lokal yang harus disinkron manual
+// ❌ two sources of truth: a local copy that must be synced manually
 const orders = ref<OrderView[]>([])
 const total = ref(0)
 watch(orders, (v) => { total.value = v.reduce((s, o) => s + o.amount, 0) })
 
-// ✅ satu sumber, sisanya turunan
+// ✅ one source, the rest derived
 const { data: orders } = useOrders()
 const total = computed(() => orders.value.reduce((s, o) => s + o.amount, 0))
 ```
 
 ```ts
-// ❌ salinan server state yang basi setelah mutasi
+// ❌ a server-state copy that goes stale after a mutation
 const local = ref(order)
 async function rename(name: string) {
   await api.patch(`/orders/${order.id}`, { name })
-  local.value.name = name        // cache & daftar tidak ikut berubah
+  local.value.name = name        // cache & list do not change with it
 }
 ```
 
-### 3.2 Mutasi & konsistensi
+### 3.2 Mutations & consistency
 
-| Situasi | Strategi | Catatan |
+| Situation | Strategy | Note |
 | :--- | :--- | :--- |
-| Aksi cepat, dampak kecil (toggle, rename) | optimistic + rollback saat gagal | Kembalikan snapshot sebelum mutasi |
-| Angka uang, stok, status pesanan | **tanpa** optimistic; tunggu respons server | Server otoritatif; UI menampilkan `pending` |
-| Daftar yang baru dibuat | invalidate setelah sukses | Jangan menebak bentuk baris baru |
-| Detail yang baru diubah | patch dari respons server | Respons = kebenaran terbaru |
-| Data lintas pengguna/tab | refetch saat fokus kembali | Stale window eksplisit |
+| Fast action, small impact (toggle, rename) | optimistic + rollback on failure | Restore the snapshot taken before the mutation |
+| Money amounts, stock, order status | **no** optimistic; wait for the server response | Server is authoritative; UI shows `pending` |
+| Newly created lists | invalidate after success | Do not guess the shape of the new row |
+| Detail just changed | patch from the server response | Response = latest truth |
+| Data across users/tabs | refetch on focus return | Explicit stale window |
 
-Setiap optimistic update wajib punya **rollback deterministik** dan pesan gagal yang menyebut apa yang dibatalkan. Optimistic tanpa rollback = data palsu di layar.
+Every optimistic update must have a **deterministic rollback** and a failure message stating what was cancelled. Optimistic without rollback = fake data on screen.
 
 ---
 
-## 4. Contract Composable
+## 4. Composable Contract
 
-Composable adalah unit logika frontend yang bisa dites dan dipakai ulang. Bentuknya bukan selera; ia kontrak.
+A composable is a testable, reusable unit of frontend logic. Its shape is not a matter of taste; it is a contract.
 
-### 4.1 Bentuk wajib
+### 4.1 Required shape
 
 ```ts
 // src/client/composables/useOrders.ts
@@ -128,15 +128,15 @@ export function useOrders(query: MaybeRefOrGetter<OrderQuery>): UseOrders {
   let controller: AbortController | null = null
 
   async function load() {
-    controller?.abort()                 // request lama tidak boleh menimpa yang baru
+    controller?.abort()                 // an old request must not overwrite a newer one
     controller = new AbortController()
     isLoading.value = true
     error.value = null
     try {
       data.value = await listOrders(toValue(query), { signal: controller.signal })
     } catch (e) {
-      if (isAbortError(e)) return        // abort bukan kegagalan
-      error.value = toUserMessage(e)     // pesan aman, bukan stack trace
+      if (isAbortError(e)) return        // an abort is not a failure
+      error.value = toUserMessage(e)     // safe message, not a stack trace
     } finally {
       isLoading.value = false
     }
@@ -155,69 +155,69 @@ export function useOrders(query: MaybeRefOrGetter<OrderQuery>): UseOrders {
 }
 ```
 
-### 4.2 Butir kontrak
+### 4.2 Contract points
 
-| Butir | Aturan |
+| Point | Rule |
 | :--- | :--- |
-| **Nama** | `use<Domain>` — `useOrders`, `useCheckout`, `useOrderForm` |
-| **Input** | Eksplisit: ref/getter/objek bernama. **Tidak** membaca route/global diam-diam |
-| **Return** | Objek bernama (`{ data, error, isLoading, refresh }`), **bukan** tuple posisional |
-| **Mutabilitas** | State keluar sebagai `readonly`; perubahan lewat fungsi yang disediakan |
-| **Error** | String pesan aman untuk UI + error mentah untuk log; jangan lempar ke template |
-| **Cleanup** | `onScopeDispose` untuk abort, listener, interval, observer, socket |
-| **Lingkungan** | Tanpa `window`/`document`/`localStorage` langsung; lewat util atau adapter |
-| **Ukuran** | ≤ 200 baris, satu domain state |
-| **Test** | Bisa dites dengan `effectScope`/`mount` tanpa jaringan nyata |
+| **Name** | `use<Domain>` — `useOrders`, `useCheckout`, `useOrderForm` |
+| **Input** | Explicit: ref/getter/named object. **Never** reads route/global silently |
+| **Return** | Named object (`{ data, error, isLoading, refresh }`), **not** a positional tuple |
+| **Mutability** | State exits as `readonly`; changes go through provided functions |
+| **Error** | Safe message string for the UI + raw error for logs; never throw into the template |
+| **Cleanup** | `onScopeDispose` for abort, listeners, intervals, observers, sockets |
+| **Environment** | No direct `window`/`document`/`localStorage`; go through a util or adapter |
+| **Size** | ≤ 200 lines, one state domain |
+| **Test** | Testable with `effectScope`/`mount` without a real network |
 
-### 4.3 Composable, store, atau util?
+### 4.3 Composable, store, or util?
 
-| Kebutuhan | Pilih | Alasan |
+| Need | Choose | Reason |
 | :--- | :--- | :--- |
-| Data server + loading/error | composable query | Siklus hidup mengikuti scope |
-| Draft form + validasi | composable form atau lokal komponen | Tidak perlu global |
-| Sesi, tema, locale, toast | store | Lintas halaman, umur sesi |
-| Fungsi murni (format, kalkulasi) | util | Tanpa state, mudah dites |
-| State yang harus dishare lewat link | URL state | Bisa di-bookmark & di-reload |
+| Server data + loading/error | query composable | Lifecycle follows the scope |
+| Form draft + validation | form composable or local component | Does not need to be global |
+| Session, theme, locale, toast | store | Cross-page, session lifetime |
+| Pure functions (format, calculation) | util | Stateless, easy to test |
+| State that must be shared via link | URL state | Bookmarkable & reloadable |
 
-### 4.4 Larangan
+### 4.4 Prohibitions
 
-- ❌ Composable yang mengembalikan `ref` internal yang bisa dimutasi pemanggil tanpa aturan.
-- ❌ Composable yang mengimpor komponen atau menyentuh markup.
-- ❌ Composable yang memakai `useRoute()`/`useToast()` tanpa dideklarasikan sebagai dependensi di signature atau di dalam scope yang jelas.
-- ❌ Menaruh aturan bisnis (pajak, diskon, status) di composable UI — itu milik `shared/` agar sama dengan server.
-- ❌ Composable "dewa" yang mengurus order, checkout, dan pembayaran sekaligus.
+- ❌ Composables that return an internal `ref` the caller can mutate without rules.
+- ❌ Composables that import components or touch markup.
+- ❌ Composables that use `useRoute()`/`useToast()` without declaring them as dependencies in the signature or inside a clear scope.
+- ❌ Putting business rules (tax, discount, status) in a UI composable — those belong in `shared/` so they match the server.
+- ❌ "God" composables that handle orders, checkout, and payment at once.
 
-### 4.5 Granularitas komponen: pecah karena peran, bukan karena baris
+### 4.5 Component granularity: split by role, not by line count
 
-| Sinyal | Tindakan |
+| Signal | Action |
 | :--- | :--- |
-| Satu komponen punya >1 alasan berubah (data + filter + form + modal) | Pecah per peran: container data, panel filter, form, dialog |
-| Props menembus >2 level hanya untuk diteruskan | Angkat state ke view, atau pakai `provide/inject`/composable; jangan jadikan prop drilling arsitektur |
-| Blok JSX/template yang sama dipakai di 3 tempat dengan perilaku identik | Ekstrak komponen presentasi; beri nama domain, bukan `BaseThing` |
-| Dua komponen mirip tapi mewakili konsep berbeda | Biarkan terpisah; ekstrak hanya pengetahuan yang benar-benar sama (Rule of Three) |
-| Komponen presentasi mulai memanggil `fetch`, router, atau store | Kembalikan ke presentasi murni; data masuk lewat props/composable |
-| Satu file melewati budget baris | Pecah berdasarkan tanggung jawab, bukan memotong sembarang blok |
+| One component has >1 reason to change (data + filter + form + modal) | Split by role: data container, filter panel, form, dialog |
+| Props pass through >2 levels only to be forwarded | Lift state to the view, or use `provide/inject`/a composable; do not make prop drilling the architecture |
+| The same JSX/template block is used in 3 places with identical behavior | Extract a presentation component; give it a domain name, not `BaseThing` |
+| Two similar components but different concepts | Leave them separate; extract only genuinely shared knowledge (Rule of Three) |
+| A presentation component starts calling `fetch`, router, or store | Return it to pure presentation; data comes in through props/composable |
+| One file exceeds its line budget | Split by responsibility, not by cutting arbitrary blocks |
 
-Aturan: **komponen kecil bukan tujuan; kohesi yang tujuan.** Over-abstraction (wrapper generik untuk satu pemakaian, `Base*` serba bisa, slot bersarang tanpa kebutuhan) sama merusaknya dengan file 800 baris.
+Rule: **small components are not the goal; cohesion is.** Over-abstraction (a generic wrapper for one use, all-purpose `Base*`, nested slots with no need) is as damaging as an 800-line file.
 
 ---
 
 ## 5. Error Boundary
 
-Error boundary adalah jaring pengaman **terakhir**, bukan pengganti penanganan error. Urutannya: tangani di tempat kejadian → jika tidak bisa, naikkan → boundary menampilkan fallback yang jujur dan bisa dipulihkan.
+An error boundary is the **last** safety net, not a replacement for error handling. The order is: handle at the point of failure → if you cannot, escalate → the boundary shows an honest, recoverable fallback.
 
-### 5.1 Lapisan
+### 5.1 Layers
 
-| Lapisan | Cakupan | Fallback | Wajib? |
+| Layer | Coverage | Fallback | Required? |
 | :--- | :--- | :--- | :--- |
-| **Root boundary** | seluruh app | layar error + tombol muat ulang | Ya |
-| **Route boundary** | satu halaman | pesan + tombol coba lagi/kembali | Ya untuk halaman berisiko |
-| **Feature boundary** | satu panel/widget | panel gagal, sisa halaman tetap hidup | Untuk widget mandiri |
-| **Form boundary** | form panjang | draft dipertahankan + error terlihat | Disarankan |
+| **Root boundary** | the whole app | error screen + reload button | Yes |
+| **Route boundary** | one page | message + retry/back button | Yes for risky pages |
+| **Feature boundary** | one panel/widget | panel fails, the rest of the page stays alive | For standalone widgets |
+| **Form boundary** | long forms | draft preserved + visible error | Recommended |
 
-Aturan: **kegagalan satu widget tidak boleh mematikan halaman**. Boundary dipasang mengelilingi bagian yang bisa gagal sendiri (grafik, editor, panel pembayaran).
+Rule: **one widget's failure must not kill the page.** Boundaries wrap parts that can fail on their own (charts, editors, payment panels).
 
-### 5.2 Implementasi Vue 3
+### 5.2 Vue 3 implementation
 
 ```vue
 <!-- src/client/components/common/AppErrorBoundary.vue -->
@@ -231,8 +231,8 @@ const failure = ref<Error | null>(null)
 
 onErrorCaptured((error, _instance, info) => {
   failure.value = error
-  reportError(error, { boundary: 'AppErrorBoundary', info })  // kirim ke observability
-  return false            // hentikan propagasi: sudah ditangani di sini
+  reportError(error, { boundary: 'AppErrorBoundary', info })  // send to observability
+  return false            // stop propagation: already handled here
 })
 
 function retry() {
@@ -243,35 +243,35 @@ function retry() {
 
 <template>
   <div v-if="failure" role="alert" class="flex flex-col gap-3 p-6">
-    <p class="text-sm font-medium">{{ props.title ?? 'Bagian ini gagal dimuat.' }}</p>
+    <p class="text-sm font-medium">{{ props.title ?? 'This section failed to load.' }}</p>
     <p class="text-sm text-neutral-600 dark:text-neutral-400">
-      Data Anda aman. Coba muat ulang bagian ini.
+      Your data is safe. Try reloading this section.
     </p>
-    <button type="button" class="self-start text-sm underline" @click="retry">Coba lagi</button>
+    <button type="button" class="self-start text-sm underline" @click="retry">Try again</button>
   </div>
   <slot v-else />
 </template>
 ```
 
-Pemakaian:
+Usage:
 
 ```vue
-<AppErrorBoundary title="Ringkasan penjualan gagal dimuat" @retry="refresh">
+<AppErrorBoundary title="Sales summary failed to load" @retry="refresh">
   <SalesSummary :data="summary" />
 </AppErrorBoundary>
 ```
 
-### 5.3 Yang tidak ditangkap `onErrorCaptured`
+### 5.3 What `onErrorCaptured` does not catch
 
-`onErrorCaptured` **tidak** menangkap error di callback async (promise yang tidak di-`await`, `setTimeout`, event handler yang melempar setelah await). Untuk itu:
+`onErrorCaptured` does **not** catch errors in async callbacks (promises that are not `await`ed, `setTimeout`, event handlers that throw after an await). For those:
 
-1. Semua `await` di dalam handler dibungkus `try/catch` dan diubah menjadi state error yang tampil.
-2. Request lewat composable yang sudah punya `error` — jangan biarkan rejection lepas.
-3. Handler global terakhir: `app.config.errorHandler` dan `window.addEventListener('unhandledrejection')` untuk **melaporkan**, bukan untuk menyembunyikan.
-4. Chunk gagal dimuat (deploy baru saat tab lama terbuka): deteksi `Failed to fetch dynamically imported module`, tampilkan "Versi baru tersedia" + tombol reload sekali klik.
+1. Every `await` inside a handler is wrapped in `try/catch` and turned into visible error state.
+2. Requests go through a composable that already has `error` — do not let a rejection leak.
+3. Last-resort global handlers: `app.config.errorHandler` and `window.addEventListener('unhandledrejection')` to **report**, not to hide.
+4. Failed chunk load (a new deploy while an old tab is open): detect `Failed to fetch dynamically imported module`, show "A new version is available" + a one-click reload button.
 
 ```ts
-// main.ts — pelaporan global, bukan penelan error
+// main.ts — global reporting, not error swallowing
 app.config.errorHandler = (error, _instance, info) => {
   reportError(error, { info, scope: 'vue' })
 }
@@ -280,59 +280,59 @@ window.addEventListener('unhandledrejection', (event) => {
 })
 ```
 
-### 5.4 Aturan fallback
+### 5.4 Fallback rules
 
-- Fallback **jujur**: sebut apa yang gagal, jangan tampilkan data palsu/placeholder yang terlihat nyata.
-- Fallback **bisa dipulihkan**: minimal satu aksi (coba lagi, kembali, muat ulang).
-- Fallback **tidak membocorkan** stack trace, query SQL, atau path internal; detail masuk log dengan `requestId` ([Observability](./observability.md)).
-- Fallback menghormati `role="alert"` dan fokus agar pembaca layar tahu ada kegagalan.
-- ❌ `catch {}` kosong, ❌ `catch { /* ignore */ }`, ❌ fallback diam ke data demo ([Seed-First Data Law](./seed-first-law.md)).
+- **Honest** fallback: state what failed; do not show fake/placeholder data that looks real.
+- **Recoverable** fallback: at least one action (retry, back, reload).
+- Fallback **does not leak** stack traces, SQL queries, or internal paths; details go into the log with a `requestId` ([Observability](./observability.md)).
+- Fallback respects `role="alert"` and focus so screen readers know a failure occurred.
+- ❌ Empty `catch {}`, ❌ `catch { /* ignore */ }`, ❌ silent fallback to demo data ([Seed-First Data Law](./seed-first-law.md)).
 
 ---
 
-## 6. Pola Form & Validasi
+## 6. Form & Validation Patterns
 
-### 6.1 Satu schema, dua sisi
+### 6.1 One schema, two sides
 
-Schema Zod di `shared/validation/` adalah kontrak. Tipe diturunkan, bukan ditulis ulang. Server memvalidasi ulang dengan schema yang sama.
+The Zod schema in `shared/validation/` is the contract. Types are inferred, not rewritten. The server re-validates with the same schema.
 
 ```ts
 // src/shared/validation/order.ts
 import { z } from 'zod'
 
 export const createOrderSchema = z.object({
-  customerName: z.string().trim().min(2, 'Nama minimal 2 karakter').max(80, 'Nama terlalu panjang'),
-  email: z.string().trim().email('Format email tidak valid'),
-  quantity: z.coerce.number().int().min(1, 'Minimal 1').max(99, 'Maksimal 99'),
-  note: z.string().trim().max(500, 'Catatan maksimal 500 karakter').optional(),
+  customerName: z.string().trim().min(2, 'Name must be at least 2 characters').max(80, 'Name is too long'),
+  email: z.string().trim().email('Invalid email format'),
+  quantity: z.coerce.number().int().min(1, 'Minimum 1').max(99, 'Maximum 99'),
+  note: z.string().trim().max(500, 'Note must be at most 500 characters').optional(),
 })
 
 export type CreateOrderInput = z.infer<typeof createOrderSchema>
 ```
 
 ```ts
-// src/server/modules/orders/routes.ts — server tetap hakim
+// src/server/modules/orders/routes.ts — the server stays the judge
 const input = createOrderSchema.parse(await c.req.json())
 ```
 
-Aturan:
+Rules:
 
-- Pesan error ditulis sekali di schema, dipakai klien & server.
-- Do not validasi ganda dengan regex/`if` manual yang bisa menyimpang dari schema.
-- Transformasi input (`trim`, `coerce`) ada di schema, bukan tersebar di handler.
-- Teks pesan tampilan diambil dari i18n ([Modular i18n](./modular-i18n.md)); schema memakai key/pesan default.
+- Error messages are written once in the schema and used by both client & server.
+- Do not double-validate with regex/manual `if`s that can drift from the schema.
+- Input transformations (`trim`, `coerce`) belong in the schema, not scattered across handlers.
+- Display message text comes from i18n ([Modular i18n](./modular-i18n.md)); the schema uses keys/default messages.
 
-### 6.2 Kapan memvalidasi
+### 6.2 When to validate
 
-| Momen | Perilaku |
+| Moment | Behavior |
 | :--- | :--- |
-| Mengetik | Tidak menampilkan error; boleh menghitung `isValid` untuk tombol |
-| Blur field | Validasi field itu saja, tampilkan error |
-| Submit | Validasi seluruh form, fokus ke field invalid pertama |
-| Respons server | Petakan error per field ke field yang sama; sisanya jadi banner |
-| Setelah sukses | Reset atau arahkan; jangan biarkan tombol bisa diklik lagi |
+| Typing | Do not show errors; you may compute `isValid` for the button |
+| Field blur | Validate that field only, show the error |
+| Submit | Validate the whole form, focus the first invalid field |
+| Server response | Map per-field errors to the same fields; the rest become a banner |
+| After success | Reset or redirect; do not leave the button clickable again |
 
-### 6.3 State machine form
+### 6.3 Form state machine
 
 ```text
 idle ──submit──> submitting ──ok──> success
@@ -340,13 +340,13 @@ idle ──submit──> submitting ──ok──> success
                     └──fail──> error (field errors / banner) ──edit──> idle
 ```
 
-Yang wajib ada:
+Required:
 
-- `isSubmitting` untuk menonaktifkan tombol dan menampilkan progress.
-- **Guard submit tunggal**: cek `isSubmitting` di awal handler; tombol `type="submit"` dinonaktifkan saat proses.
-- Nilai form **dipertahankan** saat gagal (jangan reset; pengguna tidak boleh mengetik ulang).
-- `isDirty` untuk peringatan meninggalkan halaman dengan draft belum tersimpan.
-- Idempotency key untuk mutasi berisiko (lihat [Architecture & Patterns](./architecture-patterns.md)) agar retry tidak menggandakan transaksi.
+- `isSubmitting` to disable the button and show progress.
+- **Single-submit guard**: check `isSubmitting` at the start of the handler; a `type="submit"` button is disabled while in progress.
+- Form values are **preserved** on failure (do not reset; the user must not have to retype).
+- `isDirty` to warn when leaving the page with an unsaved draft.
+- An idempotency key for risky mutations (see [Architecture & Patterns](./architecture-patterns.md)) so a retry does not duplicate the transaction.
 
 ```ts
 // src/client/composables/useOrderForm.ts
@@ -365,7 +365,7 @@ export function useOrderForm(initial: Partial<CreateOrderInput> = {}) {
   const canSubmit = computed(() => !isSubmitting.value && createOrderSchema.safeParse(values.value).success)
 
   async function submit(): Promise<boolean> {
-    if (isSubmitting.value) return false        // guard klik ganda
+    if (isSubmitting.value) return false        // double-click guard
     fieldErrors.value = {}
     banner.value = null
 
@@ -383,7 +383,7 @@ export function useOrderForm(initial: Partial<CreateOrderInput> = {}) {
     } catch (error) {
       const mapped = toFieldErrors(error)
       fieldErrors.value = mapped.fields
-      banner.value = mapped.message ?? 'Pesanan gagal disimpan. Coba lagi.'
+      banner.value = mapped.message ?? 'Order failed to save. Try again.'
       return false
     } finally {
       isSubmitting.value = false
@@ -394,14 +394,14 @@ export function useOrderForm(initial: Partial<CreateOrderInput> = {}) {
 }
 ```
 
-### 6.4 Tampilan field
+### 6.4 Field display
 
 ```vue
 <template>
   <form novalidate @submit.prevent="submit">
     <div v-if="banner" role="alert" class="text-sm text-rose-600">{{ banner }}</div>
 
-    <label for="customer-name" class="text-sm font-medium">Nama</label>
+    <label for="customer-name" class="text-sm font-medium">Name</label>
     <input
       id="customer-name"
       v-model="values.customerName"
@@ -414,131 +414,131 @@ export function useOrderForm(initial: Partial<CreateOrderInput> = {}) {
     </p>
 
     <button type="submit" :disabled="!canSubmit">
-      {{ isSubmitting ? 'Menyimpan…' : 'Simpan' }}
+      {{ isSubmitting ? 'Saving…' : 'Save' }}
     </button>
   </form>
 </template>
 ```
 
-Aturan tampilan:
+Display rules:
 
-- `label` terhubung via `for`/`id`; jangan hanya placeholder.
-- Error memakai `aria-invalid` + `aria-describedby`, bukan warna saja.
-- Error **di samping field yang salah**, bukan hanya toast.
-- Field yang sedang submit `disabled` atau `aria-busy`, tetapi **jangan** hilangkan nilai.
-- Tombol submit menampilkan progres dan tidak bisa diklik dua kali.
-- `autocomplete` dan `inputmode` diisi agar mobile & password manager bekerja.
-- Enter mengirim form; `Esc` menutup dialog; fokus pindah ke field invalid pertama saat submit gagal.
-- ❌ Jangan memblokir paste.
+- `label` connected via `for`/`id`; do not rely on placeholder alone.
+- Errors use `aria-invalid` + `aria-describedby`, not color alone.
+- Errors **next to the offending field**, not only in a toast.
+- Fields being submitted are `disabled` or `aria-busy`, but **never** lose their value.
+- The submit button shows progress and cannot be double-clicked.
+- `autocomplete` and `inputmode` are set so mobile & password managers work.
+- Enter submits the form; `Esc` closes dialogs; focus moves to the first invalid field when submit fails.
+- ❌ Do not block paste.
 
-### 6.5 Larangan form
+### 6.5 Form prohibitions
 
-| Larangan | Akibat |
+| Prohibition | Consequence |
 | :--- | :--- |
-| Validasi hanya di klien | Data kotor masuk DB |
-| `alert()` untuk error | Tidak bisa diakses, tidak kontekstual |
-| Reset form saat gagal | Pengguna mengetik ulang |
-| Tombol aktif selama submit | Duplikasi pesanan/pembayaran |
-| Error global tanpa penunjuk field | Pengguna menebak |
-| Menyembunyikan error server sebagai "Terjadi kesalahan" | Tidak solutif |
-| Validasi ulang berbeda antara klien & server | Data lolos salah satu sisi |
+| Validation only on the client | Dirty data enters the DB |
+| `alert()` for errors | Inaccessible, not contextual |
+| Reset the form on failure | The user retypes everything |
+| Button active during submit | Duplicate orders/payments |
+| Global error with no field pointer | The user guesses |
+| Hiding server errors as "Something went wrong" | Not actionable |
+| Different re-validation between client & server | Data passes one side |
 
 ---
 
-## 7. Menyusun Halaman
+## 7. Assembling a Page
 
-Urutan penulisan yang mencegah refactor belakangan:
+Writing order that prevents later refactors:
 
-1. **Kontrak** — schema Zod + tipe turunan di `shared/validation/`.
-2. **Composable query** — `useOrders` dengan `data/error/isLoading/refresh` + cleanup.
-3. **Composable form** (bila ada input) — nilai, error per field, `isSubmitting`, guard.
-4. **Komponen presentasi** — props masuk, `emit` keluar, state matrix lengkap, tanpa `fetch`.
-5. **View** — pilih data dari composable, hubungkan URL state, susun section, pasang boundary.
-6. **Test** — composable form (validasi & submit ganda), mapper error, boundary fallback; E2E untuk alur kritis.
+1. **Contract** — Zod schema + inferred types in `shared/validation/`.
+2. **Query composable** — `useOrders` with `data/error/isLoading/refresh` + cleanup.
+3. **Form composable** (when there is input) — values, per-field errors, `isSubmitting`, guard.
+4. **Presentation components** — props in, `emit` out, full state matrix, no `fetch`.
+5. **View** — select data from the composable, wire URL state, compose sections, mount boundaries.
+6. **Tests** — form composable (validation & double submit), error mapper, boundary fallback; E2E for critical flows.
 
-State matrix minimum untuk setiap komponen data:
+The minimum state matrix for every data component:
 
-| State | Must tampil |
+| State | Must show |
 | :--- | :--- |
-| loading | skeleton sesuai aspek rasio (anti-CLS) |
-| empty | pesan + aksi membuat |
-| error | pesan solutif + coba lagi |
-| unauthorized | arahkan ke login / pesan izin |
+| loading | skeleton matching the aspect ratio (anti-CLS) |
+| empty | message + create action |
+| error | actionable message + retry |
+| unauthorized | redirect to login / permission message |
 | success | data |
 
 ---
 
-## 8. Performa Klien: Waterfall, Lazy Loading, Re-render
+## 8. Client Performance: Waterfall, Lazy Loading, Re-renders
 
-Performa klien bukan soal "pakai framework cepat", tapi soal urutan request dan jumlah kerja render yang benar-benar dilakukan.
+Client performance is not about "using a fast framework" but about request order and the amount of render work actually performed.
 
 ### 8.1 Anti request waterfall
 
 ```text
-❌ mount → fetch user → baru fetch orders → baru fetch order detail → render
-✅ route memasang semua query independen bersamaan → render sekali saat data siap
+❌ mount → fetch user → then fetch orders → then fetch order detail → render
+✅ the route mounts all independent queries at once → render once when data is ready
 ```
 
-- **Paralelkan yang independen** (`Promise.all` / beberapa composable sekaligus), jangan merangkai `await` berurutan untuk data yang tidak saling bergantung.
-- **Jangan fetch di setiap komponen anak.** Satu view menyiapkan data, anak menerima props; dua komponen dengan data sama berbagi satu composable/cache key.
-- **Prefetch saat intent** (hover/focus/viewport) untuk halaman berikutnya, dan batalkan request lama saat filter berubah.
-- **Server state yang sudah ada di cache jangan difetch ulang** hanya karena komponen di-mount ulang.
-- Untuk data yang benar-benar berantai (detail bergantung id hasil list), tampilkan shell/skeleton untuk langkah kedua, bukan layar kosong.
+- **Parallelize independent work** (`Promise.all` / several composables at once); do not chain sequential `await`s for data that does not depend on each other.
+- **Do not fetch in every child component.** One view prepares the data, children receive props; two components with the same data share one composable/cache key.
+- **Prefetch on intent** (hover/focus/viewport) for the next page, and cancel the old request when filters change.
+- **Server state already in cache should not be refetched** just because a component remounts.
+- For genuinely chained data (a detail that depends on an id from the list), show a shell/skeleton for the second step, not a blank screen.
 
-### 8.2 Lazy loading yang disengaja
+### 8.2 Deliberate lazy loading
 
-- Rute berat, editor, chart, PDF viewer, dan modul admin dimuat dengan `defineAsyncComponent`/dynamic `import()`.
-- Lazy-load berdasarkan **rute atau interaksi**, bukan karena "biar bundle kecil" lalu membuat waterfall baru saat halaman dibuka.
-- Sediakan fallback yang menempati ruang sama (anti-CLS); jangan lazy-load komponen di atas lipatan yang membuat LCP menunggu JS.
-- Ukur: initial JS publik ≤ 100 KB gzip (target skill ini); dependency baru harus membawa alasan ukuran.
+- Heavy routes, editors, charts, PDF viewers, and admin modules load with `defineAsyncComponent`/dynamic `import()`.
+- Lazy-load by **route or interaction**, not because "keep the bundle small" and then create a new waterfall when the page opens.
+- Provide a fallback that occupies the same space (anti-CLS); do not lazy-load above-the-fold components that make LCP wait for JS.
+- Measure: public initial JS ≤ 100 KB gzip (this skill's target); a new dependency must come with a size justification.
 
-### 8.3 Re-render yang tidak perlu
+### 8.3 Unnecessary re-renders
 
-- `computed` untuk turunan; jangan hitung ulang di template dengan function yang membuat objek/array baru setiap render.
-- `shallowRef`/`markRaw` untuk objek besar yang tidak dimutasi dalam-dalam (chart instance, map, editor).
-- Jangan `watch` objek besar dengan `deep: true` bila hanya butuh satu field.
-- Props dan callback stabil; jangan membuat array/objek inline sebagai prop ke list besar tanpa kebutuhan.
-- List panjang: key unik stabil, virtualisasi bila ratusan baris, dan jangan render seluruh data sebelum pagination.
-- Animasi hanya `transform`/`opacity`; ukur dengan Performance panel sebelum mengklaim "cepat".
+- `computed` for derived values; do not recompute in the template with a function that creates a new object/array on every render.
+- `shallowRef`/`markRaw` for large objects not mutated deeply (chart instance, map, editor).
+- Do not `watch` large objects with `deep: true` when you only need one field.
+- Keep props and callbacks stable; do not create inline arrays/objects as props to large lists without need.
+- Long lists: stable unique keys, virtualization for hundreds of rows, and do not render all data before pagination.
+- Animate only `transform`/`opacity`; measure with the Performance panel before claiming "fast".
 
 ---
 
 ## 9. Anti-Pattern
 
-| Anti-pattern | Akibat | Ganti dengan |
+| Anti-pattern | Consequence | Replace with |
 | :--- | :--- | :--- |
-| Salinan server state di `ref` + `watch` sinkron | Data basi, loop update | `computed` + satu composable |
-| Composable mengembalikan tuple posisional | Pemanggil rapuh | Objek bernama |
-| `fetch` di dalam komponen | Duplikasi request, sulit dites | Composable dari view |
-| `catch {}` kosong | Bug senyap, layar putih | Tangani / naikkan / laporkan |
-| Boundary sebagai pengganti `try/catch` | Async error lolos | Tangani di sumber + boundary |
-| Validasi klien saja | Data kotor di DB | Schema bersama di server |
-| `isSubmitting` tanpa guard | Double submit | Cek di awal handler + disable |
-| Filter disimpan di store | Tidak bisa dishare | URL state |
-| Error hanya toast | Hilang, tidak kontekstual | Error per field + banner |
-| Data demo sebagai fallback error | Menyesatkan | Empty/error state nyata |
+| A server-state copy in a `ref` + syncing `watch` | Stale data, update loops | `computed` + one composable |
+| A composable returns a positional tuple | Fragile callers | Named object |
+| `fetch` inside a component | Duplicate requests, hard to test | Composable from the view |
+| Empty `catch {}` | Silent bugs, white screen | Handle / escalate / report |
+| Boundary as a `try/catch` replacement | Async errors slip through | Handle at the source + boundary |
+| Client-only validation | Dirty data in the DB | Shared schema on the server |
+| `isSubmitting` without a guard | Double submit | Check at the start of the handler + disable |
+| Filters stored in a store | Not shareable | URL state |
+| Errors only in a toast | Lost, not contextual | Per-field errors + banner |
+| Demo data as an error fallback | Misleading | Real empty/error state |
 
 ---
 
-## 10. Checklist Definition of Done
+## 10. Definition of Done Checklist
 
-- [ ] Setiap state punya satu pemilik yang jelas; tidak ada salinan yang disinkron manual.
-- [ ] Data turunan memakai `computed`, bukan `ref` yang di-update di beberapa tempat.
-- [ ] Filter/pagination/tab yang harus dishare berada di URL.
-- [ ] Server state diurus satu composable per domain; komponen tidak memanggil `fetch`.
-- [ ] Composable mengembalikan objek bernama, state `readonly`, dan membersihkan abort/listener di `onScopeDispose`.
-- [ ] Request lama dibatalkan saat input berubah; abort bukan error yang ditampilkan.
-- [ ] Strategi mutasi (invalidate / optimistic + rollback / patch) dipilih eksplisit dan diuji.
-- [ ] Root/route/feature error boundary terpasang; fallback jujur, bisa dipulihkan, tanpa detail internal.
-- [ ] Async error dibungkus `try/catch` menuju state error; `unhandledrejection` dilaporkan.
-- [ ] Form memakai schema bersama; server memvalidasi ulang dengan schema yang sama.
-- [ ] Field punya `label`, `aria-invalid`, `aria-describedby`; fokus pindah ke error pertama.
-- [ ] Tombol submit punya `isSubmitting` + guard klik ganda; nilai dipertahankan saat gagal.
-- [ ] Mutasi berisiko memakai idempotency key.
-- [ ] State matrix (loading/empty/error/unauthorized/success) lengkap dan terlihat.
-- [ ] Request independen berjalan paralel; tidak ada waterfall berantai tanpa alasan; request lama dibatalkan saat filter berubah.
-- [ ] Modul berat di-lazy-load per rute/interaksi; fallback memakai ruang yang sama (anti-CLS).
-- [ ] Tidak ada re-render mahal akibat objek/array baru di template, `deep: true` yang tak perlu, atau list tanpa key stabil.
-- [ ] Komponen dipecah karena peran/kohesi, bukan karena baris; tidak ada prop drilling >2 level atau wrapper generik sekali pakai.
-- [ ] Komponen/halaman baru tercatat di `docs/ui-manifest.json`; `bun run ui:check` hijau.
-- [ ] Test composable form (validasi, submit ganda, error mapping) dan boundary fallback lulus.
+- [ ] Every piece of state has one clear owner; no manually synced copies.
+- [ ] Derived data uses `computed`, not a `ref` updated in several places.
+- [ ] Filters/pagination/tabs that must be shared live in the URL.
+- [ ] Server state is handled by one composable per domain; components do not call `fetch`.
+- [ ] Composables return a named object, `readonly` state, and clean up aborts/listeners in `onScopeDispose`.
+- [ ] Old requests are cancelled when input changes; an abort is not shown as an error.
+- [ ] The mutation strategy (invalidate / optimistic + rollback / patch) is chosen explicitly and tested.
+- [ ] Root/route/feature error boundaries are mounted; fallbacks are honest, recoverable, and free of internal details.
+- [ ] Async errors are wrapped in `try/catch` leading to error state; `unhandledrejection` is reported.
+- [ ] Forms use the shared schema; the server re-validates with the same schema.
+- [ ] Fields have `label`, `aria-invalid`, `aria-describedby`; focus moves to the first error.
+- [ ] The submit button has `isSubmitting` + a double-click guard; values are preserved on failure.
+- [ ] Risky mutations use an idempotency key.
+- [ ] The state matrix (loading/empty/error/unauthorized/success) is complete and visible.
+- [ ] Independent requests run in parallel; there is no chained waterfall without reason; old requests are cancelled when filters change.
+- [ ] Heavy modules are lazy-loaded per route/interaction; fallbacks occupy the same space (anti-CLS).
+- [ ] No expensive re-renders from new objects/arrays in the template, unnecessary `deep: true`, or lists without stable keys.
+- [ ] Components are split by role/cohesion, not by line count; no prop drilling >2 levels or one-off generic wrappers.
+- [ ] New components/pages are recorded in `docs/ui-manifest.json`; `bun run ui:check` is green.
+- [ ] Form composable tests (validation, double submit, error mapping) and boundary fallback tests pass.
