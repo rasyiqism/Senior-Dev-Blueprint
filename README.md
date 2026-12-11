@@ -1,3 +1,7 @@
+<p align="left">
+  <img src=".github/logo.svg" alt="Senior Dev Blueprint Logo" width="72" height="72" />
+</p>
+
 # Senior Dev Blueprint
 ### *From Idea to Done. Precise and Well-Built.*
 *The engineering blueprint skill for AI coding agents — turning requests into working, neat, and correct systems.*
