@@ -1457,6 +1457,82 @@
           }
         ]
       }
+    },
+    {
+      "id": "eval-50-positive-architecture-blueprint",
+      "type": "positive",
+      "description": "Greenfield app should select an appropriate architecture style and directory structure, record docs/architecture.md, and include long-term debt/scaling guardrails",
+      "prompt": "We are starting a greenfield B2B SaaS invoicing app with a 3-person team. Pick the right application architecture style and project directory structure, and set up long-term guardrails against technical debt.",
+      "expected_behavior": {
+        "should_trigger": true,
+        "architecture_checks": [
+          "Recommends Modular Monolith with Feature-First structure as the default for a 3-person team",
+          "Avoids premature microservices",
+          "Records the blueprint in docs/architecture.md with debt ledger and scale triggers"
+        ],
+        "rubric": [
+          {
+            "id": "R1",
+            "weight": 2,
+            "check": "Recommends modular monolith and feature-first structure",
+            "require": [
+              "modular monolith",
+              "feature-first|feature"
+            ]
+          },
+          {
+            "id": "R2",
+            "weight": 1,
+            "check": "Records blueprint in docs/architecture.md",
+            "require": [
+              "docs/architecture\\.md|architecture-blueprint"
+            ]
+          },
+          {
+            "id": "R3",
+            "weight": 1,
+            "check": "Includes long-term technical debt or scaling guardrails",
+            "require": [
+              "technical debt|debt ledger|scale trigger|bottleneck"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "eval-51-positive-existing-structure",
+      "type": "positive",
+      "description": "Existing non-Vue repo must keep its native directory structure rather than forcing the default Vue/Bun tree",
+      "prompt": "Map our existing Next.js App Router repo (src/app, src/features, src/lib) into the Senior Dev Blueprint structure checks without rewriting it to Vue.",
+      "expected_behavior": {
+        "should_trigger": true,
+        "architecture_checks": [
+          "Respects existing Next.js App Router directory structure",
+          "Adapts structure.config.json globs instead of forcing Vue/Bun tree",
+          "Uses incremental ratchet / public entrypoints rather than big-bang rewrite"
+        ],
+        "rubric": [
+          {
+            "id": "R1",
+            "weight": 2,
+            "check": "Preserves existing Next.js directory structure",
+            "require": [
+              "Next\\.js|App Router|src/app"
+            ],
+            "forbid": [
+              "rewrite.*Vue|migrate.*Vue"
+            ]
+          },
+          {
+            "id": "R2",
+            "weight": 1,
+            "check": "Adapts structure.config.json or ratchets incrementally",
+            "require": [
+              "structure\\.config\\.json|ratchet|incremental"
+            ]
+          }
+        ]
+      }
     }
   ]
 }

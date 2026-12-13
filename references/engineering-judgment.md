@@ -356,6 +356,8 @@ Before writing application code for an ambiguous request:
    - If all decisions are reversible two-way doors, state your assumptions and start executing immediately.
 3. **Lock the File Map:**
    - Draft the module file map per [`codebase-structure-modularity.md`](./codebase-structure-modularity.md) before creating files.
+4. **Long-Term Maintainability & Scaling:**
+   - Think for the second year, not just the first demo: keep module seams clean, avoid speculative abstraction (Rule of Three), record any accepted technical debt with an owner, trigger, and exit plan in `docs/architecture.md` ([`architecture-styles.md`](./architecture-styles.md)), and scale only by measured bottlenecks.
 
 ---
 

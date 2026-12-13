@@ -84,7 +84,7 @@ This repo is **not** an app template that runs by itself. It is a *rule + refere
 ├── README.md                        # This documentation
 ├── bin/                             # npm/npx installer CLI
 ├── assets/                          # Code templates (Vue, TS, Drizzle, config)
-├── references/                      # Deep specs (40 reference guides)
+├── references/                      # Deep specs (41 reference guides)
 │   ├── engineering-judgment.md      # Pillar 0 operating model
 │   ├── style-library.md             # Named style registry
 │   ├── style-catalog.md             # 100 combinative anti-slop styles (reference-only)
@@ -217,7 +217,7 @@ Copy and adapt these prompts as starting points:
 | **Operating Model** | read-before-write, Intent-to-Spec, smallest diff, verify, trade-off/ADR-lite, approval gates, Vibecoder Handoff | [engineering-judgment.md](references/engineering-judgment.md) |
 | **AI Orchestration** | context-saving reads, MCP-first, approval gates, parallel subagent tracks, browser `390/1440` loop | [ai-agent-orchestration.md](references/ai-agent-orchestration.md) |
 | **Workflow DAG** | compiled `.icvs` execution dependency graph | [workflow-dag.md](references/workflow-dag.md) |
-| **Architecture** | modular domain, no-FK, transactions, caching | [architecture-patterns.md](references/architecture-patterns.md) |
+| **Architecture** | styles catalog, project/directory trees, debt/scaling guardrails, modular domain, no-FK, transactions, caching | [architecture-styles.md](references/architecture-styles.md), [architecture-patterns.md](references/architecture-patterns.md) |
 | **UI/UX** | anti-slop, 3-Dial Liveliness, Purpose-Gate, copy filter, Audit & Delivery Gate, open layout, mobile-first | [ui-ux-craft.md](references/ui-ux-craft.md), [open-layout-mobile-first.md](references/open-layout-mobile-first.md) |
 | **Style Catalog** | 100 combinative style options (reference-only) | [style-catalog.md](references/style-catalog.md) |
 | **Chrome Extensions** | Manifest V3 guardrails (SW state, CSP sandbox, sidePanel, offscreen) | [chrome-extensions-mv3.md](references/chrome-extensions-mv3.md) |

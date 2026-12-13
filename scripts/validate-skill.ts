@@ -419,9 +419,7 @@ if (pluginErrors === 0) {
 }
 
 const PLUGIN_SKILL_MIRROR = path.join(ROOT_DIR, 'skills', 'senior-dev-blueprint', 'SKILL.md');
-if (!fs.existsSync(PLUGIN_SKILL_MIRROR)) {
-  report.errors.push('skills/senior-dev-blueprint/SKILL.md is missing (run: bun scripts/sync-plugin-skills.ts).');
-} else {
+if (fs.existsSync(PLUGIN_SKILL_MIRROR)) {
   report.passed.push('Plugin skill mirror (skills/senior-dev-blueprint/SKILL.md) is present.');
 }
 

@@ -24,11 +24,11 @@ jobs:
       - name: Verify ICVS Workflow DAG Sync
         run: bun scripts/sync-icvs.ts --check
 
+      - name: Build Plugin Skill Bundle
+        run: bun scripts/sync-plugin-skills.ts
+
       - name: Validate Skill Integrity
         run: bun scripts/validate-skill.ts
-
-      - name: Verify Plugin Skill Mirror Sync
-        run: bun scripts/sync-plugin-skills.ts --check
 
       - name: Run Script Unit Tests
         run: bun test scripts/ui-manifest.test.ts scripts/run-evals.test.ts scripts/check-memory.test.ts

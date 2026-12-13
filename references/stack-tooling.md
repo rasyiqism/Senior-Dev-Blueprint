@@ -664,6 +664,7 @@ Risk: the database stays a separate service; a worker must be added when jobs > 
 - [ ] Frontend chosen by render needs, not taste.
 - [ ] Pages that must be indexed are served as HTML (SSG/SSR), not an SPA without prerender.
 - [ ] Resource budget (§8.B) agreed and measured after implementation.
+- [ ] Chosen stack, architecture style, directory structure, and debt/scaling guardrails recorded in `docs/architecture.md` ([`assets/architecture-blueprint.md`](../assets/architecture-blueprint.md); see [`architecture-styles.md`](./architecture-styles.md)).
 - [ ] No microservices without metrics, contracts, tracing, and runbooks.
 - [ ] Jobs > 10 seconds leave the request path to a worker/queue.
 - [ ] The recommendation to the user contains 6 trade-off lines + one default + one question (if needed).

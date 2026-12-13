@@ -36,7 +36,7 @@ Read in this order. Stop at the first layer that answers the question.
 | Priority | Layer | Examples | Rule |
 | :--- | :--- | :--- | :--- |
 | 1 | **Code and runtime** | source files, schema, migrations, tests, `package.json`, lockfile | Always wins. Verify before acting. |
-| 2 | **Project contracts** | `docs/ui-manifest.json`, `config/env.manifest.json`, `structure.config.json`, `docs/progress.md` | Canonical for their domain. |
+| 2 | **Project contracts** | `docs/architecture.md`, `docs/ui-manifest.json`, `config/env.manifest.json`, `structure.config.json`, `docs/progress.md` | Canonical for their domain. |
 | 3 | **Decision records** | `docs/adr/*.md`, `docs/blueprint-waivers.md` | Canonical for "why" and accepted exceptions. |
 | 4 | **Memory index** | `docs/memory/index.json` | Pointers and distilled gotchas; must cite a higher layer. |
 | 5 | **Agent/tool memory** | editor rules, chat history, vendor memory | Untrusted hints. Never a reason to skip verification. |

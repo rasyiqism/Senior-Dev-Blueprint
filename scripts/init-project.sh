@@ -89,6 +89,7 @@ copy_if_absent "$SOURCE_DIR/assets/scaffold/main.ts" "$RESOLVED_TARGET/src/clien
 copy_if_absent "$SOURCE_DIR/assets/scaffold/App.vue" "$RESOLVED_TARGET/src/client/App.vue"
 copy_if_absent "$SOURCE_DIR/assets/scaffold/env.d.ts" "$RESOLVED_TARGET/src/client/env.d.ts"
 copy_if_absent "$SOURCE_DIR/assets/scaffold/docker-compose.yml" "$RESOLVED_TARGET/docker-compose.yml"
+copy_if_absent "$SOURCE_DIR/assets/architecture-blueprint.md" "$RESOLVED_TARGET/docs/architecture.md"
 copy_if_absent "$SOURCE_DIR/assets/scaffold/docs/progress.md" "$RESOLVED_TARGET/docs/progress.md"
 copy_if_absent "$SOURCE_DIR/assets/scaffold/docs/release-runbook.md" "$RESOLVED_TARGET/docs/release-runbook.md"
 

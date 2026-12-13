@@ -362,6 +362,15 @@
       "prerequisites": []
     },
     {
+      "file": "references/architecture-styles.md",
+      "topic": "architecture-styles",
+      "canonical": true,
+      "kind": "guide",
+      "purpose": "Application architecture styles catalog, project/directory structure catalog across stacks, legacy repo mapping, and long-term debt/scaling guardrails.",
+      "triggers": ["architecture style", "project structure", "directory structure", "technical debt", "scaling plan", "legacy repo structure"],
+      "prerequisites": ["references/engineering-judgment.md", "references/stack-tooling.md"]
+    },
+    {
       "file": "references/workflow-dag.md",
       "topic": "execution-dag",
       "canonical": true,

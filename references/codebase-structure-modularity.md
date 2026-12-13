@@ -316,6 +316,8 @@ CI runs `structure:check` after typecheck and before build.
 
 ## 12. Migrating a Legacy Codebase
 
+For directory trees of other stacks (React/Next.js, SvelteKit, Go, Python/FastAPI, Rust/Axum) and the full Project/Directory Structure Catalog, see [`architecture-styles.md`](./architecture-styles.md) §3.
+
 Do not big-bang. Do it incrementally without adding new debt:
 
 1. **Inventory** files > budget; record them in `docs/progress.md`.
