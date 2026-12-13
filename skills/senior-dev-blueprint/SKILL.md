@@ -160,3 +160,9 @@ Cite violated `SDB-*` IDs during self-review and audits. Every gate is mandatory
 4. **Closed-Loop Evidence (UI Changes):** Verify `390×844` & `1440×900` in a real browser (0 console errors, 0 failed network calls, no horizontal overflow), plus keyboard/focus and the relevant accessibility check. If a tool is unavailable, mark `NOT RUN` with the reason.
 5. **Checkpoint & Handoff:** Update `docs/progress.md`, commit the verified stage, and deliver the **Vibecoder-Safe Handoff** with the `blueprint-handoff` block from [`verification-report.md`](./assets/verification-report.md).
 6. **Memory (only when durable facts exist):** Copy [`memory-index.json`](./assets/memory-index.json) to `docs/memory/index.json`, add sourced entries with owner and review date, then run `bun scripts/check-memory.ts .`. Skip this step if the project has nothing non-obvious and durable to remember.
+
+---
+
+## 5. Credits
+
+Built on **TOON** (`@toon-format/toon`, MIT) for token-efficient payloads, **InstructCanvas** (`icvs-wasm`, MIT) for the execution DAG, and the [Agent Skills](https://agentskills.io) standard for packaging. Full third-party notices, licenses, and the recommended stack: [`CREDITS.md`](./CREDITS.md).

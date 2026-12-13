@@ -103,4 +103,4 @@ For any task that touches UI, CSS, layout, or client routing, **"build passed" i
 
 ## 5. Execution DAG & Tooling Integration
 
-The canonical execution order for this skill is defined in [`workflows/blueprint.icvs`](../workflows/blueprint.icvs) and compiled via `icvs-wasm` (`bun scripts/sync-icvs.ts`) into [`references/workflow-dag.md`](./workflow-dag.md). Keep end-user skill consumers zero-dependency by committing compiled Markdown outputs and verifying sync in CI (`bun scripts/sync-icvs.ts --check`).
+The canonical execution order for this skill is defined in [`workflows/blueprint.icvs`](../workflows/blueprint.icvs) and compiled via `icvs-wasm` (`bun scripts/sync-icvs.ts`) into [`references/workflow-dag.md`](./workflow-dag.md). Keep end-user skill consumers zero-dependency by committing compiled Markdown outputs and verifying sync in CI (`bun scripts/sync-icvs.ts --check`). InstructCanvas (`icvs-wasm`) is MIT-licensed by crediblemark-official; see [CREDITS.md](../CREDITS.md).

@@ -20,6 +20,7 @@ Release notes on GitHub should be generated from commits (`gh release create --g
 - **Agent-side security:** [`references/security-compliance.md`](references/security-compliance.md) §9 covers prompt injection from repo/tool content, MCP trust and least privilege, destructive-action approval, dependency provenance, secret/transcript hygiene, and agent output as a proposal until verified.
 - **Documentation before guesswork:** `SDB-01`, [`references/engineering-judgment.md`](references/engineering-judgment.md) §5.1, and the `mcp_live_docs` workflow node now require consulting installed types/source, official docs, or a live MCP tool when uncertain, with a source citation or an `UNVERIFIED` label.
 - **Scope floor and light path:** unrelated requests should not activate the skill; tiny reversible changes skip Mini-Spec/ADR/threat-model ceremony unless a risk boundary is touched.
+- **Third-party credits:** [`CREDITS.md`](CREDITS.md) documents TOON (`@toon-format/toon`), InstructCanvas (`icvs-wasm`), the Agent Skills standard, the recommended stack, and the verification tooling referenced by the guides. Attribution is mirrored into plugin distributions.
 
 ### Changed
 - **`SKILL.md`:** laws extended to `SDB-01`–`SDB-18`, adaptive router gains a memory/continuity route, Quick Navigation adds the memory contract, and the activation block documents the scope floor.

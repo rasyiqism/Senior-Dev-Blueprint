@@ -46,3 +46,4 @@ When passing large uniform lists of objects (e.g., database rows, product catalo
   - Encode uniform arrays into TOON right before sending them to the model, and decode or validate model outputs with Zod.
   - Include explicit array length headers (e.g., `items[2]{id,name,price}:`) so the model detects truncation and counts accurately.
 - **When NOT to use TOON:** Deeply nested, irregular (*ragged*) objects or tiny payloads (<5 items) where conversion overhead outweighs token savings.
+- **Credit:** TOON and `@toon-format/toon` are by Johann Schopplich and the TOON contributors (MIT). See [CREDITS.md](../CREDITS.md).

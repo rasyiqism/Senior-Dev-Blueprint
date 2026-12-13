@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 /**
- * Syncs root skill payload (SKILL.md, references/, assets/, scripts/, README.md, LICENSE)
+ * Syncs root skill payload (SKILL.md, references/, assets/, scripts/, README.md, LICENSE, CREDITS.md)
  * into skills/senior-dev-blueprint/ for multi-agent plugin loaders (Antigravity, Claude, Codex, Cursor, etc.).
  *
  * Usage:
@@ -12,7 +12,7 @@ import path from 'node:path'
 
 const ROOT = path.resolve(import.meta.dir, '..')
 const DEST = path.join(ROOT, 'skills', 'senior-dev-blueprint')
-const ITEMS = ['SKILL.md', 'README.md', 'LICENSE', 'references', 'assets', 'scripts']
+const ITEMS = ['SKILL.md', 'README.md', 'LICENSE', 'CREDITS.md', 'references', 'assets', 'scripts']
 const checkOnly = process.argv.includes('--check')
 
 function listFiles(base: string, rel = ''): string[] {

@@ -25,6 +25,7 @@
 - [Release & Deploy](#release--deploy)
 - [Running with AI Coding Agents](#running-with-ai-coding-agents)
 - [Documentation References](#documentation-references)
+- [Credits](#credits)
 
 ---
 
@@ -92,6 +93,7 @@ This repo is **not** an app template that runs by itself. It is a *rule + refere
 ├── scripts/                         # Validator, scaffolder, installers
 ├── evals/                           # Agent trigger/behavior eval scenarios
 ├── CHANGELOG.md                     # Release history (Keep a Changelog)
+├── CREDITS.md                       # Third-party tools, licenses, and attribution
 ├── CONTRIBUTING.md                  # Contribution rules + Conventional Commits
 ├── SECURITY.md                      # Vulnerability reporting policy
 └── .github/                         # CI, release, publish, governance
@@ -228,6 +230,22 @@ Copy and adapt these prompts as starting points:
 | **Verification Evidence** | baseline/delta budgets, PASS/FAIL/NOT RUN, browser/a11y/perf proof, machine-readable handoff | [verification-evidence.md](references/verification-evidence.md) |
 | **Memory** | source-of-truth ladder, durable memory index, provenance/owner/expiry, secret and injection bans | [memory-contract.md](references/memory-contract.md) |
 | **Guide Index** | machine-readable topic/trigger/prerequisite map | [index.json](references/index.json) |
+
+---
+
+## Credits
+
+This skill is built on third-party tools, formats, and standards. See [CREDITS.md](CREDITS.md) for versions, licenses, and links.
+
+| What | Credit |
+| :--- | :--- |
+| **TOON** (`@toon-format/toon`) | Token-efficient structured payloads for UI manifests and model prompts. MIT, by Johann Schopplich. |
+| **InstructCanvas** (`icvs-wasm`) | Compiles `workflows/blueprint.icvs` into the workflow DAG. MIT, by crediblemark-official. |
+| **Agent Skills** | The skill packaging and discovery standard this project follows. |
+| **Recommended stack** | Bun, Vue 3, Vite, Tailwind CSS v4, Drizzle ORM, and PostgreSQL are referenced by the guides and scaffold, not bundled. |
+| **Verification tooling** | Lighthouse, axe-core, Playwright, Chrome DevTools, Sentry, GitHub Actions, and Docker are referenced where relevant, not bundled. |
+
+Third-party names and trademarks belong to their respective owners. The project itself is MIT-licensed; see [LICENSE](LICENSE).
 
 ---
 
