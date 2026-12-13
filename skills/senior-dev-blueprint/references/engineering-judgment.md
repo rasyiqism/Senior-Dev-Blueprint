@@ -140,6 +140,19 @@ Guardrails:
 - Do not "fix" by relaxing validation, widening `any`, swallowing errors, or deleting a test that exposes the bug.
 - A bug is not closed until the cause is explained in one sentence that can be proven wrong.
 
+### 5.1 Documentation Before Guesswork
+
+When a hard problem leaves you unsure, the senior move is to look it up, not to sound confident. Memory is a hint; documentation is evidence.
+
+- **Trigger:** you cannot state the API signature, default, flag, version behavior, or failure mode with confidence. "I think", "probably", "should be", and "in my experience" are warning signs, not proof.
+- **Look up the primary source:** the pinned package version, its TypeScript types/source, official docs for that version, changelog/migration guide, RFC/spec, or a live MCP docs/database/browser tool.
+- **Check the version in the repo first.** Latest docs can be wrong for this project; the lockfile and installed types are the local truth.
+- **Cite what you checked:** URL, `package@version`, `file:line`, or MCP tool. If nothing can be reached, mark the claim `UNVERIFIED`, state the assumption, and take the smallest reversible step.
+- **Never use documentation as decoration.** Reading a doc is not the same as applying it; the code change and verification still have to happen.
+- **Ask before inventing.** If the docs are ambiguous or contradictory, say so and ask a narrow question instead of silently guessing.
+
+> Rule of thumb: a five-minute documentation check is cheaper than a wrong assumption that spreads across twenty files.
+
 ---
 
 ## 6. The Lies to Avoid

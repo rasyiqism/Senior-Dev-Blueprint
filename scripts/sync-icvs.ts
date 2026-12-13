@@ -50,7 +50,9 @@ if (!validation.is_valid || validation.errors.length > 0 || validation.orphan_no
   process.exit(1)
 }
 
-const compiledMd = export_markdown(source, 'agentskills').trim()
+const compiledMd = export_markdown(source, 'agentskills')
+  .replace(/[ \t]+$/gm, '')
+  .trim()
 const dotGraph = export_dot(source).trim()
 
 const generated = [

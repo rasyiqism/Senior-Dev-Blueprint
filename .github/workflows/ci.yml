@@ -31,10 +31,13 @@ jobs:
         run: bun scripts/sync-plugin-skills.ts --check
 
       - name: Run Script Unit Tests
-        run: bun test scripts/ui-manifest.test.ts
+        run: bun test scripts/ui-manifest.test.ts scripts/run-evals.test.ts scripts/check-memory.test.ts
 
       - name: Verify Evals Suite
         run: bun scripts/run-evals.ts
+
+      - name: Grade Eval Fixture
+        run: bun scripts/run-evals.ts --grade eval-34-positive-human-approval-gate evals/fixtures/eval-34-positive-human-approval-gate.md
 
       - name: Check Shell Scripts Syntax
         run: |

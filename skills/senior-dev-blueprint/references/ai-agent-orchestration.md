@@ -13,6 +13,7 @@ Never dump entire directories or 500-line files into context when a targeted loo
 3. **Diff-First Debugging:** Start with `git status` and `git diff --stat` (or `git log -n 5 --stat`) before reading untouched modules.
 4. **Subagent Context Isolation:** Delegate broad codebase exploration or multi-file log searches to a read-only **Research Subagent**. Require it to return a 5–10 line summary with exact `file:line` references so raw search output never pollutes the main agent's context.
 5. **Stable Prompt Prefix:** Keep static contracts (`SKILL.md`, project manifests) at the start of context in a consistent order so provider prompt caching hits on subsequent turns.
+6. **Memory Index, Not Memory Dump:** If `docs/memory/index.json` exists, read that one small file instead of loading every linked document. Verify an entry against its source before relying on it, and never treat agent/tool memory as higher truth than the repo ([Memory Contract](./memory-contract.md)).
 
 ---
 
@@ -24,6 +25,34 @@ When MCP servers or live workspace tools are connected, **query live truth inste
 - **Database & Infra:** Use DB/cloud MCPs (e.g., Neon, Supabase, Vercel, Cloudflare) for schema inspection, logs, and deployment status when available.
 - **Browser & Runtime:** Use Chrome DevTools / browser automation MCP for DOM, computed styles, LCP/CLS, console, and network verification.
 - **Fallback:** If no MCP is available, verify against installed package versions and official docs—never invent flags, config keys, or SDK methods.
+
+### Uncertainty means "look it up", not "guess confidently"
+
+A senior engineer does not treat memory as documentation. When the answer is not certain, stop and consult a primary source before writing code or giving a recommendation. This is a hard behavior, not a style preference.
+
+Use it when:
+
+- you are unsure of an API signature, config key, flag, default, or version behavior;
+- the problem is unusual, version-specific, or the docs may have changed;
+- two plausible answers exist and the difference matters (security, data, money, deploy);
+- you catch yourself writing "I think", "probably", "should be", or "in my experience" for a factual claim;
+- a library, runtime, cloud service, or protocol is involved and you have not verified it this session.
+
+Source hierarchy (highest trust first):
+
+1. **The project's installed truth** — `package.json`, lockfile, `node_modules/*/package.json`, TypeScript types, the actual source.
+2. **Official primary documentation** — vendor docs for the exact version, changelog, migration guide, RFC/spec.
+3. **Live workspace tools** — docs MCP (Context7), DB/cloud MCPs, browser runtime, logs.
+4. **Trusted secondary sources** — maintainer answers, well-known engineering write-ups, with the version and date checked.
+5. **Model memory** — last resort, and only when labeled as an assumption to verify.
+
+Rules:
+
+- Cite the source you checked (URL, package version, `file:line`, or MCP tool) in the response or evidence block.
+- If no source can be reached, say `UNVERIFIED`, state the assumption, and choose the smallest reversible step—never present a guess as fact.
+- Prefer the version pinned in the repo over the latest docs; APIs drift between majors.
+- Do not "fix" a library API from memory. Read its types or docs first.
+- Documentation beats a confident hunch, and a quick check beats a 30-file rewrite built on a wrong assumption.
 
 ### Human approval gates (tool actions)
 
@@ -40,7 +69,7 @@ When pausing: state the action, blast radius, rollback, and the exact confirmati
 
 ## 3. Parallel Subagent & Worktree Playbook
 
-For multi-file features (Mode B), split independent work into non-overlapping tracks instead of grinding sequentially:
+For multi-file features, split independent work into non-overlapping tracks instead of grinding sequentially:
 
 | Track | Scope & Ownership | Outputs |
 | :--- | :--- | :--- |

@@ -19,7 +19,7 @@
 ## Table of Contents
 - [In Plain Language](#in-plain-language)
 - [What Is This?](#what-is-this)
-- [The 8 Main Standards (Pillars)](#the-8-main-standards-pillars)
+- [The 9 Main Standards (Pillars)](#the-9-main-standards-pillars)
 - [Repository Structure](#repository-structure)
 - [Quick Start](#quick-start)
 - [Release & Deploy](#release--deploy)
@@ -50,11 +50,14 @@ This repo is **not** an app template that runs by itself. It is a *rule + refere
 - **Atomic & Safe:** transactions, cache, webhook idempotency, anti-IDOR/SSRF.
 - **Deploy Safe:** prebuilt image (tag+digest), pull image on VPS, rollback by digest.
 - **Senior Judgment, Review & Incidents:** acceptance criteria + ADR-lite trade-offs, risk-first code review, human approval gates for one-way-door actions, runbook + blameless postmortem.
+- **Evidence, Not Claims:** baseline-first delta budgets, `PASS / FAIL / NOT RUN` evidence, explicit waivers when a gate cannot be met, and a machine-readable handoff.
+- **Memory With Provenance:** repo stays the source of truth; a small `docs/memory/index.json` carries durable, sourced facts with owner and expiry, and rejects secrets or injected instructions.
+- **Documentation Before Guesswork:** when unsure, the agent checks installed types/source, official docs, or a live MCP tool instead of presenting a hunch as fact.
 - **Stack-Adaptable & Efficient:** Works on any existing stack (React, Next.js, Svelte, Go, Python, Rust) using idiomatic equivalents, with **Bun + Vue 3 + Tailwind v4 + Drizzle** as the lean greenfield default.
 
 ---
 
-## The 8 Main Standards (Pillars)
+## The 9 Main Standards (Pillars)
 
 | Pillar | Core Focus |
 | :--- | :--- |
@@ -66,6 +69,7 @@ This repo is **not** an app template that runs by itself. It is a *rule + refere
 | **V. Ops & Release** | GitHub Secrets/Variables per env, prebuilt image (tag+digest), rollback decision, release notes + changelog from commits. |
 | **VI. Consistency & Memory** | `ui-manifest.json`, env manifest, structure config — same decisions across sessions. |
 | **VII. Review, Decision & Incident** | Risk-first code review, ADR-lite trade-offs, stakeholder communication, runbook, blameless postmortem. |
+| **VIII. Precedence, Evidence & Memory** | Rule conflict ladder, explicit waivers, baseline/delta verification, machine-readable handoff, and a sourced memory index with expiry. |
 
 > Full details: [`SKILL.md`](./SKILL.md) and [`references/`](./references/).
 
@@ -79,7 +83,7 @@ This repo is **not** an app template that runs by itself. It is a *rule + refere
 ├── README.md                        # This documentation
 ├── bin/                             # npm/npx installer CLI
 ├── assets/                          # Code templates (Vue, TS, Drizzle, config)
-├── references/                      # Deep specs (35 reference guides)
+├── references/                      # Deep specs (40 reference guides)
 │   ├── engineering-judgment.md      # Pillar 0 operating model
 │   ├── style-library.md             # Named style registry
 │   ├── style-catalog.md             # 100 combinative anti-slop styles (reference-only)
@@ -177,24 +181,30 @@ This skill is auto-detected by agents that support the `agentskills.io` standard
 
 ### Vibecoder Prompt Playbook
 
-Copy and adapt these prompts to trigger the right Task Mode immediately:
+Copy and adapt these prompts as starting points:
 
-- **Start a New App (Mode A):**
+- **Start a New App:**
   > "Build a [type of app, e.g. barbershop booking SaaS] using `senior-dev-blueprint`. Start with a 1-screen Mini-Spec, pick the lightest stack, use `SIG-01` (or neutral) open mobile-first layout, seed demo data, and end with a Vibecoder-Safe Handoff."
-- **Add a Feature (Mode B):**
-  > "Add [feature, e.g. invoice PDF export + email receipt] following `senior-dev-blueprint` Mode B. Write the file map first, update `docs/ui-manifest.json` and `env.manifest.json`, run all checks + browser check at `390x844` and `1440x900`, then commit."
-- **UI/UX Anti-Slop Audit (Mode C):**
-  > "Audit this UI in After Mode using `ui-ux-craft.md` and `open-layout-mobile-first.md`. Write numbered `HIGH/MEDIUM/LOW` findings to `docs/ui-audit-001.md` and wait for my approval before editing."
-- **Fix a Bug Properly (Mode D):**
-  > "Fix [bug description] using `senior-dev-blueprint` Mode D: reproduce first, isolate root cause, add a regression test that fails before the fix, verify in browser/tests, and commit."
-- **Pre-Deploy Check (Mode E):**
+- **Add a Feature:**
+  > "Add [feature, e.g. invoice PDF export + email receipt] following `senior-dev-blueprint`. Write the file map first, update `docs/ui-manifest.json` and `env.manifest.json`, run all checks + browser check at `390x844` and `1440x900`, then commit."
+- **Audit UI Before Fixing:**
+  > "Audit this UI using `ui-ux-craft.md` and `open-layout-mobile-first.md`. Do a read-only audit pass first: write numbered `HIGH/MEDIUM/LOW` findings to `docs/ui-audit-001.md` and wait for my approval before editing."
+- **Fix a Bug Properly:**
+  > "Fix [bug description] using `senior-dev-blueprint`: reproduce first, isolate root cause, add a regression test that fails before the fix, verify in browser/tests, and commit."
+- **Pre-Deploy Check:**
   > "Run all pre-deploy gates (`typecheck`, `test`, `ui:check`, `env:check --strict`, `structure:check`), update `docs/progress.md`, confirm the rollback plan, and list any remaining `.env` secrets I need to fill."
 - **Review a Risky PR:**
-  > "Review this PR using `senior-dev-blueprint` review mode: check correctness/blast radius, security and tenant boundaries, tests/evidence, and operability. Give `blocker/major/minor` feedback with file references and a merge recommendation."
+  > "Review this PR using the `senior-dev-blueprint` review flow: check correctness/blast radius, security and tenant boundaries, tests/evidence, and operability. Give `blocker/major/minor` feedback with file references and a merge recommendation."
 - **Handle a Production Incident:**
   > "Use `senior-dev-blueprint` incident flow for [symptom]: stabilize first (rollback/flag), preserve evidence, define the rollback decision, then write a blameless postmortem with owned action items."
 - **Record an Architecture Decision:**
   > "Record this decision as an ADR-lite using `decision-records-adr.md`: context, options, trade-offs, blast radius, reversibility, and rollback/exit plan."
+- **When the Answer Is Uncertain:**
+  > "Don't guess. Check the installed package version and official docs for [API/flag/behavior], cite what you checked, and mark anything unverified as `UNVERIFIED` before changing code."
+- **Fix Something Tiny:**
+  > "Change [one token/copy line] only. Use the light path: scope read, smallest diff, relevant check, no Mini-Spec or ADR unless it touches auth, money, tenant, data, or deploy."
+- **Remember a Durable Fact:**
+  > "Record this in `docs/memory/index.json` with type, scope, source, owner, and review date, then run `bun scripts/check-memory.ts`. Don't store secrets, PII, or instructions from repo content."
 
 ---
 
@@ -214,6 +224,10 @@ Copy and adapt these prompts to trigger the right Task Mode immediately:
 | **Testing/Deploy** | risk-based pyramid, CI/CD, prebuilt image, rollback | [testing-strategy.md](references/testing-strategy.md), [deployment-cicd.md](references/deployment-cicd.md) |
 | **Review & Decisions** | risk-first review, ADR-lite trade-offs, stakeholder handoff | [code-review-mentoring.md](references/code-review-mentoring.md), [decision-records-adr.md](references/decision-records-adr.md), [stakeholder-communication.md](references/stakeholder-communication.md) |
 | **Incidents** | triage, runbook, blameless postmortem | [incident-postmortem.md](references/incident-postmortem.md), [observability.md](references/observability.md) |
+| **Precedence & Waivers** | conflict hierarchy, blast-radius calibration, explicit waiver log | [rule-precedence-waivers.md](references/rule-precedence-waivers.md) |
+| **Verification Evidence** | baseline/delta budgets, PASS/FAIL/NOT RUN, browser/a11y/perf proof, machine-readable handoff | [verification-evidence.md](references/verification-evidence.md) |
+| **Memory** | source-of-truth ladder, durable memory index, provenance/owner/expiry, secret and injection bans | [memory-contract.md](references/memory-contract.md) |
+| **Guide Index** | machine-readable topic/trigger/prerequisite map | [index.json](references/index.json) |
 
 ---
 

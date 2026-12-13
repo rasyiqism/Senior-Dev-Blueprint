@@ -62,6 +62,7 @@ cp "$SOURCE_DIR/assets/structure.config.json" "$RESOLVED_TARGET/structure.config
 cp "$SOURCE_DIR/assets/split-locales.ts" "$RESOLVED_TARGET/scripts/split-locales.ts"
 cp "$SOURCE_DIR/assets/ui-manifest.json" "$RESOLVED_TARGET/docs/ui-manifest.json"
 cp "$SOURCE_DIR/scripts/ui-manifest.ts" "$RESOLVED_TARGET/scripts/ui-manifest.ts"
+cp "$SOURCE_DIR/scripts/check-memory.ts" "$RESOLVED_TARGET/scripts/check-memory.ts"
 cp "$SOURCE_DIR/assets/i18n-add.ts" "$RESOLVED_TARGET/scripts/i18n-add.ts"
 cp "$SOURCE_DIR/assets/scaffold/Dockerfile" "$RESOLVED_TARGET/Dockerfile"
 cp "$SOURCE_DIR/assets/scaffold/.dockerignore" "$RESOLVED_TARGET/.dockerignore"
@@ -153,6 +154,7 @@ if [ ! -f "$RESOLVED_TARGET/package.json" ]; then
     "env:prune": "bun scripts/env-check.ts --prune",
     "structure:check": "bun scripts/structure-check.ts",
     "structure:check:strict": "bun scripts/structure-check.ts --strict",
+    "memory:check": "bun scripts/check-memory.ts .",
     "db:check": "bun scripts/db-schema-check.ts",
     "db:check:strict": "bun scripts/db-schema-check.ts --strict"
   },
@@ -201,6 +203,7 @@ echo "  bun run ui:check  # validate docs/ui-manifest.json (project UI memory)"
 echo "  bun run env:check # ensure all .env files are in sync with the manifest"
 echo "  bun run structure:check # line budgets, cycles & barrel files"
 echo "  bun run db:check         # no foreign keys in the database"
+echo "  bun run memory:check     # only after creating docs/memory/index.json"
 echo "  bun run dev"
   echo "  # release/deploy: prebuilt image in CI, pull image by digest on VPS (docs/release-runbook.md)"
 echo "=========================================================="

@@ -24,6 +24,17 @@ Every public web page (landing page, catalog, blog, checkout) must target a perf
 - **CLS (Cumulative Layout Shift)**: **$0.00$** (Zero layout shift when assets or fonts load).
 - **TTFB (Time to First Byte)**: $< 200\text{ ms}$ (Helped by the in-memory SWR cache).
 
+### Existing Apps: Baseline First, Delta Second
+
+The absolute numbers above are **greenfield targets**. On an existing app they may be unreachable in one change, and claiming a pass without measuring is worse than reporting a gap.
+
+1. Capture the baseline before editing: affected URL, device profile, LCP/INP/CLS, Lighthouse category scores, bundle size (gzip), and date.
+2. Set a **delta budget**: no regression beyond 10% on the affected page; no new long task over 50ms; no new layout shift; no Lighthouse drop greater than 2 points.
+3. Report `before → after → delta` with the tool and URL. If the tool cannot run, record `NOT RUN` and why.
+4. If an absolute target cannot be met this cycle, record a waiver with owner, risk, mitigation, and expiry ([Rule Precedence & Waivers](./rule-precedence-waivers.md)); do not silently downgrade the target or claim it was met.
+
+Full evidence contract: [Verification Evidence & Baseline Gates](./verification-evidence.md).
+
 ---
 
 ## 2. Core Web Vitals Optimization Law

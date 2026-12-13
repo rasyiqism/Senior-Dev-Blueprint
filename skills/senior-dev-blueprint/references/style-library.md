@@ -15,8 +15,45 @@ This skill has two visual layers:
 
 ---
 
+## 0. Default First: `SIG-00` Neutral Foundation
+
+`SIG-00` is not a preset and not a look you "pick". It is the default state: the token system in [`design-system.md`](./design-system.md), the anti-slop rules in [`ui-ux-craft.md`](./ui-ux-craft.md), and the structure law in [`open-layout-mobile-first.md`](./open-layout-mobile-first.md), with the product's own content and brand as the source of character.
+
+Rules:
+
+- **Start at `SIG-00` on every new surface.** Do not select `SIG-01+` or a catalog style by reflex.
+- **A preset is opt-in.** Choose one only when the discovery brief below produces a clear direction, and record the choice in `docs/ui-manifest.json`.
+- **Existing brand wins.** If the product already has a logo, palette, or design system, derive the direction from it instead of imposing a signature style.
+- **Do not replace one generic look with another.** A preset that ignores the audience, product type, and brand is still slop, only more specific.
+
+### 5-Line Style Discovery Brief
+
+Write this before choosing any preset. Keep it short; it is a decision record, not an essay.
+
+```text
+Audience: <who uses this, in what context>
+Product truth: <what the product actually does; trust level: utility / commerce / regulated / playful>
+Brand assets: <logo, existing palette, typography, photography, none>
+Earn / avoid: <one adjective the UI must earn> / <one adjective it must not become>
+References: <1-2 references to accept> / <1-2 to reject, and why>
+```
+
+Decision rule:
+
+| Brief signal | Direction |
+| :--- | :--- |
+| No brand, no strong audience signal, internal tool | Stay on **`SIG-00`** |
+| Existing client brand or design system | Derive from brand; blueprint laws still apply |
+| Strong product/audience signal that matches a preset | Use that preset, or a catalog option promoted to `SIG-xx` |
+| Several presets look plausible | Stay neutral until the brief narrows; do not mix presets |
+
+The brief is also the tie-breaker when brand and style disagree: brand wins the accent and typography; the style keeps its layout, radius, and motion unless brand guidelines explicitly forbid them.
+
+---
+
 ## 1. Selection Rules
 
+- **Neutral is the default.** Start at `SIG-00`; a preset is a deliberate choice backed by the discovery brief.
 - **One page, one style.** Do not mix two signature styles in one product. Mixing produces a page with no identity.
 - **Choose by brief, not taste.** Read "When to use" and "Not for" in the style doc before choosing.
 - **Need quick variation?** Open [Style Catalog](./style-catalog.md), pick 1 style closest to the brief, then combine its modules (card/section/micro-UI) consistently. Catalog = reference; not a license to build a mixed-up moodboard.
@@ -31,6 +68,7 @@ This skill has two visual layers:
 
 | ID | Style | Feel | Suited for | Token | Document | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **SIG-00** | **Neutral Foundation** | Calm, product-led, no imposed character | Default for every new surface; internal tools; existing brands without a style spec | [`design-system.css`](../assets/design-system.css) | [`design-system.md`](./design-system.md) + [`ui-ux-craft.md`](./ui-ux-craft.md) | **Default** |
 | **SIG-01** | **Warm Amber Editorial** | Warm, editorial, honest, local, trustworthy | Commerce/SaaS platforms, creator economy, storefront builders, fintech-adjacent dashboards | [`design-system-warm-amber.css`](../assets/design-system-warm-amber.css) | [`signature-taste-warm-amber.md`](./signature-taste-warm-amber.md) | **Active (personal/detailed)** |
 | SIG-02 | *Reserved* | — | — | — | Add via [template](./style-template.md) | Empty |
 | SIG-03 | *Reserved* | — | — | — | Add via [template](./style-template.md) | Empty |

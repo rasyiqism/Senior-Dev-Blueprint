@@ -177,6 +177,54 @@ if (brokenLinksCount === 0) {
   report.passed.push(`Verified ${checkedLinksCount} internal documentation links and anchors with 0 broken targets.`);
 }
 
+// 3b. Machine-readable reference index must cover every guide and stay in sync
+const INDEX_PATH = path.join(REFERENCES_DIR, 'index.json');
+if (!fs.existsSync(INDEX_PATH)) {
+  report.errors.push('references/index.json is missing; the machine-readable guide index is required.');
+} else {
+  try {
+    const index = JSON.parse(fs.readFileSync(INDEX_PATH, 'utf-8'));
+    const guides: any[] = Array.isArray(index.guides) ? index.guides : [];
+    if (guides.length === 0) {
+      report.errors.push('references/index.json has no "guides" entries.');
+    }
+    if (skillVersion && index.version !== skillVersion) {
+      report.errors.push(`Version drift: SKILL.md is ${skillVersion} but references/index.json is ${index.version ?? '<missing>'}.`);
+    }
+
+    const indexedFiles = guides.map((g) => g.file).filter(Boolean);
+    const duplicateIndexed = indexedFiles.filter((f: string, i: number) => indexedFiles.indexOf(f) !== i);
+    if (duplicateIndexed.length > 0) {
+      report.errors.push(`references/index.json lists duplicate file(s): ${[...new Set(duplicateIndexed)].join(', ')}`);
+    }
+
+    const referenceMarkdown = fs.readdirSync(REFERENCES_DIR).filter((f) => f.endsWith('.md'));
+    const missingFromIndex = referenceMarkdown
+      .map((f) => `references/${f}`)
+      .filter((f) => !indexedFiles.includes(f));
+    if (missingFromIndex.length > 0) {
+      report.errors.push(`Reference guide(s) missing from references/index.json: ${missingFromIndex.join(', ')}`);
+    }
+
+    const missingOnDisk = indexedFiles.filter((f: string) => !fs.existsSync(path.join(ROOT_DIR, f)));
+    if (missingOnDisk.length > 0) {
+      report.errors.push(`references/index.json points to missing file(s): ${missingOnDisk.join(', ')}`);
+    }
+
+    const skillContent = fs.existsSync(SKILL_MD_PATH) ? fs.readFileSync(SKILL_MD_PATH, 'utf-8') : '';
+    const notLinked = indexedFiles.filter((f: string) => !skillContent.includes(f));
+    if (notLinked.length > 0) {
+      report.errors.push(`references/index.json file(s) not linked from SKILL.md: ${notLinked.join(', ')}`);
+    }
+
+    if (missingFromIndex.length === 0 && missingOnDisk.length === 0 && duplicateIndexed.length === 0) {
+      report.passed.push(`Machine-readable reference index covers all ${referenceMarkdown.length} guides with 0 duplicates.`);
+    }
+  } catch (err: any) {
+    report.errors.push(`Failed to parse references/index.json: ${err.message}`);
+  }
+}
+
 // 3. Every reference must be reachable from SKILL.md (progressive disclosure)
 if (fs.existsSync(REFERENCES_DIR) && fs.existsSync(SKILL_MD_PATH)) {
   const skillContent = fs.readFileSync(SKILL_MD_PATH, 'utf-8');

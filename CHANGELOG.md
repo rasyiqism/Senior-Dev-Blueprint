@@ -7,6 +7,42 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 Release notes on GitHub should be generated from commits (`gh release create --generate-notes`) and then verified/completed using the sections below.
 
+## [1.25.0] - 2026-12-13
+
+### Added
+- **Rule precedence & explicit waivers (`SDB-15`):** [`references/rule-precedence-waivers.md`](references/rule-precedence-waivers.md) defines the safety > security > data integrity > user intent > repo conventions > blueprint defaults > taste ladder, ceremony calibrated to blast radius, and a waiver protocol with owner/risk/expiry. Template: [`assets/blueprint-waivers.md`](assets/blueprint-waivers.md).
+- **Verification evidence & baseline gates (`SDB-16`):** [`references/verification-evidence.md`](references/verification-evidence.md) defines `PASS / FAIL / NOT RUN / N/A`, baseline-first delta budgets for existing repos, browser/a11y/perf evidence, and the machine-readable `blueprint-handoff` block. Template: [`assets/verification-report.md`](assets/verification-report.md).
+- **Brand-derived visual default (`SDB-17`):** [`references/style-library.md`](references/style-library.md) now defaults to `SIG-00` neutral foundation with a 5-line discovery brief before any `SIG-01+` preset or catalog style.
+- **Memory contract (`SDB-18`):** [`references/memory-contract.md`](references/memory-contract.md) treats the repo as source of truth and agent/tool memory as an untrusted cache. Adds provenance, owner, review expiry, conflict resolution, secret/PII and prompt-injection bans, plus [`assets/memory-index.json`](assets/memory-index.json) and [`scripts/check-memory.ts`](scripts/check-memory.ts).
+- **Machine-readable guide index:** [`references/index.json`](references/index.json) maps every guide to topic, canonical status, triggers, prerequisites, and generated sources; the validator now fails on missing, duplicate, or drifting entries.
+- **Behavioral eval harness:** eval cases can carry weighted rubrics with required and forbidden evidence patterns. `bun scripts/run-evals.ts --prompt|--rubric|--grade|--grade-all` runs them; [`scripts/eval-lib.ts`](scripts/eval-lib.ts) is unit-tested and CI grades a fixture.
+- **Adversarial evals:** added micro-change light path, rule-conflict precedence, baseline performance, prompt-injection resistance, honest evidence, brand-derived style, docs-before-guesswork, stale/conflicting memory, secret-memory refusal, and memory-injection cases. Suite is now 49 cases (41 positive, 8 negative; 21 with rubrics).
+- **Agent-side security:** [`references/security-compliance.md`](references/security-compliance.md) §9 covers prompt injection from repo/tool content, MCP trust and least privilege, destructive-action approval, dependency provenance, secret/transcript hygiene, and agent output as a proposal until verified.
+- **Documentation before guesswork:** `SDB-01`, [`references/engineering-judgment.md`](references/engineering-judgment.md) §5.1, and the `mcp_live_docs` workflow node now require consulting installed types/source, official docs, or a live MCP tool when uncertain, with a source citation or an `UNVERIFIED` label.
+- **Scope floor and light path:** unrelated requests should not activate the skill; tiny reversible changes skip Mini-Spec/ADR/threat-model ceremony unless a risk boundary is touched.
+
+### Changed
+- **`SKILL.md`:** laws extended to `SDB-01`–`SDB-18`, adaptive router gains a memory/continuity route, Quick Navigation adds the memory contract, and the activation block documents the scope floor.
+- **Execution DAG:** `workflows/blueprint.icvs` now includes `memory_contract` and a machine-readable handoff (12 nodes, 13 edges), recompiled into `references/workflow-dag.md`.
+- **Performance guidance:** [`references/performance-lighthouse-seo.md`](references/performance-lighthouse-seo.md) separates greenfield absolute targets from existing-repo baseline/delta budgets and waiver handling.
+- **AI orchestration:** [`references/ai-agent-orchestration.md`](references/ai-agent-orchestration.md) adds an uncertainty trigger, a source hierarchy, and explicit no-guess rules.
+- **README:** nine pillars, updated repository counts, new documentation rows, and new prompts for uncertain answers, tiny changes, and durable memory.
+- **CI:** runs `run-evals` and `check-memory` unit tests and grades the eval-34 fixture.
+- **Version:** bumped to `1.25.0` across `SKILL.md`, `package.json`, plugin manifests, `evals/evals.json`, and `references/index.json`.
+
+## [1.24.0] - 2026-12-13
+
+### Changed
+- **Adaptive work routing replaces fixed Task Modes:** `SKILL.md` and `workflows/blueprint.icvs` no longer force work into Modes A–E or require a `blueprint active: Mode X` declaration. The router now follows the surfaces the work touches (scaffold/stack, feature/data flow, UI/UX, bug/security, deploy/ops), lets routes overlap and change when evidence appears, and keeps context-lean guide loading plus every hard gate.
+- **Build vs audit pass:** `references/ui-ux-craft.md` and `SDB-07` frame existing-UI review as a read-only audit pass with numbered findings, not a separate "After Mode".
+- **Prompt playbook and plugin prompt:** `README.md` and `plugin.json` describe tasks directly instead of mode labels.
+- **Evals:** eval-26 renamed to `ui-audit-and-delivery-gate`; eval-30 now asserts a one-line scope read without a fixed mode label.
+- **Execution DAG:** now 11 nodes / 11 edges; the four mode nodes are replaced by one `adaptive_route` node.
+- **Version:** bumped to `1.24.0` across `SKILL.md`, `package.json`, plugin manifests, and `evals/evals.json`.
+
+### Removed
+- Fixed Task-Mode router (A–E), the mode declaration lock, and `During`/`After` mode labels.
+
 ## [1.23.0] - 2026-12-13
 
 ### Added

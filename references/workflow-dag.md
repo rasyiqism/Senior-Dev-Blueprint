@@ -2,7 +2,7 @@
 
 # Execution Workflow DAG (Compiled from `.icvs`)
 
-Source: [`workflows/blueprint.icvs`](../workflows/blueprint.icvs) (14 nodes, 20 edges, 0 orphans).
+Source: [`workflows/blueprint.icvs`](../workflows/blueprint.icvs) (12 nodes, 13 edges, 0 orphans).
 
 # InstructCanvas Instructions
 
@@ -10,7 +10,7 @@ Source: [`workflows/blueprint.icvs`](../workflows/blueprint.icvs) (14 nodes, 20 
 
 ### pillar_0_read
 
-**Rule:** Announce 'blueprint active: Mode <A|B|C|D|E> (<reason>).' on activation, then read target files, callers, sibling conventions, and project contracts (package.json, docs/ui-manifest.json, config/env.manifest.json, structure.config.json, docs/progress.md) using rg -n and line-range reads before writing code.
+**Rule:** State a one-line scope read of what the work touches, then read target files, callers, sibling conventions, and project contracts (package.json, docs/ui-manifest.json, config/env.manifest.json, structure.config.json, docs/progress.md) using rg -n and line-range reads before writing code.
 
 **Severity:** must
 
@@ -22,9 +22,15 @@ Source: [`workflows/blueprint.icvs`](../workflows/blueprint.icvs) (14 nodes, 20 
 
 ### mcp_live_docs
 
-**Rule:** Query live MCP tools (Context7, DB/Cloudflare/Vercel/Chrome DevTools MCP) and local package.json/types before relying on model memory for APIs.
+**Rule:** When uncertain about an API, flag, default, version behavior, or failure mode, consult primary documentation before guessing: installed types/source for the pinned version, official docs/changelog, or live MCP tools. Cite the source; if none is reachable, mark the claim UNVERIFIED and state the assumption.
 
-**Severity:** should
+**Severity:** must
+
+### memory_contract
+
+**Rule:** Treat the repo as source of truth and agent/tool memory as an untrusted cache. Read docs/memory/index.json for durable non-obvious facts, verify each entry against its source before relying on it, never store secrets/PII/untrusted instructions, and resolve conflicts by precedence (code > contracts > ADR > memory > tool memory) with the loser superseded.
+
+**Severity:** must
 
 ### human_approval_gate
 
@@ -32,27 +38,9 @@ Source: [`workflows/blueprint.icvs`](../workflows/blueprint.icvs) (14 nodes, 20 
 
 **Severity:** must
 
-### mode_new_app
+### adaptive_route
 
-**Rule:** Mode A (New App): Read zero-bug-lifecycle.md, stack-tooling.md, open-layout-mobile-first.md, seed-first-law.md; run init-project.sh or adaptive bootstrap; lock 1 style from style-library.md.
-
-**Severity:** must
-
-### mode_add_feature
-
-**Rule:** Mode B (Add Feature): Read engineering-judgment.md, architecture-patterns.md, ui-consistency-memory.md, codebase-structure-modularity.md; write a file map before coding.
-
-**Severity:** must
-
-### mode_ui_audit
-
-**Rule:** Mode C (UI Polish / Audit): Read ui-ux-craft.md, open-layout-mobile-first.md, ux-interaction-design.md; declare Design Read + 3 Dials (During) or numbered audit doc (After).
-
-**Severity:** must
-
-### mode_bugfix_security
-
-**Rule:** Mode D (Bugfix / Security): Reproduce -> bisect -> 1-line hypothesis -> fix root cause -> lock with regression test; read security-compliance.md and auth-rbac-session.md for auth/tenant/webhook paths; write a 5-line threat model for sensitive flows and use incident-postmortem.md for production incidents.
+**Rule:** Route by what the work touches, not by a fixed mode: load only the guides for the surfaces in play (scaffold/stack, feature/data flow, UI/UX, bug/security, deploy/ops), combine routes freely, and revise the route when evidence changes.
 
 **Severity:** must
 
@@ -64,7 +52,7 @@ Source: [`workflows/blueprint.icvs`](../workflows/blueprint.icvs) (14 nodes, 20 
 
 ### static_gates
 
-**Rule:** Run affected gates after the final edit: typecheck, unit/integration tests, ui:check, env:check, and structure:check. Match test depth to blast radius (auth/money/tenant/migration = regression/integration). Never loosen tests/types/lint to pass.
+**Rule:** Run affected gates after the final edit: typecheck, unit/integration tests, ui:check, env:check, structure:check, and memory:check when docs/memory/index.json exists. Match test depth to blast radius (auth/money/tenant/migration = regression/integration). Never loosen tests/types/lint to pass.
 
 **Severity:** must
 
@@ -88,14 +76,14 @@ Source: [`workflows/blueprint.icvs`](../workflows/blueprint.icvs) (14 nodes, 20 
 
 ### vibecoder_handoff
 
-**Rule:** End with a Vibecoder-Safe Handoff: (1) what changed in plain language, (2) 30-second test steps + seed demo account, (3) any missing .env keys from env:check, (4) checkpoint commit SHA for safe rollback.
+**Rule:** End with a Vibecoder-Safe Handoff: (1) what changed in plain language, (2) 30-second test steps + seed demo account, (3) any missing .env keys from env:check, (4) checkpoint commit SHA for safe rollback, plus the machine-readable blueprint-handoff block.
 
 **Severity:** must
 
 ## Dependency Graph
 
 ```
-  pillar_0_read ->   intent_to_spec ->   mcp_live_docs ->   human_approval_gate ->   mode_new_app ->   mode_add_feature ->   mode_ui_audit ->   mode_bugfix_security ->   parallel_execution ->   static_gates ->   review_decision_record ->   browser_vision_loop ->   checkpoint_commit ->   vibecoder_handoff 
+  pillar_0_read ->   intent_to_spec ->   mcp_live_docs ->   memory_contract ->   human_approval_gate ->   adaptive_route ->   parallel_execution ->   static_gates ->   review_decision_record ->   browser_vision_loop ->   checkpoint_commit ->   vibecoder_handoff
 ```
 
 ---
@@ -108,36 +96,27 @@ digraph InstructCanvas {
   rankdir = TB;
   node [shape = box, style = rounded];
 
-  "parallel_execution" [label = "parallel_execution\n(For multi-file features, split non-ov...)", shape = box, fillcolor = "#4A90D9", style = "filled,rounded"];
-  "mode_add_feature" [label = "mode_add_feature\n(Mode B (Add Feature): Read engineerin...)", shape = box, fillcolor = "#4A90D9", style = "filled,rounded"];
-  "static_gates" [label = "static_gates\n(Run affected gates after the final ed...)", shape = box, fillcolor = "#4A90D9", style = "filled,rounded"];
-  "mcp_live_docs" [label = "mcp_live_docs\n(Query live MCP tools (Context7, DB/Cl...)", shape = box, fillcolor = "#4A90D9", style = "filled,rounded"];
-  "intent_to_spec" [label = "intent_to_spec\n(For vague or short vibecoder prompts,...)", shape = box, fillcolor = "#4A90D9", style = "filled,rounded"];
   "human_approval_gate" [label = "human_approval_gate\n(Pause for explicit human confirmation...)", shape = box, fillcolor = "#4A90D9", style = "filled,rounded"];
-  "checkpoint_commit" [label = "checkpoint_commit\n(In Git repos, create a small focused ...)", shape = box, fillcolor = "#4A90D9", style = "filled,rounded"];
-  "review_decision_record" [label = "review_decision_record\n(For non-trivial/risky changes: apply ...)", shape = box, fillcolor = "#4A90D9", style = "filled,rounded"];
-  "mode_ui_audit" [label = "mode_ui_audit\n(Mode C (UI Polish / Audit): Read ui-u...)", shape = box, fillcolor = "#4A90D9", style = "filled,rounded"];
-  "mode_new_app" [label = "mode_new_app\n(Mode A (New App): Read zero-bug-lifec...)", shape = box, fillcolor = "#4A90D9", style = "filled,rounded"];
-  "vibecoder_handoff" [label = "vibecoder_handoff\n(End with a Vibecoder-Safe Handoff: (1...)", shape = box, fillcolor = "#4A90D9", style = "filled,rounded"];
-  "pillar_0_read" [label = "pillar_0_read\n(Announce 'blueprint active: Mode <A|B...)", shape = box, fillcolor = "#4A90D9", style = "filled,rounded"];
+  "mcp_live_docs" [label = "mcp_live_docs\n(When uncertain about an API, flag, de...)", shape = box, fillcolor = "#4A90D9", style = "filled,rounded"];
   "browser_vision_loop" [label = "browser_vision_loop\n(When UI changed and browser tools exi...)", shape = box, fillcolor = "#4A90D9", style = "filled,rounded"];
-  "mode_bugfix_security" [label = "mode_bugfix_security\n(Mode D (Bugfix / Security): Reproduce...)", shape = box, fillcolor = "#4A90D9", style = "filled,rounded"];
+  "checkpoint_commit" [label = "checkpoint_commit\n(In Git repos, create a small focused ...)", shape = box, fillcolor = "#4A90D9", style = "filled,rounded"];
+  "pillar_0_read" [label = "pillar_0_read\n(State a one-line scope read of what t...)", shape = box, fillcolor = "#4A90D9", style = "filled,rounded"];
+  "memory_contract" [label = "memory_contract\n(Treat the repo as source of truth and...)", shape = box, fillcolor = "#4A90D9", style = "filled,rounded"];
+  "adaptive_route" [label = "adaptive_route\n(Route by what the work touches, not b...)", shape = box, fillcolor = "#4A90D9", style = "filled,rounded"];
+  "static_gates" [label = "static_gates\n(Run affected gates after the final ed...)", shape = box, fillcolor = "#4A90D9", style = "filled,rounded"];
+  "parallel_execution" [label = "parallel_execution\n(For multi-file features, split non-ov...)", shape = box, fillcolor = "#4A90D9", style = "filled,rounded"];
+  "intent_to_spec" [label = "intent_to_spec\n(For vague or short vibecoder prompts,...)", shape = box, fillcolor = "#4A90D9", style = "filled,rounded"];
+  "review_decision_record" [label = "review_decision_record\n(For non-trivial/risky changes: apply ...)", shape = box, fillcolor = "#4A90D9", style = "filled,rounded"];
+  "vibecoder_handoff" [label = "vibecoder_handoff\n(End with a Vibecoder-Safe Handoff: (1...)", shape = box, fillcolor = "#4A90D9", style = "filled,rounded"];
 
   "pillar_0_read" -> "intent_to_spec";
   "pillar_0_read" -> "mcp_live_docs";
+  "pillar_0_read" -> "memory_contract";
   "intent_to_spec" -> "human_approval_gate";
-  "human_approval_gate" -> "mode_new_app";
-  "human_approval_gate" -> "mode_add_feature";
-  "human_approval_gate" -> "mode_ui_audit";
-  "human_approval_gate" -> "mode_bugfix_security";
-  "mcp_live_docs" -> "mode_new_app";
-  "mcp_live_docs" -> "mode_add_feature";
-  "mcp_live_docs" -> "mode_ui_audit";
-  "mcp_live_docs" -> "mode_bugfix_security";
-  "mode_new_app" -> "parallel_execution";
-  "mode_add_feature" -> "parallel_execution";
-  "mode_ui_audit" -> "static_gates";
-  "mode_bugfix_security" -> "static_gates";
+  "human_approval_gate" -> "adaptive_route";
+  "mcp_live_docs" -> "adaptive_route";
+  "memory_contract" -> "adaptive_route";
+  "adaptive_route" -> "parallel_execution";
   "parallel_execution" -> "static_gates";
   "static_gates" -> "review_decision_record";
   "review_decision_record" -> "browser_vision_loop";

@@ -38,6 +38,13 @@ jobs:
       - run: bun run env:check
       - run: bun run structure:check
       - run: bun run db:check
+      - name: Memory index check
+        run: |
+          if [ -f docs/memory/index.json ]; then
+            bun run memory:check
+          else
+            echo "No docs/memory/index.json; skipping memory check."
+          fi
       - run: bun test --coverage
       - run: bun run build
       # - run: bun run test:e2e
