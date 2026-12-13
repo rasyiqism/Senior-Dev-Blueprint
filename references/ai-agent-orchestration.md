@@ -25,6 +25,17 @@ When MCP servers or live workspace tools are connected, **query live truth inste
 - **Browser & Runtime:** Use Chrome DevTools / browser automation MCP for DOM, computed styles, LCP/CLS, console, and network verification.
 - **Fallback:** If no MCP is available, verify against installed package versions and official docs—never invent flags, config keys, or SDK methods.
 
+### Human approval gates (tool actions)
+
+MCP/CLI/browser power does not remove responsibility. Before taking a one-way-door action, pause and get explicit confirmation:
+
+- **Destructive data:** delete/drop/truncate/overwrite production data, destructive migration, mass update.
+- **Deploy/release/infra:** production deploy, DNS/domain/TLS changes, secret rotation/revocation.
+- **External side effects:** real payment/refund, mass email/SMS, third-party writes with cost or user impact.
+- **Security boundary:** changing auth/RBAC/tenant rules, CORS/origin allowlists, webhook trust.
+
+When pausing: state the action, blast radius, rollback, and the exact confirmation needed. Prefer read-only inspection first.
+
 ---
 
 ## 3. Parallel Subagent & Worktree Playbook

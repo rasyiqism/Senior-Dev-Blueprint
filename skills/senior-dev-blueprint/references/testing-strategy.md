@@ -11,6 +11,7 @@ The goal of testing is not to chase a coverage number, but to **make the same bu
 3. **Deterministic.** No `sleep`, no real time, no real network. A flaky test is treated as a bug.
 4. **Every bug gets a regression test.** A bug fix without a guard test means the bug will return.
 5. **Tests are living documentation.** Test names describe business behavior, not method names.
+6. **Risk-based depth.** Test effort follows blast radius: auth/money/tenant/data-loss paths get deeper coverage than cosmetic changes.
 
 | Layer | Share | Speed | What is tested |
 | :--- | :--- | :--- | :--- |
@@ -123,6 +124,22 @@ E2E rules:
 - **Timezone**: set `TZ=Asia/Jakarta` in CI and test `+07:00` cases plus day rollover.
 
 ---
+
+## 5b. Risk-Based Test Matrix
+
+Pick the minimum test layer by risk, not habit:
+
+| Risk / change | Minimum evidence |
+| :--- | :--- |
+| Auth/RBAC/session/tenant boundary | Integration tests for allow + deny (other tenant/role/no session) + regression |
+| Money/billing/refund/webhook | Unit for calculation/state + integration for idempotency/concurrency + E2E for critical checkout |
+| Data migration/schema | Migration up on prod-like data + rollback/restore plan + read/write smoke |
+| Concurrency/limits/idempotency | `Promise.allSettled` race test proving single effect |
+| External integration (HTTP/email/payment) | Contract test with mocked boundary + timeout/retry/idempotency cases |
+| UI flow | Browser/E2E or explicit manual repro + console/network clean |
+| Pure logic/util | Unit tests incl. edge cases |
+
+If blast radius is unclear, treat it as high.
 
 ## 6. Coverage & Quality Gates
 

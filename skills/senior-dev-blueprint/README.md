@@ -19,7 +19,7 @@
 ## Table of Contents
 - [In Plain Language](#in-plain-language)
 - [What Is This?](#what-is-this)
-- [The 7 Main Standards (Pillars)](#the-7-main-standards-pillars)
+- [The 8 Main Standards (Pillars)](#the-8-main-standards-pillars)
 - [Repository Structure](#repository-structure)
 - [Quick Start](#quick-start)
 - [Release & Deploy](#release--deploy)
@@ -49,21 +49,23 @@ This repo is **not** an app template that runs by itself. It is a *rule + refere
 - **App-Like Mobile:** 390px full-edge, bottom sheet, thumb-zone actions.
 - **Atomic & Safe:** transactions, cache, webhook idempotency, anti-IDOR/SSRF.
 - **Deploy Safe:** prebuilt image (tag+digest), pull image on VPS, rollback by digest.
+- **Senior Judgment, Review & Incidents:** acceptance criteria + ADR-lite trade-offs, risk-first code review, human approval gates for one-way-door actions, runbook + blameless postmortem.
 - **Stack-Adaptable & Efficient:** Works on any existing stack (React, Next.js, Svelte, Go, Python, Rust) using idiomatic equivalents, with **Bun + Vue 3 + Tailwind v4 + Drizzle** as the lean greenfield default.
 
 ---
 
-## The 7 Main Standards (Pillars)
+## The 8 Main Standards (Pillars)
 
 | Pillar | Core Focus |
 | :--- | :--- |
-| **0. How the Work Is Done** | Read before write, smallest diff, checkpoint commits, honest verification. |
+| **0. How the Work Is Done** | Read before write, smallest diff, checkpoint commits, honest verification, acceptance criteria, human approval gates. |
 | **I. Engineering & Architecture** | Stack-adaptable (default: Bun, Vue 3, Tailwind v4, Drizzle). Small modular (<300-400 lines), no-FK (app-level integrity), seed-first. |
 | **II. UI/UX (Anti-Slop)** | Open layout, mobile full-edge, consistent components (ui-manifest), `<AppIcon>`, meaningful micro-interactions. |
-| **III. Security (Zero Trust)** | Server-session identity, RBAC, anti-IDOR, anti-SSRF, HMAC webhook verify. |
-| **IV. Quality & Performance** | Testing pyramid, CI gates, Lighthouse/Core Web Vitals targets, observability. |
-| **V. Ops & Release** | GitHub Secrets/Variables per env, prebuilt image (tag+digest), release notes + changelog from commits. |
+| **III. Security (Zero Trust)** | Lightweight threat model, server-session identity, RBAC, anti-IDOR, anti-SSRF, HMAC webhook verify. |
+| **IV. Quality & Performance** | Risk-based testing pyramid, CI gates, Lighthouse/Core Web Vitals targets, observability. |
+| **V. Ops & Release** | GitHub Secrets/Variables per env, prebuilt image (tag+digest), rollback decision, release notes + changelog from commits. |
 | **VI. Consistency & Memory** | `ui-manifest.json`, env manifest, structure config — same decisions across sessions. |
+| **VII. Review, Decision & Incident** | Risk-first code review, ADR-lite trade-offs, stakeholder communication, runbook, blameless postmortem. |
 
 > Full details: [`SKILL.md`](./SKILL.md) and [`references/`](./references/).
 
@@ -77,7 +79,7 @@ This repo is **not** an app template that runs by itself. It is a *rule + refere
 ├── README.md                        # This documentation
 ├── bin/                             # npm/npx installer CLI
 ├── assets/                          # Code templates (Vue, TS, Drizzle, config)
-├── references/                      # Deep specs (31 reference guides)
+├── references/                      # Deep specs (35 reference guides)
 │   ├── engineering-judgment.md      # Pillar 0 operating model
 │   ├── style-library.md             # Named style registry
 │   ├── style-catalog.md             # 100 combinative anti-slop styles (reference-only)
@@ -186,7 +188,13 @@ Copy and adapt these prompts to trigger the right Task Mode immediately:
 - **Fix a Bug Properly (Mode D):**
   > "Fix [bug description] using `senior-dev-blueprint` Mode D: reproduce first, isolate root cause, add a regression test that fails before the fix, verify in browser/tests, and commit."
 - **Pre-Deploy Check (Mode E):**
-  > "Run all pre-deploy gates (`typecheck`, `test`, `ui:check`, `env:check --strict`, `structure:check`), update `docs/progress.md`, and list any remaining `.env` secrets I need to fill."
+  > "Run all pre-deploy gates (`typecheck`, `test`, `ui:check`, `env:check --strict`, `structure:check`), update `docs/progress.md`, confirm the rollback plan, and list any remaining `.env` secrets I need to fill."
+- **Review a Risky PR:**
+  > "Review this PR using `senior-dev-blueprint` review mode: check correctness/blast radius, security and tenant boundaries, tests/evidence, and operability. Give `blocker/major/minor` feedback with file references and a merge recommendation."
+- **Handle a Production Incident:**
+  > "Use `senior-dev-blueprint` incident flow for [symptom]: stabilize first (rollback/flag), preserve evidence, define the rollback decision, then write a blameless postmortem with owned action items."
+- **Record an Architecture Decision:**
+  > "Record this decision as an ADR-lite using `decision-records-adr.md`: context, options, trade-offs, blast radius, reversibility, and rollback/exit plan."
 
 ---
 
@@ -194,16 +202,18 @@ Copy and adapt these prompts to trigger the right Task Mode immediately:
 
 | Area | What it covers | Entry point |
 | :--- | :--- | :--- |
-| **Operating Model** | read-before-write, Intent-to-Spec, smallest diff, verify, Vibecoder Handoff | [engineering-judgment.md](references/engineering-judgment.md) |
-| **AI Orchestration** | context-saving reads, MCP-first, parallel subagent tracks, browser `390/1440` loop | [ai-agent-orchestration.md](references/ai-agent-orchestration.md) |
+| **Operating Model** | read-before-write, Intent-to-Spec, smallest diff, verify, trade-off/ADR-lite, approval gates, Vibecoder Handoff | [engineering-judgment.md](references/engineering-judgment.md) |
+| **AI Orchestration** | context-saving reads, MCP-first, approval gates, parallel subagent tracks, browser `390/1440` loop | [ai-agent-orchestration.md](references/ai-agent-orchestration.md) |
 | **Workflow DAG** | compiled `.icvs` execution dependency graph | [workflow-dag.md](references/workflow-dag.md) |
 | **Architecture** | modular domain, no-FK, transactions, caching | [architecture-patterns.md](references/architecture-patterns.md) |
 | **UI/UX** | anti-slop, 3-Dial Liveliness, Purpose-Gate, copy filter, Audit & Delivery Gate, open layout, mobile-first | [ui-ux-craft.md](references/ui-ux-craft.md), [open-layout-mobile-first.md](references/open-layout-mobile-first.md) |
 | **Style Catalog** | 100 combinative style options (reference-only) | [style-catalog.md](references/style-catalog.md) |
 | **Chrome Extensions** | Manifest V3 guardrails (SW state, CSP sandbox, sidePanel, offscreen) | [chrome-extensions-mv3.md](references/chrome-extensions-mv3.md) |
 | **AI / Realtime / Billing** | LLM guardrails, SSE/WebSockets, subscription state machines | [ai-llm-integration.md](references/ai-llm-integration.md), [realtime-websockets-sse.md](references/realtime-websockets-sse.md), [billing-subscriptions.md](references/billing-subscriptions.md) |
-| **Security** | auth, RBAC, anti-IDOR/SSRF, webhook safety | [security-compliance.md](references/security-compliance.md) |
-| **Testing/Deploy** | test pyramid, CI/CD, prebuilt image, rollback | [testing-strategy.md](references/testing-strategy.md), [deployment-cicd.md](references/deployment-cicd.md) |
+| **Security** | threat model, auth, RBAC, anti-IDOR/SSRF, webhook safety | [security-compliance.md](references/security-compliance.md) |
+| **Testing/Deploy** | risk-based pyramid, CI/CD, prebuilt image, rollback | [testing-strategy.md](references/testing-strategy.md), [deployment-cicd.md](references/deployment-cicd.md) |
+| **Review & Decisions** | risk-first review, ADR-lite trade-offs, stakeholder handoff | [code-review-mentoring.md](references/code-review-mentoring.md), [decision-records-adr.md](references/decision-records-adr.md), [stakeholder-communication.md](references/stakeholder-communication.md) |
+| **Incidents** | triage, runbook, blameless postmortem | [incident-postmortem.md](references/incident-postmortem.md), [observability.md](references/observability.md) |
 
 ---
 

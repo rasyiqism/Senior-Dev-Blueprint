@@ -4,6 +4,22 @@ Security in Rasyiqi projects is built with **Zero Trust** and **Defense in Depth
 
 ---
 
+## 0. Lightweight Threat Model (before sensitive features)
+
+For any feature touching auth, money, PII, files, webhooks, admin, or tenant data, write a 5-line threat model before coding:
+
+```text
+Asset: <what must be protected>
+Trust boundaries: <client/server/db/third-party/webhook>
+Actors: <user/admin/tenant/attacker/service>
+Abuse cases: <spoof, replay, IDOR, SSRF, injection, brute force, data leak>
+Mitigations: <control + test/alert>
+```
+
+Use this to pick controls (validate, authZ, rate limit, idempotency, audit log) and a regression test for the top abuse case. For one-way-door risks, record the decision (see [Decision Records](./decision-records-adr.md)).
+
+---
+
 ## 1. Anti-SSRF Safe Outbound Fetcher (`safeOutboundUrl`)
 
 Server-Side Request Forgery (SSRF) occurs when an application makes outbound HTTP requests to user-supplied URLs (e.g., custom webhooks, logo downloads, RSS feeds, AI image imports).

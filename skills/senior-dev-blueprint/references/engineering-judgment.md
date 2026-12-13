@@ -112,6 +112,17 @@ Do not ask what can be answered by reading for 30 seconds. Do not ask "should I 
 
 For one-way door: write rollback plan **before** execution, test in staging, and ensure recovery path exists without panic hotfix. Mechanism details: [Deployment & CI/CD](./deployment-cicd.md) §5–§6.
 
+### Human approval gates (agent must pause)
+
+Proceed autonomously only for reversible, in-scope, verifiable work. **Ask before acting** when:
+
+- deleting/overwriting production data, running destructive migration, or changing retention/backfill;
+- deploying, rotating/revoking secrets, or changing auth/billing/permission boundaries;
+- adding paid/external side effects (email/SMS/payment/third-party API) without explicit confirmation;
+- requirements conflict, acceptance criteria are missing for a risky change, or evidence cannot be obtained.
+
+When escalating: give context, 2 options, recommendation, risk, and the exact decision needed (see [Stakeholder Communication](./stakeholder-communication.md)).
+
 ---
 
 ## 5. Debugging: Method, Not Guessing
@@ -210,6 +221,29 @@ If you don't know an area, search for it (`rg`). Don't guess "should be safe".
 - **Disagree with respect.** If user request is risky: do the correct part, state risk in 1-2 sentences, give one alternative, then follow the user's decision.
 - **Bad news early.** Blocker, wrong assumption, or breaking risk is reported as soon as found—not at the end.
 - **Handover-ready answer**: changed files, reason, verification result, known risk/not-verified items.
+
+### Acceptance criteria & definition of done
+
+Before coding non-trivial work, make "done" testable:
+
+- **Acceptance criteria:** 3–5 observable outcomes (Given/When/Then or bullet checks), including one failure/edge case.
+- **Definition of done:** code + tests/regression + gates run + docs/manifest/env updates + rollback note for risky changes + checkpoint commit.
+- If the user cannot provide criteria, propose the smallest safe criteria and state assumptions.
+
+### Trade-off record (mini-ADR)
+
+When choosing between real options (dependency, schema, auth, queue, cache, API shape), record a 30-second decision:
+
+```text
+Decision: <what>
+Options: A) ... B) ... (C: do nothing)
+Chosen because: <constraint/trade-off>
+Cost/Risk: <what we accept>
+Blast radius: <users/tenants/data/flows affected>
+Reversibility: two-way | one-way (rollback/exit)
+```
+
+For cross-module or one-way-door decisions, write a real record per [Decision Records (ADR)](./decision-records-adr.md).
 
 ---
 
@@ -320,3 +354,4 @@ Assume the user may not read raw git diffs. Close every completed milestone with
 2. **30-Second Test:** Exact URL/command to run plus any seeded demo credentials (`src/server/db/seed*.ts`).
 3. **Action Needed (If Any):** Any missing `.env` secrets or external keys flagged by `bun run env:check`.
 4. **Safe Rollback Point:** The checkpoint commit SHA and message (`git revert <sha>` if needed), plus an updated [`docs/progress.md`](../assets/scaffold/docs/progress.md) entry for the next AI session.
+5. **Risk / Next Decision:** Known limitation, unverified area, or one-way-door decision still pending (if any).

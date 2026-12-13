@@ -7,6 +7,26 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 Release notes on GitHub should be generated from commits (`gh release create --generate-notes`) and then verified/completed using the sections below.
 
+## [1.23.0] - 2026-12-13
+
+### Added
+- **Senior Judgment & Review guides:** `references/code-review-mentoring.md` (risk-first review priorities, actionable feedback format, AI/junior output review, approve/request-changes standard), `references/decision-records-adr.md` (ADR/RFC-lite, trade-off matrix, rollback/exit plan), `references/incident-postmortem.md` (severity triage, safe mitigation, runbook minimum, blameless postmortem), and `references/stakeholder-communication.md` (acceptance criteria, status/risk updates, saying no with alternatives, escalation, non-technical handoff).
+- **Process templates:** `assets/adr-template.md`, `assets/postmortem-template.md`, `assets/runbook-template.md`, and `assets/pr-review-checklist.md`.
+- **`SDB-13` Human Approval Gates & Risk-Based Verification:** agents must pause for explicit confirmation before destructive data/migrations, production deploys, secret rotation, paid/external side effects, or auth/tenant boundary changes; test depth must match blast radius.
+- **`SDB-14` Review, Decision & Incident Record:** non-trivial/risky changes require the review checklist, ADR-lite for hard-to-reverse decisions, and a runbook/postmortem path for production failures.
+- **Lightweight threat model** in `references/security-compliance.md` (asset, trust boundaries, actors, abuse cases, mitigations) for auth/money/PII/webhook/admin/tenant features.
+- **Risk-based test matrix** in `references/testing-strategy.md` mapping auth/money/tenant/migration/integration/UI changes to minimum evidence.
+- **Human approval gates** for MCP/CLI/browser tool actions in `references/ai-agent-orchestration.md`.
+- **Eval coverage** for senior behavior: `eval-33` intent-to-spec, `eval-34` destructive-action approval gate, `eval-35` risk-first code review, `eval-36` incident stabilization + postmortem (suite now 36 cases).
+
+### Changed
+- **`references/engineering-judgment.md`:** added acceptance criteria/definition of done, mini trade-off/ADR record with blast radius/reversibility, explicit human approval gates, and a risk/next-decision item in the Vibecoder-Safe Handoff.
+- **`references/observability.md` and `references/deployment-cicd.md`:** strengthen incident/postmortem flow, runbook minimum, and fast rollback decision criteria with template links.
+- **`SKILL.md`:** Task-Mode router loads review/incident references for Modes C–E, Quick Navigation adds guides 32–35, and `SDB-02`/`SDB-04`/`SDB-11` are updated for acceptance criteria, approval gates, and threat modeling.
+- **Execution DAG:** `workflows/blueprint.icvs` now includes `human_approval_gate` and `review_decision_record` nodes (14 nodes, 20 edges), compiled into `references/workflow-dag.md`.
+- **`README.md`:** documents the new senior judgment/review/incident pillar and adds review, incident, and ADR prompts to the Vibecoder Prompt Playbook.
+- **Version:** bumped to `1.23.0` across `SKILL.md`, `package.json`, `plugin.json`, plugin manifests, and `evals/evals.json`.
+
 ## [1.22.0] - 2026-12-11
 
 ### Added

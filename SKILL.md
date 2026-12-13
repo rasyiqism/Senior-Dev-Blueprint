@@ -13,7 +13,7 @@ license: MIT
 compatibility: Universal. Compatible with all AI agents supporting the agentskills.io standard (Antigravity, Claude Code, Cursor, OpenAI Codex, GitHub Copilot, Roo Code, Cline, Windsurf).
 metadata:
   author: rasyiqi
-  version: "1.22.0"
+  version: "1.23.0"
   specification: "https://agentskills.io"
   repository: "https://github.com/rasyiqism/Senior-Dev-Blueprint"
 ---
@@ -46,15 +46,15 @@ flowchart LR
 | :--- | :--- | :--- |
 | **Mode A — New App / Scaffold** | Greenfield app, MVP, or full-stack setup | `engineering-judgment.md`, `zero-bug-lifecycle.md`, `stack-tooling.md`, `open-layout-mobile-first.md`, `seed-first-law.md` |
 | **Mode B — Add Feature** | New endpoint, page, or full-stack flow | `engineering-judgment.md`, `architecture-patterns.md`, `ui-consistency-memory.md`, `codebase-structure-modularity.md`, `ai-agent-orchestration.md` |
-| **Mode C — UI Polish / Audit** | Landing page, dashboard, mobile UX, or review | `ui-ux-craft.md`, `open-layout-mobile-first.md`, `ux-interaction-design.md`, `style-library.md` |
-| **Mode D — Bugfix / Security** | Error, race condition, auth/IDOR, webhook | `engineering-judgment.md`, `security-compliance.md`, `auth-rbac-session.md`, `testing-strategy.md` |
-| **Mode E — Deploy / Ops** | CI/CD, Docker, migrations, monitoring | `deployment-cicd.md`, `observability.md`, `env-config-sync.md` |
+| **Mode C — UI Polish / Audit** | Landing page, dashboard, mobile UX, or review | `ui-ux-craft.md`, `open-layout-mobile-first.md`, `ux-interaction-design.md`, `style-library.md`, `code-review-mentoring.md` |
+| **Mode D — Bugfix / Security** | Error, race condition, auth/IDOR, webhook | `engineering-judgment.md`, `security-compliance.md`, `auth-rbac-session.md`, `testing-strategy.md`, `incident-postmortem.md` |
+| **Mode E — Deploy / Ops** | CI/CD, Docker, migrations, monitoring | `deployment-cicd.md`, `observability.md`, `env-config-sync.md`, `incident-postmortem.md` |
 
 ---
 
 ## 2. Quick Navigation & Reference Guides
 
-0. [Senior Engineer Operating Model](./references/engineering-judgment.md): **READ FIRST.** Codebase archaeology, dependency restraint, smallest diff, checkpoint commits, Intent-to-Spec translator, methodical debugging, honest verification, and Vibecoder-Safe Handoff.
+0. [Senior Engineer Operating Model](./references/engineering-judgment.md): **READ FIRST.** Codebase archaeology, dependency restraint, smallest diff, checkpoint commits, Intent-to-Spec translator, methodical debugging, honest verification, trade-off/ADR-lite, human approval gates, and Vibecoder-Safe Handoff.
 1. [Design System & Tokens](./references/design-system.md): Formal tokens, CSS variables, concentric radius, spacing grid, primitives.
 2. [UI/UX & Design Craft](./references/ui-ux-craft.md): Anti-slop visual system, 5 AI Slop Sins, 5-state coverage, Design Read + 3 Dials, Purpose-Gate, Dual Mode (`During` vs `After`), 4-Block Delivery Gate.
 3. [UI Consistency & Memory Law](./references/ui-consistency-memory.md): `docs/ui-manifest.json` contract, reuse-before-create, `bun run ui:check`. Starter: [`ui-manifest.json`](./assets/ui-manifest.json).
@@ -84,8 +84,12 @@ flowchart LR
 27. [AI / LLM Feature Integration](./references/ai-llm-integration.md): Prompt-injection boundaries, server-side tool auth, Zod output validation, SSE abort, token quotas, TOON payload compaction.
 28. [Realtime Systems (SSE & WebSockets)](./references/realtime-websockets-sse.md): Handshake auth, heartbeats, backoff + jitter, multi-instance pub/sub.
 29. [Billing, Subscriptions & Invoicing](./references/billing-subscriptions.md): Minor-unit integer money, monotonic state machine, idempotent checkout/refunds, ledger reconciliation.
-30. [AI Agent Orchestration & Verification](./references/ai-agent-orchestration.md): Context-saving reading (*Manifest-First* + `rg -n` line-range), MCP-first live docs, parallel subagent tracks, and closed-loop browser (`390×844` / `1440×900`) verification.
+30. [AI Agent Orchestration & Verification](./references/ai-agent-orchestration.md): Context-saving reading (*Manifest-First* + `rg -n` line-range), MCP-first live docs, parallel subagent tracks, human approval gates, and closed-loop browser (`390×844` / `1440×900`) verification.
 31. [Execution Workflow DAG](./references/workflow-dag.md): Compiled `.icvs` dependency graph (`workflows/blueprint.icvs`) for agent execution order.
+32. [Code Review & Mentoring](./references/code-review-mentoring.md): Risk-first review checklist, actionable feedback, AI/junior output review, and approve/request-changes standard.
+33. [Decision Records (ADR/RFC-Lite)](./references/decision-records-adr.md): Trade-off record for one-way-door/architecture decisions with rollback/exit plan.
+34. [Incident Response & Postmortem](./references/incident-postmortem.md): Severity triage, safe mitigation, runbook minimum, and blameless postmortem template.
+35. [Stakeholder Communication](./references/stakeholder-communication.md): Acceptance criteria, status/risk updates, escalation, and non-technical handoff.
 
 ---
 
@@ -95,9 +99,9 @@ Cite violated `SDB-*` IDs during self-review and audits. Every gate is mandatory
 
 ### Pillar 0: Senior Operating Model
 - **`SDB-01` Context-Saving Read Before Write:** Read `docs/ui-manifest.json`, `config/env.manifest.json`, `structure.config.json`, `docs/progress.md`, and `package.json` first. Locate symbols with `rg -n` and read targeted line ranges—never dump whole files unnecessarily. Follow existing house patterns.
-- **`SDB-02` Intent-to-Spec (Vibecoder Prompts):** For short/ambiguous prompts, write a **1-screen Mini-Spec** (actors, 3–5 flows, stack/style, assumptions) and ask **at most 2–3 questions** only for irreversible *one-way-door* decisions before coding.
+- **`SDB-02` Intent-to-Spec (Vibecoder Prompts):** For short/ambiguous prompts, write a **1-screen Mini-Spec** (actors, 3–5 flows, stack/style, assumptions/acceptance criteria) and ask **at most 2–3 questions** only for irreversible *one-way-door* decisions before coding. Record a mini trade-off/ADR for real architecture choices.
 - **`SDB-03` Smallest Diff, Honest Verification & Checkpoint Commits:** No drive-by renames, reformats, or unrequested refactors. Reproduce → narrow → 1-line hypothesis → fix root cause → lock with regression test. Never hide bugs with empty `catch {}` or `@ts-ignore`. Report only commands actually run after the last edit, and commit each verified stage with Conventional Commits (`feat:`, `fix:`, `refactor:`, `docs:`, `chore:`).
-- **`SDB-04` Vibecoder-Safe Handoff:** Close every milestone with: (1) plain-language summary of what changed, (2) 30-second test steps + seed login, (3) missing `.env` keys from `env:check`, (4) checkpoint commit SHA.
+- **`SDB-04` Vibecoder-Safe Handoff:** Close every milestone with: (1) plain-language summary of what changed, (2) 30-second test steps + seed login, (3) missing `.env` keys from `env:check`, (4) checkpoint commit SHA, (5) risk/next decision (if any).
 
 ### Pillar I: Stack-Adaptable Architecture & Hygiene
 - **`SDB-05` Stack & No-FK Integrity:** On existing repos, use the repo's runtime/framework/ORM idiomatically; never force-migrate working stacks. On greenfield, pick lightest-to-heaviest (`Static Astro` → `Astro + Vue islands` → `Vue 3 SPA` → `Nuxt 3 SSR`; `Bun + Elysia/Hono + Drizzle ORM + Tailwind v4`; `Rust` only for CPU hot paths; `Tauri v2` desktop; `Kotlin + Compose` Android). No DB foreign keys—enforce referential integrity in `db.transaction` with `FOR UPDATE` / atomic `UPDATE ... RETURNING` / `pg_advisory_xact_lock`.
@@ -110,14 +114,18 @@ Cite violated `SDB-*` IDs during self-review and audits. Every gate is mandatory
 - **`SDB-10` Closed-Loop Browser Gate:** Finish UI tasks with the **4-Block Delivery Gate** and verify in a real browser at **`390×844`** and **`1440×900`** (0 console errors, 0 failed network calls, no horizontal overflow).
 
 ### Pillar III & IV: Zero-Trust Security & Performance
-- **`SDB-11` Auth, Tenant & Security Guardrails:** Server-derived opaque sessions (`__Host-` cookie, argon2id), default-deny RBAC, `tenantId` from session membership (never client body), CSRF/Origin checks, OAuth PKCE. Use [`safeOutboundFetch`](./assets/safeOutboundUrl.ts), `resolveClientIp`, [`verifyWebhookHmac.ts`](./assets/verifyWebhookHmac.ts), [`apiClient.ts`](./assets/apiClient.ts), [`sanitize.ts`](./assets/sanitize.ts), [`inMemoryCache.ts`](./assets/inMemoryCache.ts), and modular i18n ([`split-locales.ts`](./assets/split-locales.ts), [`i18n-add.ts`](./assets/i18n-add.ts)).
+- **`SDB-11` Auth, Tenant & Security Guardrails:** Server-derived opaque sessions (`__Host-` cookie, argon2id), default-deny RBAC, `tenantId` from session membership (never client body), CSRF/Origin checks, OAuth PKCE. For sensitive features write a 5-line threat model (asset/boundary/actor/abuse/mitigation). Use [`safeOutboundFetch`](./assets/safeOutboundUrl.ts), `resolveClientIp`, [`verifyWebhookHmac.ts`](./assets/verifyWebhookHmac.ts), [`apiClient.ts`](./assets/apiClient.ts), [`sanitize.ts`](./assets/sanitize.ts), [`inMemoryCache.ts`](./assets/inMemoryCache.ts), and modular i18n ([`split-locales.ts`](./assets/split-locales.ts), [`i18n-add.ts`](./assets/i18n-add.ts)).
 - **`SDB-12` Performance & Observability Targets:** LCP < 1.2s, INP < 100ms, CLS = 0.00, Lighthouse ≥ 98–100, structured JSON logs + `requestId`, `/healthz` vs `/readyz`, and listener/timer cleanup in `onBeforeUnmount()`.
+
+### Pillar V: Senior Judgment, Review & Incident Readiness
+- **`SDB-13` Human Approval Gates & Risk-Based Verification:** Pause for explicit confirmation before destructive data actions, production deploys, secret rotation, or paid/external side effects. Match tests to blast radius (auth/money/tenant/migration = integration/regression, not happy-path only).
+- **`SDB-14` Review, Decision & Incident Record:** For non-trivial/risky changes, apply the review checklist, record trade-offs as an ADR-lite when decisions are hard to reverse, and keep a runbook/postmortem path for production failures (owner, rollback, action items).
 
 ---
 
 ## 4. Zero-to-Production Apply Checklist
 
-1. **Scaffold (Mode A):** Run `./scripts/init-project.sh /path/to/new-project` (or apply contracts idiomatically on existing repos) and copy required guardrails from `assets/` (`AppIcon.vue`, `icons/`, `BottomSheet.vue`, `AppToast.vue`, `useToast.ts`, `sanitize.ts`, `apiClient.ts`, `inMemoryCache.ts`, `safeOutboundUrl.ts`, `verifyWebhookHmac.ts`, `seed-starter.ts`, `env.manifest.json`, `env-check.ts`, `structure.config.json`, `structure-check.ts`, `ui-manifest.json`).
+1. **Scaffold (Mode A):** Run `./scripts/init-project.sh /path/to/new-project` (or apply contracts idiomatically on existing repos) and copy required guardrails from `assets/` (`AppIcon.vue`, `icons/`, `BottomSheet.vue`, `AppToast.vue`, `useToast.ts`, `sanitize.ts`, `apiClient.ts`, `inMemoryCache.ts`, `safeOutboundUrl.ts`, `verifyWebhookHmac.ts`, `seed-starter.ts`, `env.manifest.json`, `env-check.ts`, `structure.config.json`, `structure-check.ts`, `ui-manifest.json`). For senior-process templates also use `adr-template.md`, `postmortem-template.md`, `runbook-template.md`, `pr-review-checklist.md`.
 2. **Pre-Flight Gates (All Modes):**
    ```bash
    bun run typecheck

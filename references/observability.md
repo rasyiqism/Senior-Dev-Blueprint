@@ -148,6 +148,8 @@ Rules:
 4. **Verify** recovery via metrics & smoke tests.
 5. **Blameless postmortem**: timeline, root cause, why it slipped through, remediation actions with owner & deadline.
 
+Full flow and templates: [Incident Response & Postmortem](./incident-postmortem.md), [`assets/runbook-template.md`](../assets/runbook-template.md), [`assets/postmortem-template.md`](../assets/postmortem-template.md).
+
 ### Operational & Recovery for the Support Team
 
 - **Runbook per integration**: symptoms, how to check health, manual retry, vendor contacts, and kill switch—not just alert names.
@@ -169,4 +171,4 @@ Rules:
 - [ ] Audit log for auth events & sensitive changes, clear retention.
 - [ ] Symptom-based alerts with runbooks, not noisy.
 - [ ] Web Vitals & frontend errors monitored.
-- [ ] Incident flow + blameless postmortem exist.
+- [ ] Incident flow + blameless postmortem exist (owner, timeline, action items).

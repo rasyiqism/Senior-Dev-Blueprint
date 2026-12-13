@@ -35,7 +35,7 @@
 [node: mode_bugfix_security]
   type = rule
   severity = must
-  content = "Mode D (Bugfix / Security): Reproduce -> bisect -> 1-line hypothesis -> fix root cause -> lock with regression test; read security-compliance.md and auth-rbac-session.md for auth/tenant/webhook paths."
+  content = "Mode D (Bugfix / Security): Reproduce -> bisect -> 1-line hypothesis -> fix root cause -> lock with regression test; read security-compliance.md and auth-rbac-session.md for auth/tenant/webhook paths; write a 5-line threat model for sensitive flows and use incident-postmortem.md for production incidents."
 
 [node: parallel_execution]
   type = rule
@@ -45,7 +45,17 @@
 [node: static_gates]
   type = rule
   severity = must
-  content = "Run affected gates after the final edit: typecheck, unit/integration tests, ui:check, env:check, and structure:check. Never loosen tests/types/lint to pass."
+  content = "Run affected gates after the final edit: typecheck, unit/integration tests, ui:check, env:check, and structure:check. Match test depth to blast radius (auth/money/tenant/migration = regression/integration). Never loosen tests/types/lint to pass."
+
+[node: human_approval_gate]
+  type = rule
+  severity = must
+  content = "Pause for explicit human confirmation before one-way-door actions: destructive data/migrations, production deploy, secret rotation, paid/external side effects, or auth/tenant/security boundary changes. State action, blast radius, rollback, and the exact decision needed."
+
+[node: review_decision_record]
+  type = rule
+  severity = should
+  content = "For non-trivial/risky changes: apply code-review-mentoring.md checklist, record hard-to-reverse trade-offs as ADR-lite (decision-records-adr.md), and for incidents/deploy risks prepare runbook/postmortem path (incident-postmortem.md)."
 
 [node: browser_vision_loop]
   type = rule
@@ -64,10 +74,11 @@
 
 [edge: pillar_0_read -> intent_to_spec]
 [edge: pillar_0_read -> mcp_live_docs]
-[edge: intent_to_spec -> mode_new_app]
-[edge: intent_to_spec -> mode_add_feature]
-[edge: intent_to_spec -> mode_ui_audit]
-[edge: intent_to_spec -> mode_bugfix_security]
+[edge: intent_to_spec -> human_approval_gate]
+[edge: human_approval_gate -> mode_new_app]
+[edge: human_approval_gate -> mode_add_feature]
+[edge: human_approval_gate -> mode_ui_audit]
+[edge: human_approval_gate -> mode_bugfix_security]
 [edge: mcp_live_docs -> mode_new_app]
 [edge: mcp_live_docs -> mode_add_feature]
 [edge: mcp_live_docs -> mode_ui_audit]
@@ -77,7 +88,8 @@
 [edge: mode_ui_audit -> static_gates]
 [edge: mode_bugfix_security -> static_gates]
 [edge: parallel_execution -> static_gates]
-[edge: static_gates -> browser_vision_loop]
+[edge: static_gates -> review_decision_record]
+[edge: review_decision_record -> browser_vision_loop]
 [edge: browser_vision_loop -> checkpoint_commit]
 [edge: checkpoint_commit -> vibecoder_handoff]
 
@@ -86,12 +98,14 @@
     pillar_0_read,
     intent_to_spec,
     mcp_live_docs,
+    human_approval_gate,
     mode_new_app,
     mode_add_feature,
     mode_ui_audit,
     mode_bugfix_security,
     parallel_execution,
     static_gates,
+    review_decision_record,
     browser_vision_loop,
     checkpoint_commit,
     vibecoder_handoff

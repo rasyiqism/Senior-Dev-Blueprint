@@ -133,7 +133,8 @@ Rules:
 - Code rollback = deploy the previous artifact/image (immutable tag/digest). Must be tested, not assumed.
 - **VPS rollback = switch to the previous image digest/tag** (pull + restart), not a rebuild of old code.
 - Database rollback is **not automatic**: destructive migrations cannot be safely undone. Prepare a reverse (down) migration or a restore from snapshot with a clear procedure.
-- Prepare a runbook: who decides to roll back, the commands, and how to verify afterward.
+- Prepare a runbook: who decides to roll back, the commands, and how to verify afterward (template: [`assets/runbook-template.md`](../assets/runbook-template.md)).
+- **Rollback decision (fast):** roll back code now if error rate/latency/data corruption risk crosses threshold or user impact is growing; forward-fix only when the fix is small, verified, and rollback is riskier. After rollback, verify `/readyz`, smoke flow, and key metrics before closing.
 - When in doubt, roll back code first; fix data with a separate job.
 
 ---
@@ -211,7 +212,7 @@ When releasing to GitHub (tag/release), release notes must be complete and audit
 - [ ] Code rollback tested via the previous image digest/tag; DB/restore rollback plan is clear.
 - [ ] Secrets in the secret manager/GitHub Actions Secrets, least privilege, not in the client bundle/logs.
 - [ ] Post-deploy smoke tests + monitoring active.
-- [ ] Incident & rollback runbook available and known to the team.
+- [ ] Incident & rollback runbook available and known to the team (owner, rollback trigger, verify steps).
 - [ ] Changed endpoints/schema/env have OpenAPI, examples, manifest, and changelog updates in the same PR.
 - [ ] No documentation references removed routes/flags/fields.
 - [ ] Junk/experimental/dead backup code files are removed before release.
