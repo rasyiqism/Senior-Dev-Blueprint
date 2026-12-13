@@ -17,3 +17,9 @@ node_modules/
 .agents/skills/
 .emocis/
 skills/
+session-*.md
+
+# Env files
+.env
+.env.*
+!.env.example
