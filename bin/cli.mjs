@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -107,6 +108,7 @@ function parseCliArgs(argv) {
   let yes = false;
   let help = false;
   let version = false;
+  let postinstall = false;
   let agentRaw = null;
   const positional = [];
 
@@ -114,6 +116,7 @@ function parseCliArgs(argv) {
     const arg = argv[i];
     if (arg === '--help' || arg === '-h') help = true;
     else if (arg === '--version' || arg === '-v') version = true;
+    else if (arg === '--postinstall') postinstall = true;
     else if (arg === '--global' || arg === '-g') global = true;
     else if (arg === '--yes' || arg === '-y') yes = true;
     else if (arg === '--agent' || arg === '-a') {
@@ -128,7 +131,7 @@ function parseCliArgs(argv) {
     }
   }
 
-  return { global, yes, help, version, agentRaw, positional };
+  return { global, yes, help, version, postinstall, agentRaw, positional };
 }
 
 function resolveDestinations(agentKeys, isGlobal, targetDir) {
@@ -231,8 +234,106 @@ async function promptInteractive() {
   }
 }
 
+function cleanupLocalPackage(projectRoot) {
+  const pkgJsonPath = path.join(projectRoot, 'package.json');
+  if (!fs.existsSync(pkgJsonPath)) return;
+
+  let projectPkg;
+  try {
+    projectPkg = JSON.parse(fs.readFileSync(pkgJsonPath, 'utf-8'));
+  } catch {
+    return;
+  }
+
+  const inDeps = Boolean(projectPkg.dependencies && projectPkg.dependencies[pkg.name]);
+  const inDevDeps = Boolean(projectPkg.devDependencies && projectPkg.devDependencies[pkg.name]);
+  if (!inDeps && !inDevDeps) return;
+
+  const useBun =
+    Boolean(process.versions?.bun) ||
+    fs.existsSync(path.join(projectRoot, 'bun.lock')) ||
+    fs.existsSync(path.join(projectRoot, 'bun.lockb'));
+  const cmd = useBun ? 'bun' : 'npm';
+  const args = useBun ? ['remove', pkg.name] : ['uninstall', pkg.name];
+
+  const res = spawnSync(cmd, args, { cwd: projectRoot, stdio: 'ignore' });
+  if (res.status !== 0) return;
+
+  // If package.json was created solely for this accidental install, clean up empty leftovers
+  try {
+    const updated = JSON.parse(fs.readFileSync(pkgJsonPath, 'utf-8'));
+    const meaningfulKeys = Object.keys(updated).filter((k) => {
+      if (k === 'dependencies' || k === 'devDependencies') {
+        return updated[k] && Object.keys(updated[k]).length > 0;
+      }
+      return true;
+    });
+    if (meaningfulKeys.length === 0) {
+      fs.rmSync(pkgJsonPath, { force: true });
+      fs.rmSync(path.join(projectRoot, 'package-lock.json'), { force: true });
+      fs.rmSync(path.join(projectRoot, 'bun.lock'), { force: true });
+      fs.rmSync(path.join(projectRoot, 'bun.lockb'), { force: true });
+      fs.rmSync(path.join(projectRoot, 'node_modules'), { recursive: true, force: true });
+    }
+  } catch {
+    // Ignore parse/cleanup errors
+  }
+
+  const nmDir = path.join(projectRoot, 'node_modules');
+  const scopeDir = path.join(nmDir, '@rasyiqi');
+  if (fs.existsSync(scopeDir) && fs.readdirSync(scopeDir).length === 0) {
+    fs.rmdirSync(scopeDir);
+  }
+  if (fs.existsSync(nmDir) && fs.readdirSync(nmDir).length === 0) {
+    fs.rmdirSync(nmDir);
+  }
+  console.log(`🧹 Cleaned up ${pkg.name} from ${projectRoot}/node_modules.`);
+}
+
+function detectAccidentalLocalInstallRoot() {
+  if (PKG_ROOT.includes(`${path.sep}_npx${path.sep}`)) return null;
+  const scopeDir = path.dirname(PKG_ROOT);
+  const nmDir = path.dirname(scopeDir);
+  if (path.basename(scopeDir) !== '@rasyiqi' || path.basename(nmDir) !== 'node_modules') {
+    return null;
+  }
+  const projectRoot = path.dirname(nmDir);
+  if (projectRoot === os.homedir()) return null;
+  return projectRoot;
+}
+
+function runPostinstall() {
+  try {
+    if (process.env.CI === 'true' || process.env.CI === '1') return;
+    const initCwd = process.env.INIT_CWD ? path.resolve(process.env.INIT_CWD) : '';
+    const isGlobal = process.env.npm_config_global === 'true';
+
+    // Skip when running inside the skill repository itself (dev/CI)
+    if (!isGlobal && (!initCwd || initCwd === PKG_ROOT)) return;
+
+    // Skip when invoked inside npx's temporary cache (npx runs the CLI directly right after)
+    if (PKG_ROOT.includes(`${path.sep}_npx${path.sep}`)) return;
+
+    if (!isGlobal && initCwd === path.resolve(os.homedir())) {
+      console.log(
+        `ℹ ${SKILL_NAME}: skipped local install in $HOME. Run "npx ${pkg.name} --global" to install globally.`
+      );
+      return;
+    }
+
+    runInstall(['universal'], isGlobal, isGlobal ? '.' : initCwd);
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    console.warn(`! ${SKILL_NAME} postinstall skipped: ${msg}`);
+  }
+}
+
 async function main() {
   const opts = parseCliArgs(process.argv.slice(2));
+  if (opts.postinstall) {
+    runPostinstall();
+    return;
+  }
   if (opts.help) {
     console.log(HELP);
     return;
@@ -274,10 +375,14 @@ async function main() {
   if (shouldPrompt) {
     const { isGlobal, agentKeys } = await promptInteractive();
     runInstall(agentKeys, isGlobal, targetDir);
-    return;
+  } else {
+    runInstall(explicitAgents ?? ['universal'], opts.global, targetDir);
   }
 
-  runInstall(explicitAgents ?? ['universal'], opts.global, targetDir);
+  const accidentalRoot = detectAccidentalLocalInstallRoot();
+  if (accidentalRoot) {
+    cleanupLocalPackage(accidentalRoot);
+  }
 }
 
 main().catch((error) => {

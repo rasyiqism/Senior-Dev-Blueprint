@@ -7,6 +7,12 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 Release notes on GitHub should be generated from commits (`gh release create --generate-notes`) and then verified/completed using the sections below.
 
+## [1.25.2] - 2026-12-14
+
+### Added
+- **NPM `postinstall` & accidental-install auto-cleanup:** [`package.json`](package.json) and [`bin/cli.mjs`](bin/cli.mjs) now automatically install into `.agents/skills/senior-dev-blueprint` (or `~/.agents/skills/` with `-g`) on `npm i @rasyiqi/senior-dev-blueprint`, with guards skipping repo dev, CI, `_npx` cache, and accidental local `$HOME` installs. When executed from a project's `node_modules/@rasyiqi/senior-dev-blueprint`, the CLI also cleans up the temporary dependency and empty `node_modules` leftovers.
+- **README Bun usage:** [`README.md`](README.md) documents `bunx @rasyiqi/senior-dev-blueprint` alongside `npx`.
+
 ## [1.25.1] - 2026-12-14
 
 ### Changed

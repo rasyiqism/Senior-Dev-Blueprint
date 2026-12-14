@@ -131,6 +131,8 @@ Install directly from npm (without cloning this repo):
 
 ```bash
 npx @rasyiqi/senior-dev-blueprint
+# or with Bun:
+bunx @rasyiqi/senior-dev-blueprint
 ```
 
 In an interactive terminal this prompts for scope (`Workspace` vs `Global`) and target agent(s). Without flags it defaults cleanly to `.agents/skills/senior-dev-blueprint` (universal `agentskills.io` standard) instead of creating folders for every agent.
