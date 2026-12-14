@@ -1,6 +1,6 @@
 {
   "skill": "senior-dev-blueprint",
-  "version": "1.25.0",
+  "version": "1.25.1",
   "updated": "2026-12-13",
   "description": "Canonical guide index. Use this to pick the narrowest guide for a topic, check prerequisites, and avoid loading overlapping references blindly. Every guide is linked from SKILL.md.",
   "load_policy": [
@@ -204,8 +204,8 @@
       "topic": "testing",
       "canonical": true,
       "kind": "guide",
-      "purpose": "Risk-based test pyramid, real-DB rollback tests, coverage floors, and regression tests.",
-      "triggers": ["new behavior", "bug fix", "test plan", "coverage"],
+      "purpose": "Risk-based test pyramid, real-DB rollback tests, coverage floors, mutation/acceptance-criteria signals, and regression/flake/escape tracking.",
+      "triggers": ["new behavior", "bug fix", "test plan", "coverage", "mutation testing", "flaky tests"],
       "prerequisites": ["references/verification-evidence.md"]
     },
     {

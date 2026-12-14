@@ -223,7 +223,7 @@ Copy and adapt these prompts as starting points:
 | **Chrome Extensions** | Manifest V3 guardrails (SW state, CSP sandbox, sidePanel, offscreen) | [chrome-extensions-mv3.md](references/chrome-extensions-mv3.md) |
 | **AI / Realtime / Billing** | LLM guardrails, SSE/WebSockets, subscription state machines | [ai-llm-integration.md](references/ai-llm-integration.md), [realtime-websockets-sse.md](references/realtime-websockets-sse.md), [billing-subscriptions.md](references/billing-subscriptions.md) |
 | **Security** | threat model, auth, RBAC, anti-IDOR/SSRF, webhook safety | [security-compliance.md](references/security-compliance.md) |
-| **Testing/Deploy** | risk-based pyramid, CI/CD, prebuilt image, rollback | [testing-strategy.md](references/testing-strategy.md), [deployment-cicd.md](references/deployment-cicd.md) |
+| **Testing/Deploy** | risk-based pyramid, mutation/acceptance-criteria signals, CI/CD, prebuilt image, rollback | [testing-strategy.md](references/testing-strategy.md), [deployment-cicd.md](references/deployment-cicd.md) |
 | **Review & Decisions** | risk-first review, ADR-lite trade-offs, stakeholder handoff | [code-review-mentoring.md](references/code-review-mentoring.md), [decision-records-adr.md](references/decision-records-adr.md), [stakeholder-communication.md](references/stakeholder-communication.md) |
 | **Incidents** | triage, runbook, blameless postmortem | [incident-postmortem.md](references/incident-postmortem.md), [observability.md](references/observability.md) |
 | **Precedence & Waivers** | conflict hierarchy, blast-radius calibration, explicit waiver log | [rule-precedence-waivers.md](references/rule-precedence-waivers.md) |

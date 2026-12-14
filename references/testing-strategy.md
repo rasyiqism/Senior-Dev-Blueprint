@@ -149,6 +149,18 @@ Coverage is an indicator, not a target. What is required:
 - **Logic ≥ 85%**: price/coupon/tax calculations, quotas, order state machine, RBAC permission map.
 - **No** coverage drop in changed files (ratchet), unless explained in the PR.
 
+### 6b. Quality Signals Beyond Coverage (More Accurate)
+
+Use these to judge whether tests actually protect behavior:
+
+| Signal | What it measures | How to use / target |
+| :--- | :--- | :--- |
+| **Mutation score (mutation testing)** | Whether tests fail when small code changes (mutants) are injected | Run on critical pure logic (`core/`, pricing, permissions, state machines). Prioritize surviving mutants; target a high score on critical modules (team baseline, e.g. ≥80%) rather than a global vanity number. |
+| **Requirement / acceptance-criteria coverage** | Whether important business scenarios are tested | Map tests to the Mini-Spec/acceptance criteria (happy path, error path, edge case). Critical flows must have explicit test IDs/cases; "covered by code coverage" is not enough. |
+| **Defect escape rate** | Bugs found after release / total bugs | Track per release. Rising escapes in an area means tests are missing the real failure mode; add regression + strengthen assertions. |
+| **Regression rate** | How often fixed bugs reappear | Any reopened/regressed bug = missing or weak regression test. Target near-zero regressions on critical paths. |
+| **Flaky test rate** | % of non-deterministic test runs | Treat as test debt (see §7). Target 0 flaky tests in required CI gates. |
+
 ```json
 {
   "scripts": {
@@ -165,6 +177,8 @@ Gates before merge:
 3. `bun test` → all pass, < 30 seconds for unit.
 4. Security coverage 100%, logic ≥ 85%.
 5. Critical E2E passes in CI.
+6. No unresolved flaky test in required suites (flaky rate 0 for required gates).
+7. Changed critical logic has acceptance-criteria coverage; mutation testing run/reviewed when the module is pure and high-risk.
 
 ---
 
@@ -202,4 +216,7 @@ A flaky test is debt that hides real bugs.
 - [ ] Time/random/network are injected; no `sleep` or real network in CI.
 - [ ] Every bug fix ships with a regression test.
 - [ ] Flaky tests are quarantined and fixed, not retried.
+- [ ] Acceptance criteria / critical scenarios mapped to tests (not coverage-only).
+- [ ] Critical pure logic reviewed with mutation testing when practical; surviving mutants addressed or justified.
+- [ ] Defect escapes/regressions reviewed after release and fed back into tests.
 - [ ] All quality gates green before merge.

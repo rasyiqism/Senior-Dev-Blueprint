@@ -7,6 +7,11 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 Release notes on GitHub should be generated from commits (`gh release create --generate-notes`) and then verified/completed using the sections below.
 
+## [1.25.1] - 2026-12-14
+
+### Changed
+- **Testing quality signals:** expanded [`references/testing-strategy.md`](references/testing-strategy.md) with indicators beyond raw coverage: mutation score (mutation testing) for critical pure logic, requirement/acceptance-criteria coverage, defect escape rate, regression rate, and flaky test rate; updated merge gates/checklist and synced `SKILL.md`, `references/index.json`, and `README.md`.
+
 ## [1.25.0] - 2026-12-13
 
 ### Added

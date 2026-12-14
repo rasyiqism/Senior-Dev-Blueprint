@@ -13,7 +13,7 @@ license: MIT
 compatibility: Universal. Compatible with all AI agents supporting the agentskills.io standard (Antigravity, Claude Code, Cursor, OpenAI Codex, GitHub Copilot, Roo Code, Cline, Windsurf).
 metadata:
   author: rasyiqi
-  version: "1.25.0"
+  version: "1.25.1"
   specification: "https://agentskills.io"
   repository: "https://github.com/rasyiqism/Senior-Dev-Blueprint"
 ---
@@ -80,7 +80,7 @@ Routing rules:
 12. [Tech Stack & Tooling](./references/stack-tooling.md): Stack-agnostic adaptation on existing repos; lightest-to-heaviest greenfield selection (Astro → Vue 3 → Nuxt 3; Bun + Elysia/Hono + Drizzle ORM + Tailwind v4; Tauri v2 / Kotlin).
 13. [Security & Compliance](./references/security-compliance.md): Anti-SSRF (`safeOutboundFetch`), anti-IDOR, anti-spoof IP (`resolveClientIp`), HMAC webhooks, PII hygiene, rate limiting.
 14. [Auth, RBAC & Session](./references/auth-rbac-session.md): Server-session identity (`__Host-` cookie, argon2id), default-deny RBAC, tenant from membership, OAuth PKCE, multi-actor parity.
-15. [Testing Strategy](./references/testing-strategy.md): Unit/integration/E2E pyramid, real DB rollback tests, ≥85% business / 100% security coverage, mandatory regression tests.
+15. [Testing Strategy](./references/testing-strategy.md): Unit/integration/E2E pyramid, real DB rollback tests, ≥85% business / 100% security coverage, mandatory regression tests, plus mutation/acceptance-criteria/defect-escape signals beyond raw coverage.
 16. [Deployment & CI/CD](./references/deployment-cicd.md): `--frozen-lockfile`, immutable artifacts, `expand → migrate → contract`, graceful shutdown, tested rollback, post-deploy smoke tests.
 17. [Observability & Incident Response](./references/observability.md): Structured JSON logs + `requestId`, `/healthz` vs `/readyz`, RED/USE metrics, audit logs, symptom alerts.
 18. [Background Jobs & Queue](./references/background-jobs-queue.md): `FOR UPDATE SKIP LOCKED`, idempotent handlers, backoff + jitter, dead-letter, outbox pattern.
