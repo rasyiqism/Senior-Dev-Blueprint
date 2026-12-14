@@ -1,7 +1,7 @@
 {
   "skill": "senior-dev-blueprint",
-  "version": "1.25.2",
-  "updated": "2026-12-13",
+  "version": "1.25.3",
+  "updated": "2026-12-14",
   "description": "Canonical guide index. Use this to pick the narrowest guide for a topic, check prerequisites, and avoid loading overlapping references blindly. Every guide is linked from SKILL.md.",
   "load_policy": [
     "Read this index only when you are unsure which guide owns a topic.",
@@ -16,7 +16,12 @@
       "canonical": true,
       "kind": "guide",
       "purpose": "Read-before-write, intent-to-spec, smallest diff, honest verification, trade-off records, approval gates, and handoff.",
-      "triggers": ["start of any task", "ambiguous request", "architecture choice", "handoff"],
+      "triggers": [
+        "start of any task",
+        "ambiguous request",
+        "architecture choice",
+        "handoff"
+      ],
       "prerequisites": []
     },
     {
@@ -25,8 +30,15 @@
       "canonical": true,
       "kind": "guide",
       "purpose": "Precedence ladder when rules conflict, ceremony calibrated to blast radius, and the explicit waiver protocol.",
-      "triggers": ["two rules disagree", "gate cannot be met", "scope pressure", "micro vs high-risk change"],
-      "prerequisites": ["references/engineering-judgment.md"]
+      "triggers": [
+        "two rules disagree",
+        "gate cannot be met",
+        "scope pressure",
+        "micro vs high-risk change"
+      ],
+      "prerequisites": [
+        "references/engineering-judgment.md"
+      ]
     },
     {
       "file": "references/verification-evidence.md",
@@ -34,8 +46,16 @@
       "canonical": true,
       "kind": "guide",
       "purpose": "PASS/FAIL/NOT RUN contract, baseline-first delta budgets, browser/a11y/perf evidence, and machine-readable handoff.",
-      "triggers": ["claiming done", "existing repo change", "performance or UI verification", "CI evidence"],
-      "prerequisites": ["references/engineering-judgment.md", "references/rule-precedence-waivers.md"]
+      "triggers": [
+        "claiming done",
+        "existing repo change",
+        "performance or UI verification",
+        "CI evidence"
+      ],
+      "prerequisites": [
+        "references/engineering-judgment.md",
+        "references/rule-precedence-waivers.md"
+      ]
     },
     {
       "file": "references/memory-contract.md",
@@ -43,8 +63,17 @@
       "canonical": true,
       "kind": "guide",
       "purpose": "Repo-as-source-of-truth ladder, durable memory index with provenance/owner/expiry, secret and injection bans, and validation.",
-      "triggers": ["stale memory", "conflicting memory", "repeated gotcha", "durable decision", "agent continuity"],
-      "prerequisites": ["references/engineering-judgment.md", "references/verification-evidence.md"]
+      "triggers": [
+        "stale memory",
+        "conflicting memory",
+        "repeated gotcha",
+        "durable decision",
+        "agent continuity"
+      ],
+      "prerequisites": [
+        "references/engineering-judgment.md",
+        "references/verification-evidence.md"
+      ]
     },
     {
       "file": "references/design-system.md",
@@ -52,7 +81,12 @@
       "canonical": true,
       "kind": "guide",
       "purpose": "Semantic design tokens, concentric radius, spacing grid, and component primitives.",
-      "triggers": ["tokens", "design system", "radius", "color semantics"],
+      "triggers": [
+        "tokens",
+        "design system",
+        "radius",
+        "color semantics"
+      ],
       "prerequisites": []
     },
     {
@@ -61,8 +95,16 @@
       "canonical": true,
       "kind": "guide",
       "purpose": "Anti-slop visual system, 3 dials, Purpose Gate, build vs audit pass, and the 4-block delivery gate.",
-      "triggers": ["new UI", "visual polish", "AI-slop audit", "design read"],
-      "prerequisites": ["references/design-system.md", "references/open-layout-mobile-first.md"]
+      "triggers": [
+        "new UI",
+        "visual polish",
+        "AI-slop audit",
+        "design read"
+      ],
+      "prerequisites": [
+        "references/design-system.md",
+        "references/open-layout-mobile-first.md"
+      ]
     },
     {
       "file": "references/open-layout-mobile-first.md",
@@ -70,7 +112,12 @@
       "canonical": true,
       "kind": "guide",
       "purpose": "Anti-box composition law, full-edge mobile, thumb-zone actions, bottom sheets, and horizontal rails.",
-      "triggers": ["page layout", "mobile layout", "card misuse", "responsive structure"],
+      "triggers": [
+        "page layout",
+        "mobile layout",
+        "card misuse",
+        "responsive structure"
+      ],
       "prerequisites": []
     },
     {
@@ -79,8 +126,15 @@
       "canonical": true,
       "kind": "guide",
       "purpose": "Task flows, feedback budgets, structural accessibility, and first-run onboarding.",
-      "triggers": ["user flow", "onboarding", "accessibility", "interaction states"],
-      "prerequisites": ["references/ui-ux-craft.md"]
+      "triggers": [
+        "user flow",
+        "onboarding",
+        "accessibility",
+        "interaction states"
+      ],
+      "prerequisites": [
+        "references/ui-ux-craft.md"
+      ]
     },
     {
       "file": "references/ui-consistency-memory.md",
@@ -88,8 +142,15 @@
       "canonical": true,
       "kind": "guide",
       "purpose": "docs/ui-manifest.json contract, reuse-before-create, and ui:check drift detection.",
-      "triggers": ["new component", "UI consistency", "ui-manifest", "reuse decision"],
-      "prerequisites": ["references/design-system.md"]
+      "triggers": [
+        "new component",
+        "UI consistency",
+        "ui-manifest",
+        "reuse decision"
+      ],
+      "prerequisites": [
+        "references/design-system.md"
+      ]
     },
     {
       "file": "references/style-library.md",
@@ -97,8 +158,16 @@
       "canonical": true,
       "kind": "guide",
       "purpose": "Neutral SIG-00 default, brief-first style discovery, named presets, and the style registry.",
-      "triggers": ["visual direction", "style selection", "brand-derived design", "SIG preset"],
-      "prerequisites": ["references/ui-ux-craft.md", "references/open-layout-mobile-first.md"]
+      "triggers": [
+        "visual direction",
+        "style selection",
+        "brand-derived design",
+        "SIG preset"
+      ],
+      "prerequisites": [
+        "references/ui-ux-craft.md",
+        "references/open-layout-mobile-first.md"
+      ]
     },
     {
       "file": "references/style-catalog.md",
@@ -106,8 +175,14 @@
       "canonical": false,
       "kind": "guide",
       "purpose": "100 combinative styles for exploration; reference-only, less authoritative than a promoted SIG style.",
-      "triggers": ["need quick visual options", "exploration", "no full style spec yet"],
-      "prerequisites": ["references/style-library.md"]
+      "triggers": [
+        "need quick visual options",
+        "exploration",
+        "no full style spec yet"
+      ],
+      "prerequisites": [
+        "references/style-library.md"
+      ]
     },
     {
       "file": "references/style-template.md",
@@ -115,8 +190,13 @@
       "canonical": false,
       "kind": "template",
       "purpose": "Required anatomy for promoting a catalog option into a named SIG style.",
-      "triggers": ["adding SIG-02 or later", "promoting a catalog style"],
-      "prerequisites": ["references/style-library.md"]
+      "triggers": [
+        "adding SIG-02 or later",
+        "promoting a catalog style"
+      ],
+      "prerequisites": [
+        "references/style-library.md"
+      ]
     },
     {
       "file": "references/signature-taste-warm-amber.md",
@@ -124,8 +204,13 @@
       "canonical": false,
       "kind": "guide",
       "purpose": "SIG-01 Warm Amber Editorial preset; opt-in only when the brief fits.",
-      "triggers": ["SIG-01 selected by brief", "SitusBisnis-style product"],
-      "prerequisites": ["references/style-library.md"]
+      "triggers": [
+        "SIG-01 selected by brief",
+        "SitusBisnis-style product"
+      ],
+      "prerequisites": [
+        "references/style-library.md"
+      ]
     },
     {
       "file": "references/architecture-patterns.md",
@@ -133,7 +218,13 @@
       "canonical": true,
       "kind": "guide",
       "purpose": "Domain modules, atomic transactions, SingleFlight SWR, idempotent webhooks, pagination, and data lifecycle.",
-      "triggers": ["new module", "data flow", "transaction", "caching", "webhook"],
+      "triggers": [
+        "new module",
+        "data flow",
+        "transaction",
+        "caching",
+        "webhook"
+      ],
       "prerequisites": []
     },
     {
@@ -142,8 +233,15 @@
       "canonical": true,
       "kind": "guide",
       "purpose": "File-map-first work, line budgets, no barrels, zero cycles, and structure:check.",
-      "triggers": ["file layout", "large file", "barrel import", "circular dependency"],
-      "prerequisites": ["references/architecture-patterns.md"]
+      "triggers": [
+        "file layout",
+        "large file",
+        "barrel import",
+        "circular dependency"
+      ],
+      "prerequisites": [
+        "references/architecture-patterns.md"
+      ]
     },
     {
       "file": "references/frontend-architecture.md",
@@ -151,8 +249,15 @@
       "canonical": true,
       "kind": "guide",
       "purpose": "State ownership, composable contracts, error boundaries, and shared form schemas.",
-      "triggers": ["Vue/React state", "composable", "form", "error boundary"],
-      "prerequisites": ["references/architecture-patterns.md"]
+      "triggers": [
+        "Vue/React state",
+        "composable",
+        "form",
+        "error boundary"
+      ],
+      "prerequisites": [
+        "references/architecture-patterns.md"
+      ]
     },
     {
       "file": "references/stack-tooling.md",
@@ -160,7 +265,12 @@
       "canonical": true,
       "kind": "guide",
       "purpose": "Stack-agnostic adaptation and lightest-to-heaviest greenfield selection.",
-      "triggers": ["new project", "stack choice", "existing stack adaptation", "tooling"],
+      "triggers": [
+        "new project",
+        "stack choice",
+        "existing stack adaptation",
+        "tooling"
+      ],
       "prerequisites": []
     },
     {
@@ -169,8 +279,14 @@
       "canonical": true,
       "kind": "guide",
       "purpose": "Deterministic, idempotent, env-gated demo seeds; no inline mock arrays.",
-      "triggers": ["demo data", "seed script", "empty dashboard"],
-      "prerequisites": ["references/architecture-patterns.md"]
+      "triggers": [
+        "demo data",
+        "seed script",
+        "empty dashboard"
+      ],
+      "prerequisites": [
+        "references/architecture-patterns.md"
+      ]
     },
     {
       "file": "references/env-config-sync.md",
@@ -178,7 +294,11 @@
       "canonical": true,
       "kind": "guide",
       "purpose": "config/env.manifest.json contract and env:check drift detection.",
-      "triggers": ["env var", "missing secret", "config drift"],
+      "triggers": [
+        "env var",
+        "missing secret",
+        "config drift"
+      ],
       "prerequisites": []
     },
     {
@@ -186,8 +306,15 @@
       "topic": "security",
       "canonical": true,
       "kind": "guide",
-      "purpose": "Threat model, anti-IDOR/SSRF, HMAC verification, log hygiene, and agent-side security boundaries.",
-      "triggers": ["auth", "tenant", "webhook", "outbound fetch", "PII", "agent tools"],
+      "purpose": "Threat model, auth/tenant boundaries, data protection, and agent/supply-chain security hygiene.",
+      "triggers": [
+        "auth",
+        "tenant",
+        "webhook",
+        "outbound fetch",
+        "PII",
+        "agent tools"
+      ],
       "prerequisites": []
     },
     {
@@ -196,34 +323,73 @@
       "canonical": true,
       "kind": "guide",
       "purpose": "Server-derived sessions, default-deny RBAC, tenant membership, OAuth PKCE, and multi-actor parity.",
-      "triggers": ["login", "session", "role", "tenant boundary", "OAuth"],
-      "prerequisites": ["references/security-compliance.md"]
+      "triggers": [
+        "login",
+        "session",
+        "role",
+        "tenant boundary",
+        "OAuth"
+      ],
+      "prerequisites": [
+        "references/security-compliance.md"
+      ]
     },
     {
       "file": "references/testing-strategy.md",
       "topic": "testing",
       "canonical": true,
       "kind": "guide",
-      "purpose": "Risk-based test pyramid, real-DB rollback tests, coverage floors, mutation/acceptance-criteria signals, and regression/flake/escape tracking.",
-      "triggers": ["new behavior", "bug fix", "test plan", "coverage", "mutation testing", "flaky tests"],
-      "prerequisites": ["references/verification-evidence.md"]
+      "purpose": "Testing pyramid, coverage/quality signals, contract/property/perf tests, and CI gates.",
+      "triggers": [
+        "tests",
+        "coverage",
+        "mutation",
+        "contract test",
+        "property-based",
+        "load test",
+        "CI gates"
+      ],
+      "prerequisites": [
+        "references/verification-evidence.md"
+      ]
     },
     {
       "file": "references/deployment-cicd.md",
       "topic": "deploy",
       "canonical": true,
       "kind": "guide",
-      "purpose": "Frozen lockfile, immutable artifacts, expand-migrate-contract, graceful shutdown, and rollback.",
-      "triggers": ["deploy", "CI/CD", "Docker", "migration", "release"],
-      "prerequisites": ["references/env-config-sync.md", "references/testing-strategy.md"]
+      "purpose": "CI/CD, migrations, feature flags, progressive delivery, rollback, and API/schema contract compatibility.",
+      "triggers": [
+        "deploy",
+        "CI",
+        "migration",
+        "feature flag",
+        "canary",
+        "rollback",
+        "API versioning",
+        "expand-contract"
+      ],
+      "prerequisites": [
+        "references/env-config-sync.md",
+        "references/testing-strategy.md"
+      ]
     },
     {
       "file": "references/observability.md",
       "topic": "observability",
       "canonical": true,
       "kind": "guide",
-      "purpose": "Structured logs with requestId, health/readiness probes, RED/USE metrics, and audit logs.",
-      "triggers": ["logging", "metrics", "health check", "alerting"],
+      "purpose": "Structured logs, RED/USE metrics, traces, SLO/SLI+error budget, alerting, and incident response.",
+      "triggers": [
+        "logging",
+        "metrics",
+        "tracing",
+        "SLO",
+        "SLI",
+        "error budget",
+        "alert",
+        "incident"
+      ],
       "prerequisites": []
     },
     {
@@ -232,8 +398,15 @@
       "canonical": true,
       "kind": "guide",
       "purpose": "Severity triage, safe mitigation, runbook minimum, and blameless postmortem.",
-      "triggers": ["production incident", "outage", "postmortem", "runbook"],
-      "prerequisites": ["references/observability.md"]
+      "triggers": [
+        "production incident",
+        "outage",
+        "postmortem",
+        "runbook"
+      ],
+      "prerequisites": [
+        "references/observability.md"
+      ]
     },
     {
       "file": "references/background-jobs-queue.md",
@@ -241,8 +414,16 @@
       "canonical": true,
       "kind": "guide",
       "purpose": "SKIP LOCKED claiming, idempotent handlers, backoff with jitter, dead-letter, and outbox.",
-      "triggers": ["queue", "worker", "background job", "retry", "outbox"],
-      "prerequisites": ["references/architecture-patterns.md"]
+      "triggers": [
+        "queue",
+        "worker",
+        "background job",
+        "retry",
+        "outbox"
+      ],
+      "prerequisites": [
+        "references/architecture-patterns.md"
+      ]
     },
     {
       "file": "references/transactional-email.md",
@@ -250,8 +431,15 @@
       "canonical": true,
       "kind": "guide",
       "purpose": "Separate sending subdomain, SPF/DKIM/DMARC, queued sends with email_log, and bounce suppression.",
-      "triggers": ["transactional email", "receipt", "verification email", "deliverability"],
-      "prerequisites": ["references/background-jobs-queue.md"]
+      "triggers": [
+        "transactional email",
+        "receipt",
+        "verification email",
+        "deliverability"
+      ],
+      "prerequisites": [
+        "references/background-jobs-queue.md"
+      ]
     },
     {
       "file": "references/modular-i18n.md",
@@ -259,7 +447,12 @@
       "canonical": true,
       "kind": "guide",
       "purpose": "Domain-partitioned locale files, chunked loading, and CLI helpers.",
-      "triggers": ["translation", "locale", "i18n", "hardcoded copy"],
+      "triggers": [
+        "translation",
+        "locale",
+        "i18n",
+        "hardcoded copy"
+      ],
       "prerequisites": []
     },
     {
@@ -268,8 +461,16 @@
       "canonical": true,
       "kind": "guide",
       "purpose": "Core Web Vitals, Lighthouse/SEO standards, frugal resource use, and honest metrics.",
-      "triggers": ["performance", "Lighthouse", "SEO", "bundle size", "memory leak"],
-      "prerequisites": ["references/verification-evidence.md"]
+      "triggers": [
+        "performance",
+        "Lighthouse",
+        "SEO",
+        "bundle size",
+        "memory leak"
+      ],
+      "prerequisites": [
+        "references/verification-evidence.md"
+      ]
     },
     {
       "file": "references/android-ui-ux-craft.md",
@@ -277,8 +478,14 @@
       "canonical": true,
       "kind": "guide",
       "purpose": "Thumb-zone, edge-to-edge, haptics, spring motion, and Android resource budgets.",
-      "triggers": ["Android app", "Compose", "mobile native"],
-      "prerequisites": ["references/ui-ux-craft.md"]
+      "triggers": [
+        "Android app",
+        "Compose",
+        "mobile native"
+      ],
+      "prerequisites": [
+        "references/ui-ux-craft.md"
+      ]
     },
     {
       "file": "references/chrome-extensions-mv3.md",
@@ -286,7 +493,11 @@
       "canonical": true,
       "kind": "guide",
       "purpose": "MV3 service-worker storage, sidePanel, offscreen, activeTab, and CSP safety.",
-      "triggers": ["Chrome extension", "Manifest V3", "service worker"],
+      "triggers": [
+        "Chrome extension",
+        "Manifest V3",
+        "service worker"
+      ],
       "prerequisites": []
     },
     {
@@ -295,8 +506,15 @@
       "canonical": true,
       "kind": "guide",
       "purpose": "Prompt-injection boundaries, server-side tool auth, output validation, quotas, and streaming aborts.",
-      "triggers": ["LLM feature", "AI prompt", "tool calling", "embeddings"],
-      "prerequisites": ["references/security-compliance.md"]
+      "triggers": [
+        "LLM feature",
+        "AI prompt",
+        "tool calling",
+        "embeddings"
+      ],
+      "prerequisites": [
+        "references/security-compliance.md"
+      ]
     },
     {
       "file": "references/realtime-websockets-sse.md",
@@ -304,8 +522,15 @@
       "canonical": true,
       "kind": "guide",
       "purpose": "Handshake auth, heartbeats, backoff with jitter, and multi-instance pub/sub.",
-      "triggers": ["WebSocket", "SSE", "live updates", "realtime"],
-      "prerequisites": ["references/architecture-patterns.md"]
+      "triggers": [
+        "WebSocket",
+        "SSE",
+        "live updates",
+        "realtime"
+      ],
+      "prerequisites": [
+        "references/architecture-patterns.md"
+      ]
     },
     {
       "file": "references/billing-subscriptions.md",
@@ -313,8 +538,17 @@
       "canonical": true,
       "kind": "guide",
       "purpose": "Minor-unit money, monotonic subscription state, idempotent checkout/refunds, and reconciliation.",
-      "triggers": ["payment", "subscription", "invoice", "refund", "billing"],
-      "prerequisites": ["references/security-compliance.md", "references/architecture-patterns.md"]
+      "triggers": [
+        "payment",
+        "subscription",
+        "invoice",
+        "refund",
+        "billing"
+      ],
+      "prerequisites": [
+        "references/security-compliance.md",
+        "references/architecture-patterns.md"
+      ]
     },
     {
       "file": "references/zero-bug-lifecycle.md",
@@ -322,8 +556,14 @@
       "canonical": true,
       "kind": "guide",
       "purpose": "Five-stage lifecycle preventing seven recurring bug classes.",
-      "triggers": ["feature start", "bug prevention", "definition of done"],
-      "prerequisites": ["references/testing-strategy.md"]
+      "triggers": [
+        "feature start",
+        "bug prevention",
+        "definition of done"
+      ],
+      "prerequisites": [
+        "references/testing-strategy.md"
+      ]
     },
     {
       "file": "references/ai-agent-orchestration.md",
@@ -331,8 +571,17 @@
       "canonical": true,
       "kind": "guide",
       "purpose": "Manifest-first context reads, MCP-first docs, parallel tracks, approval gates, and closed-loop browser checks.",
-      "triggers": ["multi-file task", "subagents", "MCP", "tool use", "browser verification"],
-      "prerequisites": ["references/engineering-judgment.md", "references/security-compliance.md"]
+      "triggers": [
+        "multi-file task",
+        "subagents",
+        "MCP",
+        "tool use",
+        "browser verification"
+      ],
+      "prerequisites": [
+        "references/engineering-judgment.md",
+        "references/security-compliance.md"
+      ]
     },
     {
       "file": "references/code-review-mentoring.md",
@@ -340,8 +589,15 @@
       "canonical": true,
       "kind": "guide",
       "purpose": "Risk-first review order, actionable feedback, AI/junior output review, and merge standard.",
-      "triggers": ["code review", "PR", "feedback", "merge decision"],
-      "prerequisites": ["references/verification-evidence.md"]
+      "triggers": [
+        "code review",
+        "PR",
+        "feedback",
+        "merge decision"
+      ],
+      "prerequisites": [
+        "references/verification-evidence.md"
+      ]
     },
     {
       "file": "references/decision-records-adr.md",
@@ -349,8 +605,14 @@
       "canonical": true,
       "kind": "guide",
       "purpose": "ADR/RFC-lite format, trade-off matrix, and rollback/exit plan.",
-      "triggers": ["architecture decision", "one-way door", "trade-off"],
-      "prerequisites": ["references/engineering-judgment.md"]
+      "triggers": [
+        "architecture decision",
+        "one-way door",
+        "trade-off"
+      ],
+      "prerequisites": [
+        "references/engineering-judgment.md"
+      ]
     },
     {
       "file": "references/stakeholder-communication.md",
@@ -358,7 +620,12 @@
       "canonical": true,
       "kind": "guide",
       "purpose": "Acceptance criteria, status/risk updates, saying no with alternatives, and escalation.",
-      "triggers": ["status update", "scope negotiation", "risk escalation", "non-technical handoff"],
+      "triggers": [
+        "status update",
+        "scope negotiation",
+        "risk escalation",
+        "non-technical handoff"
+      ],
       "prerequisites": []
     },
     {
@@ -367,8 +634,18 @@
       "canonical": true,
       "kind": "guide",
       "purpose": "Application architecture styles catalog, project/directory structure catalog across stacks, legacy repo mapping, and long-term debt/scaling guardrails.",
-      "triggers": ["architecture style", "project structure", "directory structure", "technical debt", "scaling plan", "legacy repo structure"],
-      "prerequisites": ["references/engineering-judgment.md", "references/stack-tooling.md"]
+      "triggers": [
+        "architecture style",
+        "project structure",
+        "directory structure",
+        "technical debt",
+        "scaling plan",
+        "legacy repo structure"
+      ],
+      "prerequisites": [
+        "references/engineering-judgment.md",
+        "references/stack-tooling.md"
+      ]
     },
     {
       "file": "references/workflow-dag.md",
@@ -376,7 +653,10 @@
       "canonical": true,
       "kind": "generated",
       "purpose": "Compiled execution DAG from workflows/blueprint.icvs.",
-      "triggers": ["execution order", "workflow graph"],
+      "triggers": [
+        "execution order",
+        "workflow graph"
+      ],
       "prerequisites": [],
       "generated_from": "workflows/blueprint.icvs"
     }

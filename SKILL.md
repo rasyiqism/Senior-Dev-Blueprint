@@ -13,7 +13,7 @@ license: MIT
 compatibility: Universal. Compatible with all AI agents supporting the agentskills.io standard (Antigravity, Claude Code, Cursor, OpenAI Codex, GitHub Copilot, Roo Code, Cline, Windsurf).
 metadata:
   author: rasyiqi
-  version: "1.25.2"
+  version: "1.25.3"
   specification: "https://agentskills.io"
   repository: "https://github.com/rasyiqism/Senior-Dev-Blueprint"
 ---
@@ -132,10 +132,10 @@ Cite violated `SDB-*` IDs during self-review and audits. Every gate is mandatory
 
 ### Pillar III & IV: Zero-Trust Security & Performance
 - **`SDB-11` Auth, Tenant & Security Guardrails:** Server-derived opaque sessions (`__Host-` cookie, argon2id), default-deny RBAC, `tenantId` from session membership (never client body), CSRF/Origin checks, OAuth PKCE. For sensitive features write a 5-line threat model (asset/boundary/actor/abuse/mitigation). Use [`safeOutboundFetch`](./assets/safeOutboundUrl.ts), `resolveClientIp`, [`verifyWebhookHmac.ts`](./assets/verifyWebhookHmac.ts), [`apiClient.ts`](./assets/apiClient.ts), [`sanitize.ts`](./assets/sanitize.ts), [`inMemoryCache.ts`](./assets/inMemoryCache.ts), and modular i18n ([`split-locales.ts`](./assets/split-locales.ts), [`i18n-add.ts`](./assets/i18n-add.ts)).
-- **`SDB-12` Performance & Observability Targets:** LCP < 1.2s, INP < 100ms, CLS = 0.00, Lighthouse ≥ 98–100, structured JSON logs + `requestId`, `/healthz` vs `/readyz`, and listener/timer cleanup in `onBeforeUnmount()`. On existing repos, capture a baseline first and use delta budgets from [`verification-evidence.md`](./references/verification-evidence.md); absolute targets are greenfield goals, not a reason to claim a false pass.
+- **`SDB-12` Performance & Observability Targets:** LCP < 1.2s, INP < 100ms, CLS = 0.00, Lighthouse ≥ 98–100, structured JSON logs + `requestId`, `/healthz` vs `/readyz`, and listener/timer cleanup in `onBeforeUnmount()`. On existing repos, capture a baseline first and use delta budgets from [`verification-evidence.md`](./references/verification-evidence.md); absolute targets are greenfield goals, not a reason to claim a false pass. For critical flows, define SLO/SLIs + error budget and alert on burn/symptoms ([observability.md](./references/observability.md)).
 
 ### Pillar V: Senior Judgment, Review & Incident Readiness
-- **`SDB-13` Human Approval Gates & Risk-Based Verification:** Pause for explicit confirmation before destructive data actions, production deploys, secret rotation, or paid/external side effects. Match tests to blast radius (auth/money/tenant/migration = integration/regression, not happy-path only).
+- **`SDB-13` Human Approval Gates & Risk-Based Verification:** Pause for explicit confirmation before destructive data actions, production deploys, secret rotation, or paid/external side effects. Match tests to blast radius (auth/money/tenant/migration = integration/regression, not happy-path only). For risky rollouts, stage delivery (canary/ring/flag) with metric gates and a defined rollback trigger.
 - **`SDB-14` Review, Decision & Incident Record:** For non-trivial/risky changes, apply the review checklist, record trade-offs as an ADR-lite when decisions are hard to reverse, and keep a runbook/postmortem path for production failures (owner, rollback, action items).
 
 ### Pillar VI: Adaptive Judgment, Evidence & Visual Direction

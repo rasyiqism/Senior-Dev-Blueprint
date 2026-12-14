@@ -126,6 +126,17 @@ Rules:
 - Test both paths (on/off) in CI or staging; ensure the off path does not corrupt data already written by the on path.
 - Schema changes still go through expand→migrate→contract; a flag does not replace a safe migration.
 
+### Progressive delivery (reduce blast radius)
+
+For high-risk changes, do not go 0→100% in one jump. Roll out in stages and let metrics decide.
+
+- **Dark launch**: run the new path in shadow (no user effect) and compare results/logs before exposing it.
+- **Canary / ring rollout**: 1% → 5% → 25% → 100% (or internal → beta → all). Hold each step long enough to observe.
+- **Blue/green**: keep the previous version ready for instant traffic switch-back.
+- **Gate on metrics, not time alone**: advance only while SLOs/SLIs hold (error rate, p95/p99, queue age, business success rate) and no data-correctness drift. Define the rollback trigger before rollout (e.g. 5xx > 2% for 5 min or SLO burn).
+- **Auto-rollback / kill switch**: on trigger, roll back code or flip the flag off immediately; do not wait for a meeting.
+- **Verify after each step**: smoke tests + key metrics + reconciliation; a "healthy" deploy with wrong data is not healthy. Keep the old path until the new path is proven over a full business cycle.
+
 ---
 
 ## 6. Rollback
@@ -196,7 +207,17 @@ When releasing to GitHub (tag/release), release notes must be complete and audit
 - **Clean up junk before release**: no experimental/backup/temp/dead-asset code files ship; delete dead code (the history stays in Git).
 - **Artifacts & evidence**: include version/`GIT_SHA`, links to key PRs/commits, and the relevant gate results (typecheck/test/build/migration).
 
-## 11. Checklist
+## 11. API & Schema Contract Compatibility (expand-contract)
+
+Public/consumer-facing contracts (HTTP API, events, DB schema) must change without breaking running clients or old code during rollout.
+
+- **Backward-compatible by default**: add fields/endpoints; do not rename/remove/change meaning in one step. Make new request fields optional with safe defaults; never repurpose an existing field.
+- **Version / deprecate explicitly**: for breaking API changes, version the route or negotiate via media type. Mark deprecated fields/routes in OpenAPI + `Deprecation`/`Sunset` headers, log/measure usage, then remove only after usage is zero and a deprecation window passes.
+- **DB expand→migrate→contract** (maps to §4): expand (add nullable/new column/table), dual-write/backfill + read-new, then contract (drop old) in a later release once no code reads it. Never drop/rename in the same release as dependent code.
+- **Event/schema evolution**: additive changes only; consumers must ignore unknown fields; keep producer/consumer compatible across one deploy window.
+- **Contract tests**: verify provider responses/events against the documented schema (OpenAPI/JSON Schema) and keep consumer-facing examples; run in CI so a breaking change fails before merge.
+
+## 12. Checklist
 
 - [ ] Reproducible build with `--frozen-lockfile`, immutable digest-pinned artifact.
 - [ ] CI/build uses the provider the user owns (default GitHub Actions); same gates.
@@ -207,6 +228,7 @@ When releasing to GitHub (tag/release), release notes must be complete and audit
 - [ ] Per-PR preview + separate DB, removed automatically.
 - [ ] Forward-only migrations, expand→migrate→contract, advisory lock, tested backup.
 - [ ] Risky features behind a server-side feature flag with a safe default, owner, and removal date.
+- [ ] High-risk rollout is staged (canary/ring/blue-green) with metric gates and a defined auto-rollback trigger.
 - [ ] Health/readiness endpoints exist; graceful shutdown + drain.
 - [ ] Server/VPS deploy uses a prebuilt image (pull+run), not build/git-pull on the server.
 - [ ] Code rollback tested via the previous image digest/tag; DB/restore rollback plan is clear.
@@ -214,6 +236,7 @@ When releasing to GitHub (tag/release), release notes must be complete and audit
 - [ ] Post-deploy smoke tests + monitoring active.
 - [ ] Incident & rollback runbook available and known to the team (owner, rollback trigger, verify steps).
 - [ ] Changed endpoints/schema/env have OpenAPI, examples, manifest, and changelog updates in the same PR.
+- [ ] API/schema changes are backward-compatible (expand-contract); deprecations versioned/measured; contract tests pass.
 - [ ] No documentation references removed routes/flags/fields.
 - [ ] Junk/experimental/dead backup code files are removed before release.
 - [ ] GitHub release has complete notes + auto-generated changelog from commits (and has been verified/completed).

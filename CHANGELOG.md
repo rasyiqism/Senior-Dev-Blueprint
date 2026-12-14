@@ -7,6 +7,19 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 Release notes on GitHub should be generated from commits (`gh release create --generate-notes`) and then verified/completed using the sections below.
 
+## [1.25.3] - 2026-12-14
+
+### Added
+- **SLO/SLI & error budget:** [`references/observability.md`](references/observability.md) defines SLIs/SLOs per critical flow, error-budget policy, burn-rate alerting, and ownership/review; checklist updated.
+- **Progressive delivery / release safety:** [`references/deployment-cicd.md`](references/deployment-cicd.md) adds dark launch, canary/ring and blue/green rollout, metric-gated promotion (SLO/SLI), defined auto-rollback/kill-switch triggers, and per-step verification.
+- **API/schema contract compatibility:** [`references/deployment-cicd.md`](references/deployment-cicd.md) adds expand-contract rules (additive-by-default, versioned deprecation with usage measurement, DB expand→migrate→contract, additive event schemas, contract tests in CI).
+- **Contract, property & performance tests:** [`references/testing-strategy.md`](references/testing-strategy.md) adds contract tests (OpenAPI/JSON Schema), property-based/fuzz testing for parsers/validators/money/state machines, load/stress/soak baselines (p95/p99, error rate), and evidence-based profiling.
+
+### Changed
+- **`SKILL.md`:** `SDB-12` references SLO/SLI+error budget; `SDB-13` requires staged, metric-gated rollout for risky changes.
+- **Supply-chain hygiene:** [`references/security-compliance.md`](references/security-compliance.md) strengthened with routine dependency updates, secret scanning/push protection, and provenance/SBOM for higher-assurance releases.
+- **Guide index:** [`references/index.json`](references/index.json) refreshed (triggers/purpose) for observability, testing, deployment, and security guides.
+
 ## [1.25.2] - 2026-12-14
 
 ### Added

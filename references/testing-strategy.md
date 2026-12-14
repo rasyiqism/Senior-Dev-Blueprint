@@ -193,7 +193,14 @@ A flaky test is debt that hides real bugs.
 
 ---
 
-## 8. Anti-Patterns
+## 8. Contract, Property & Performance Tests (Senior Extras)
+
+- **Contract tests (API/events):** validate provider responses against OpenAPI/JSON Schema and keep consumer-facing examples; a breaking contract change fails CI. Pair with the expand-contract deprecation rule (see [Deployment & CI/CD](./deployment-cicd.md) §11).
+- **Property-based / fuzz testing:** for parsers, validators, money/math, and state machines, generate many inputs (fast-check or similar) to find edge cases example tests miss. Seed/reproduce failures deterministically.
+- **Load / stress / soak (when perf matters):** run a small k6/autocannon script for critical endpoints before release; record baseline p95/p99, error rate, and saturation. Re-run after significant changes and compare to the baseline (no "feels fast").
+- **Profiling on evidence:** when a budget/regression is breached, profile (CPU/heap/query plan) before optimizing; attach the before/after measurement.
+
+## 9. Anti-Patterns
 
 - Snapshotting entire pages to chase coverage.
 - Mocking the database and then claiming "integration test".
@@ -205,7 +212,7 @@ A flaky test is debt that hides real bugs.
 
 ---
 
-## 9. Checklist
+## 10. Checklist
 
 - [ ] Business logic lives in pure functions and has boundary unit tests.
 - [ ] Security helpers have 100% coverage and explicit attack cases.
@@ -218,5 +225,7 @@ A flaky test is debt that hides real bugs.
 - [ ] Flaky tests are quarantined and fixed, not retried.
 - [ ] Acceptance criteria / critical scenarios mapped to tests (not coverage-only).
 - [ ] Critical pure logic reviewed with mutation testing when practical; surviving mutants addressed or justified.
+- [ ] Contract tests cover public API/event schemas; breaking changes fail CI.
+- [ ] Perf-critical endpoints have a baseline (p95/p99, error rate) and are re-checked after significant changes.
 - [ ] Defect escapes/regressions reviewed after release and fed back into tests.
 - [ ] All quality gates green before merge.

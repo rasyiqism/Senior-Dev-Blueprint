@@ -112,13 +112,32 @@ Store `actorUserId`, `tenantId`, `action`, `targetType`, `targetId`, `ipHash`, `
 
 ---
 
-## 7. Alerts & On-Call
+## 7. SLO, SLI & Error Budget
 
-A good alert: **a symptom the user experiences**, **actionable**, and **not noisy**.
+Alerts and priorities need a reliability target, not gut feel. Define a small set of **SLIs** (what you measure) and **SLOs** (the target) per critical user journey.
+
+| SLI (measure) | Example SLO (target) | Notes |
+| :--- | :--- | :--- |
+| Availability (success rate) | 99.9% of checkout requests succeed (non-4xx) over 30 days | Measure at the edge/load balancer, not only in-process. |
+| Latency | p95 < 400ms, p99 < 1s for `GET /products` over 30 days | Use histograms; track p95/p99, not averages. |
+| Correctness | 99.99% of webhooks processed without data mismatch | Reconcile against provider; count silent corruption. |
+| Freshness | 99% of jobs start within 60s of enqueue | Queue age is a user symptom. |
+
+Rules:
+- **Pick 2-4 SLOs per critical flow** (login, checkout, payment, webhook, core API). Do not SLO everything.
+- **Error budget** = `1 - SLO` (e.g. 99.9% → 43.2 min/month). It is the allowed unreliability.
+- **Burn-rate alerts** (preferred over static thresholds): page when fast burn threatens the budget (e.g. 14.4x over 5m/1h = budget gone in ~2 days) and ticket on slow burn (e.g. 1x over 3 days). Keep a few symptom thresholds (5xx spike, readiness down) as safety nets.
+- **Budget policy**: budget healthy → ship normally. Budget burning fast → freeze risky launches, prioritize reliability. Budget exhausted → feature freeze for that service until the cause is fixed and budget recovers; only reliability/security fixes ship.
+- **Ownership**: every SLO has an owner, a dashboard, and a runbook link. Review SLOs quarterly or after major architecture changes.
+- Record SLOs and the current budget status in `docs/architecture.md` / the runbook; make the decision (ship vs stabilize) explicit in incident/release notes.
+
+## 8. Alerts & On-Call
+
+A good alert: **a symptom the user experiences**, **actionable**, and **tied to an SLO or a clear safety threshold**.
 
 Example initial thresholds (adjust to baseline):
-- 5xx error rate > 2% for 5 minutes;
-- p95 latency of critical endpoints > 1s for 10 minutes;
+- 5xx error rate > 2% for 5 minutes (or SLO fast-burn);
+- p95 latency of critical endpoints > 1s for 10 minutes (or latency SLO burn);
 - oldest job in the queue > 5 minutes;
 - webhook failures > 5% for 10 minutes;
 - failed logins spike 10× baseline.
@@ -126,7 +145,7 @@ Example initial thresholds (adjust to baseline):
 Rules:
 - Every alert has a **runbook**: what it means, how to check, how to mitigate, when to roll back.
 - Avoid per-error alerts; aggregate and deduplicate.
-- Distinguish pages (need immediate response) from tickets (non-urgent).
+- Distinguish pages (need immediate response) from tickets (non-urgent). Page only for user-impacting/SLO-burning issues.
 - Review alerts after incidents: remove ones that are never actionable.
 
 ---
@@ -169,6 +188,7 @@ Full flow and templates: [Incident Response & Postmortem](./incident-postmortem.
 - [ ] RED + USE metrics + key business metrics; controlled cardinality.
 - [ ] `/healthz` without dependencies; `/readyz` checks critical dependencies.
 - [ ] Audit log for auth events & sensitive changes, clear retention.
-- [ ] Symptom-based alerts with runbooks, not noisy.
+- [ ] SLO/SLIs defined for critical flows (owner, dashboard, error budget) and recorded.
+- [ ] Symptom/SLO-burn alerts with runbooks, not noisy.
 - [ ] Web Vitals & frontend errors monitored.
 - [ ] Incident flow + blameless postmortem exist (owner, timeline, action items).

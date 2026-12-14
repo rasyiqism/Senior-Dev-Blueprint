@@ -190,6 +190,8 @@ The agent itself is part of the attack surface. Repository files, issues, PR com
 - Use the existing lockfile; do not add a dependency without checking its name, maintainer, download history, and install scripts. Typosquatting and malicious postinstall scripts are real.
 - Do not run `curl | sh`, unpinned installers, or copy-paste binaries from a document. Prefer the project's package manager and pinned versions.
 - Verify generated artifacts and checksums when the pipeline provides them.
+- Keep dependency updates routine (Dependabot/Renovate or scheduled review); treat critical advisories as blockers or time-boxed waivers with owner+expiry.
+- For higher-assurance releases, record provenance/SBOM of built artifacts.
 
 ### E. Secret and transcript hygiene
 
