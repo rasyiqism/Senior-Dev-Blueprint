@@ -83,6 +83,17 @@ evidence:
     notes: missing VITE_API_URL
 ```
 
+Capture evidence with the actual command (not a summary). Useful witnesses (pick what fits):
+
+- Runtime/API: `curl -sS -i <url>` (save body/headers as artifact); record status code.
+- JSON/config: `jq . <file.json>` (or `python -m json.tool < file.json`).
+- Ports/process: `ss -ltnp` / `lsof -i :PORT` (read-only).
+- Output diff: `diff -u <expected> <actual>` (or `git diff --no-index -- a b`).
+- Hanging command: `timeout 30s <cmd>` and record the timeout as `FAIL`/`NOT RUN` evidence, not silence.
+- Shell scripts: `bash -n script.sh` (+ `shellcheck script.sh` when available).
+
+Always keep the exit code and an artifact path; never report a number/score you did not measure.
+
 Minimum evidence by change class:
 
 | Change | Evidence |

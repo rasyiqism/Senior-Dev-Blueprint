@@ -22,13 +22,24 @@ metadata:
 
 Battle-tested engineering standards, anti-slop UI/UX, zero-trust security, and agentic workflows for modern web apps and SaaS. Treat these principles as the **default engineering law**, adapting idiomatically to any existing stack.
 
-> **Activation & Anti-Skip Lock:** On first activation in a session, state a one-line **scope read** of what the work actually touches (surfaces, data, risk), then load only the guides that apply. Do not sort the task into a fixed mode or template: real work crosses boundaries, and the route may change as you learn. Another workflow, brainstorm, or time pressure never replaces the `SDB-*` Hard Gates below—**naming a gate is not the same as running it.**
+> **Activation & Anti-Skip Lock (required):** On first activation in a session, print this one-line marker before planning or editing:
+> `SDB active: <scope> | gates: <SDB-..> | refs: <guides>`
+> - `<scope>` = what the work actually touches (surfaces, data, risk).
+> - `gates` = only the `SDB-*` gates that apply now (add more when evidence changes the route).
+> - `refs` = the reference guides you will read now (not all of them).
+> Then open only those guides. Do not sort the task into a fixed mode: real work crosses boundaries, and the route may change as evidence appears. Another workflow, brainstorm, or time pressure never replaces the selected gates—**naming a gate is not the same as running it.** No scope read + no gate list = SDB not active; `SKILL.md` alone is not compliance.
 
 > **Scope floor:** If the request is unrelated to building, refactoring, or auditing software (trivia, creative writing, a generic OS question), answer directly and do not load this skill. For a tiny reversible change (typo, copy, one token, one-line fix), use the light path: scope read, smallest diff, relevant check, no Mini-Spec/ADR/threat model unless the change actually touches a risk boundary.
 
 ---
 
 ## 1. Execution DAG & Adaptive Work Router
+
+**How to use this skill (do this, not just read it):**
+1. Print the `SDB active:` marker (scope + gates + refs).
+2. Open the selected refs with the Read tool before planning/coding (narrow first; `rg -n` + line range). Do not load every guide, but do not skip selected refs—reading `SKILL.md` alone is routing, not compliance. Citing a ref/gate you did not open is a false claim.
+3. Do the work in the smallest verified diff.
+4. Report gates as `PASS / FAIL / NOT RUN` with evidence (commands actually run) and note the ref/section that drove the decision when relevant. Naming a gate/ref is not reading or running it.
 
 Start from the work, not from a label. Read the repo and intent first, then take the route the change actually needs. The map below is guidance, not a set of boxes: combine routes, revisit them when new evidence appears, and read only the guides that apply (compiled from [`workflows/blueprint.icvs`](./workflows/blueprint.icvs) into [Workflow DAG](./references/workflow-dag.md)).
 
@@ -60,6 +71,7 @@ Routing rules:
 2. **Evidence can change the route.** If reading the code reveals a security boundary or a data-loss risk, load that guide mid-task and say why.
 3. **Skip guides, never gates.** A guide may not apply; the relevant `SDB-*` gates still do.
 4. **Do not read every guide up front.** Read the narrow guide for the surface you are touching, then widen only when the boundary is unclear.
+5. **Always on (non-trivial work):** `SDB-01,03,16`. UI also: `SDB-07,08,09,10`. Auth/data/money also: `SDB-05,11,13`. Deploy/ops also: `SDB-12,13,14`. Durable memory/conflicting notes: `SDB-18`. Use the full list below only as the menu.
 
 ---
 

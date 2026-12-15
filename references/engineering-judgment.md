@@ -49,6 +49,15 @@ Hard rules:
 - **Side findings are recorded, not executed.** Unrequested refactor is unrequested risk.
 - If an existing pattern is dangerous (e.g. query without tenant filter), **report as finding** with exact location; fix only if in scope or user agrees.
 
+#### Evidence commands (pick only what's relevant)
+
+Prefer small, provable reads over dumping whole files. Record the command you actually ran.
+
+- **Read-only investigation:** `rg -n "<symbol|pattern>" <path>` then read only the hit range (`sed -n '40,90p' <file>` / `rg -n -C 3 "pattern" <file>`); `git blame -w -L 40,80 -- <file>`; `git log --follow -p -- <file>`; `git show --name-only <sha>`.
+- **Regression trace:** `git bisect start|bad|good` (optional `git bisect run <test-cmd>`), then `git bisect reset`. Bisect changes local bisect state only.
+- **Precise diff/staging (changes state, intentional only):** `git diff --word-diff`, `git diff --staged`, `git add -p`, `git restore -p -- <file>`, `git stash push -m "wip" -- <path>`.
+- **Never destructive without explicit confirmation:** no `git reset --hard`, no force-push, no deleting unowned files/branches.
+
 ---
 
 ## 3. Scope Discipline: Smallest Correct Diff
@@ -139,6 +148,7 @@ Guardrails:
 - Two fix attempts fail in a row → stop. Reread the full path, add observability, or ask a sharp question.
 - Do not "fix" by relaxing validation, widening `any`, swallowing errors, or deleting a test that exposes the bug.
 - A bug is not closed until the cause is explained in one sentence that can be proven wrong.
+- For regressions, prefer evidence: trace the introducing commit with `git bisect` (use the failing repro/test as the witness) or confirm intent with `git blame`/`git log --follow` before editing. Use `git reflog` only for local recovery (lost HEAD/branch), not as proof of cause.
 
 ### 5.1 Documentation Before Guesswork
 
