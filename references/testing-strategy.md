@@ -13,6 +13,8 @@ The goal of testing is not to chase a coverage number, but to **make the same bu
 5. **Tests are living documentation.** Test names describe business behavior, not method names.
 6. **Risk-based depth.** Test effort follows blast radius: auth/money/tenant/data-loss paths get deeper coverage than cosmetic changes.
 
+**Non-trivial logic floor (minimum, not a ceiling):** new/changed logic with a branch, loop, parser, money/auth/security rule, state machine, or a new script/app leaves at least one small automated test or an assert-based self-check for the changed case (plus one edge case when cheap). Trivial changes (copy/token/mechanical rename) need no new test, but still need the relevant verification. This floor never replaces deeper coverage required by risk.
+
 | Layer | Share | Speed | What is tested |
 | :--- | :--- | :--- | :--- |
 | Unit | ~70% | ms | Pure functions: calculations, coupons, HMAC, sanitization, permission maps, state machines. |

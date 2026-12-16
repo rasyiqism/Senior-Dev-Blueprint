@@ -54,6 +54,8 @@ blueprint-handoff:
   not_run:
     - check: ""
       reason: ""
+  skipped_not_checked: []
+  risk_assumption: ""
   waivers: []
   env_missing: []
   commit: ""
@@ -61,3 +63,5 @@ blueprint-handoff:
   approvals: []
   next: ""
 ```
+
+Closeout line (reply): `Skipped / not checked: ...` + `Risk / assumption: ...`

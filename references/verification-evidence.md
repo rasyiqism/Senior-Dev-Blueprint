@@ -83,6 +83,17 @@ evidence:
     notes: missing VITE_API_URL
 ```
 
+### User-facing closeout (required for code work)
+
+End the reply with 1–2 lines so risk is visible without reading the whole report:
+
+```text
+Skipped / not checked: <what> because <reason>
+Risk / assumption: <user-relevant risk, or "none known">
+```
+
+`NOT RUN` items in evidence must appear here in plain language. This closeout does not replace evidence; it summarizes it.
+
 Capture evidence with the actual command (not a summary). Useful witnesses (pick what fits):
 
 - Runtime/API: `curl -sS -i <url>` (save body/headers as artifact); record status code.

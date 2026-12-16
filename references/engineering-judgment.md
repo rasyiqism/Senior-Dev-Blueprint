@@ -70,6 +70,19 @@ Prefer small, provable reads over dumping whole files. Record the command you ac
 - Delete your own leftover changes (dead imports, old comments, debug flags). Do not delete code unrelated to this change.
 - Scope-leak signal: one task touches >10 files or >300 lines without architectural reason. Stop, split, or confirm.
 
+### Solution ladder (smallest that fully works)
+
+Pick the first option that actually solves the whole task:
+
+1. **Need to exist?** Reject unrequested features/options/flexibility; name the skipped extra in one line.
+2. **Already in this codebase?** Reuse the existing helper/component/service/pattern (`rg` first) the way neighbors do.
+3. **Built-in runtime/platform/Web/stdlib?** Prefer it (or the repo's house component over a native/platform widget when that is the convention).
+4. **Dependency already installed?** Use it. Never add a dependency for a few lines.
+5. **One obvious line?** Write one line a reader gets at a glance.
+6. **Otherwise:** the minimum code that works.
+
+"Smallest" means smallest *correct* diff, not a clever one-liner that needs decoding. A vague request gets the smallest version that does the core job.
+
 ### Dependency restraint
 
 Order before `bun add`:
@@ -80,6 +93,14 @@ Order before `bun add`:
 4. **New dependency** — only if the three above are truly not viable.
 
 For every new dependency, state in one sentence: size/bundle, license, maintenance risk, and rejected alternative. Do not add a library for one date format, debounce, or light validation. Check role duplication (two date libs, two validators, two state managers); remove the loser, do not let both live.
+
+### Deliberate shortcuts (marker + ledger)
+
+A shortcut is allowed only when it is conscious and traceable:
+
+- Add a one-line code marker near the shortcut: `// shortcut: <limit/risk>, <trigger/when to upgrade>`.
+- Record non-local or durable shortcuts in `docs/architecture.md` Technical Debt Ledger (`ID | Shortcut & Cause | Impact | Owner | Trigger to Fix | Exit Plan | Review Date | Source`).
+- Do not leave a silent shortcut in code or a vague "later" in chat. If it is not worth recording, it is not worth shipping as a shortcut.
 
 ### Diff hygiene (reviewable & revertable)
 
@@ -145,6 +166,7 @@ When escalating: give context, 2 options, recommendation, risk, and the exact de
 
 Guardrails:
 
+- **Bug fix starts with caller map:** before editing, `rg` every caller/usage of the touched symbol and list the places the fix must reach (callers, tests, fixtures, config, exports). Fix the root cause once in the shared code; patch a caller only when its contract is genuinely different.
 - Two fix attempts fail in a row → stop. Reread the full path, add observability, or ask a sharp question.
 - Do not "fix" by relaxing validation, widening `any`, swallowing errors, or deleting a test that exposes the bug.
 - A bug is not closed until the cause is explained in one sentence that can be proven wrong.
@@ -183,7 +205,14 @@ Not verified: [what] because [honest reason/blocker]
 Risk/assumption: [if any]
 ```
 
-No result = not claimed. Environment failure (DB not running, missing credential) is reported as blocker, not hidden as "pass".
+Closeout (required for code work, 1–2 lines at the end of the reply):
+
+```text
+Skipped / not checked: [what was not run/reviewed] because [reason]
+Risk / assumption: [user-relevant risk, or "none known"]
+```
+
+No result = not claimed. Environment failure (DB not running, missing credential) is reported as blocker, not hidden as "pass". Keep this aligned with the evidence contract in [Verification Evidence](./verification-evidence.md).
 
 ---
 
@@ -202,6 +231,7 @@ Rules:
 
 - Run the most specific command that proves the change, then widen if cheap.
 - After the last edit, rerun the affected gate. A green result before the last edit does not count.
+- **Non-trivial logic floor:** new/changed logic with a branch, loop, parser, money/auth/security rule, state machine, or a new script/app leaves at least one small test or an assert-based self-check for the changed case (+ one edge case when cheap). Trivial changes (copy/token/mechanical rename) need no new test, but still need the relevant check.
 - Do not weaken tests, types, or lint to get green. If a test is wrong, fix the test with a reason.
 - Never claim performance/security/accessibility without the measurement or scenario tried.
 

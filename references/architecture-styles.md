@@ -135,7 +135,7 @@ migrations/                   # SQL migrations
 
 - **Dependency Rule:** Domain/core logic never imports UI frameworks, HTTP `Request`/`Response`, or ORM drivers directly; edges depend inward.
 - **Seams Over Speculative Abstraction:** Apply the **Rule of Three**—do not create abstract factories or repository interfaces for a single implementation. Add a seam (interface/adapter) only when there are ≥2 implementations, an external volatility boundary (payment, email, LLM), or a module extraction trigger.
-- **Technical Debt Ledger:** Deliberate shortcuts are allowed only when recorded in `docs/architecture.md` with: `ID | Shortcut & Cause | Impact | Owner | Trigger to Fix | Exit Plan | Review Date`.
+- **Technical Debt Ledger:** Deliberate shortcuts are allowed only when recorded in `docs/architecture.md` with: `ID | Shortcut & Cause | Impact | Owner | Trigger to Fix | Exit Plan | Review Date | Source`. Mark the code at the shortcut with `// shortcut: <limit/risk>, <trigger/when to upgrade>` and keep the ledger row as the durable record (the `Source` column can point to `file:line` or the marker). No silent shortcuts.
 - **Scale Triggers (Act on Metrics, Not Vibes):**
 
 | Measured Signal | First Action | Next Escalation |
